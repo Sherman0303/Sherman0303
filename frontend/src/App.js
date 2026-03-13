@@ -177,6 +177,9 @@ function AppRouter() {
       <Route path="/grants" element={<ProtectedRoute><GrantChecker /></ProtectedRoute>} />
       <Route path="/comfort" element={<ProtectedRoute><ComfortSimulator /></ProtectedRoute>} />
       <Route path="/moisture" element={<ProtectedRoute><MoistureSimulation /></ProtectedRoute>} />
+      <Route path="/thermal-analysis" element={<ProtectedRoute><ThermalAnalysis /></ProtectedRoute>} />
+      <Route path="/calibration" element={<ProtectedRoute><CalibrationEngine /></ProtectedRoute>} />
+      <Route path="/retrofit-roadmap" element={<ProtectedRoute><RetrofitRoadmapPage /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
