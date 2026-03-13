@@ -3100,6 +3100,197 @@ async def get_climate_targets(country: str, city: str):
     return get_climate_adjusted_targets(country, city)
 
 # =============================================================================
+# API ENDPOINTS - SOLUTIONS MARKETPLACE
+# =============================================================================
+
+from solutions_marketplace import (
+    get_products_by_category, get_product_details,
+    recommend_products_for_issue, get_comprehensive_retrofit_kit,
+    list_all_categories
+)
+
+@api_router.get("/marketplace/categories")
+async def get_marketplace_categories():
+    """Get all product categories"""
+    return list_all_categories()
+
+@api_router.get("/marketplace/products/{category}")
+async def get_category_products(category: str):
+    """Get products by category"""
+    return get_products_by_category(category)
+
+@api_router.get("/marketplace/product/{product_id}")
+async def get_product(product_id: str):
+    """Get product details"""
+    product = get_product_details(product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
+
+@api_router.get("/marketplace/recommend/{issue_type}")
+async def recommend_for_issue(issue_type: str):
+    """Get product recommendations for a building issue"""
+    return recommend_products_for_issue(issue_type)
+
+@api_router.get("/marketplace/kit/{performance_target}")
+async def get_retrofit_kit(performance_target: str):
+    """Get comprehensive retrofit kit for a performance level"""
+    return get_comprehensive_retrofit_kit(performance_target=performance_target)
+
+# =============================================================================
+# API ENDPOINTS - DIGITAL TWIN
+# =============================================================================
+
+from digital_twin import (
+    create_digital_twin, compare_scenarios,
+    get_standard_scenarios, run_standard_comparison
+)
+
+class DigitalTwinRequest(BaseModel):
+    floor_area_m2: float
+    num_floors: int = 2
+    floor_height_m: float = 2.7
+    wall_area_m2: Optional[float] = None
+    roof_area_m2: Optional[float] = None
+    window_area_m2: Optional[float] = None
+    u_wall: float = 1.5
+    u_roof: float = 2.0
+    u_floor: float = 0.7
+    u_window: float = 2.8
+    airtightness_ach50: float = 12
+    mvhr_efficiency: float = 0
+    heating_system: str = "gas_boiler"
+    heating_efficiency: float = 0.85
+    heating_degree_days: float = 2800
+
+@api_router.post("/twin/create")
+async def create_building_twin(request: DigitalTwinRequest):
+    """Create a digital twin and get energy analysis"""
+    return create_digital_twin(request.dict())
+
+@api_router.get("/twin/scenarios")
+async def get_scenarios():
+    """Get list of standard retrofit scenarios"""
+    return get_standard_scenarios()
+
+class ScenarioComparisonRequest(BaseModel):
+    building: DigitalTwinRequest
+    scenarios: List[Dict[str, Any]]
+
+@api_router.post("/twin/compare")
+async def compare_twin_scenarios(request: ScenarioComparisonRequest):
+    """Compare multiple retrofit scenarios"""
+    return compare_scenarios(request.building.dict(), request.scenarios)
+
+@api_router.post("/twin/standard-comparison")
+async def run_standard_twin_comparison(request: DigitalTwinRequest):
+    """Compare building against all standard scenarios"""
+    return run_standard_comparison(request.dict())
+
+# =============================================================================
+# API ENDPOINTS - RETROFIT OPTIMIZER
+# =============================================================================
+
+from retrofit_optimizer import (
+    optimize_retrofit, calculate_retrofit_impact,
+    get_optimization_presets, RETROFIT_MEASURES_LIBRARY
+)
+
+class OptimizationRequest(BaseModel):
+    floor_area_m2: float
+    wall_area_m2: Optional[float] = None
+    roof_area_m2: Optional[float] = None
+    window_area_m2: Optional[float] = None
+    u_wall: float = 1.5
+    u_roof: float = 2.0
+    u_floor: float = 0.7
+    u_window: float = 2.8
+    airtightness_ach50: float = 12
+    heating_efficiency: float = 0.85
+    current_energy_kwh: Optional[float] = None
+    energy_price_eur: float = 0.15
+    optimization_goal: str = "balanced"
+    max_budget: Optional[float] = None
+
+@api_router.post("/optimizer/optimize")
+async def run_optimization(request: OptimizationRequest):
+    """Find optimal retrofit strategy"""
+    building_data = request.dict()
+    return optimize_retrofit(
+        building=building_data,
+        optimization_goal=request.optimization_goal,
+        max_budget=request.max_budget
+    )
+
+@api_router.get("/optimizer/presets")
+async def get_optimizer_presets():
+    """Get optimization preset options"""
+    return get_optimization_presets()
+
+@api_router.get("/optimizer/measures")
+async def get_available_measures():
+    """Get available retrofit measures library"""
+    return RETROFIT_MEASURES_LIBRARY
+
+# =============================================================================
+# API ENDPOINTS - EMBODIED CARBON
+# =============================================================================
+
+from embodied_carbon import (
+    calculate_retrofit_carbon, compare_insulation_carbon,
+    get_material_database, get_low_carbon_recommendations
+)
+
+class RetrofitCarbonRequest(BaseModel):
+    wall_insulation: Optional[Dict[str, Any]] = None
+    roof_insulation: Optional[Dict[str, Any]] = None
+    windows: Optional[Dict[str, Any]] = None
+    heating: Optional[Dict[str, Any]] = None
+    ventilation: Optional[Dict[str, Any]] = None
+    solar: Optional[Dict[str, Any]] = None
+    energy_saving_kwh: Optional[float] = None
+
+class BuildingDataForCarbon(BaseModel):
+    floor_area_m2: float = 100
+    wall_area_m2: float = 80
+    roof_area_m2: float = 50
+    window_area_m2: float = 15
+    heating_fuel: str = "gas"
+
+@api_router.post("/carbon/calculate")
+async def calculate_carbon(
+    retrofit: RetrofitCarbonRequest,
+    building: BuildingDataForCarbon = None
+):
+    """Calculate embodied carbon for a retrofit specification"""
+    building_data = building.dict() if building else {}
+    return calculate_retrofit_carbon(retrofit.dict(), building_data)
+
+class InsulationCompareRequest(BaseModel):
+    insulation_types: List[str]
+    thickness_mm: float
+    area_m2: float
+
+@api_router.post("/carbon/compare-insulation")
+async def compare_insulation(request: InsulationCompareRequest):
+    """Compare embodied carbon of different insulation options"""
+    return compare_insulation_carbon(
+        request.insulation_types,
+        request.thickness_mm,
+        request.area_m2
+    )
+
+@api_router.get("/carbon/materials")
+async def get_carbon_materials():
+    """Get the material carbon database"""
+    return get_material_database()
+
+@api_router.get("/carbon/recommendations/{element}")
+async def get_carbon_recommendations(element: str):
+    """Get low-carbon recommendations for a building element"""
+    return get_low_carbon_recommendations(element)
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
