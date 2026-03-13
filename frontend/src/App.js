@@ -23,6 +23,9 @@ import MaterialsDatabase from "@/pages/MaterialsDatabase";
 import QuickDiagnostic from "@/pages/QuickDiagnostic";
 import WallAssemblyBuilder from "@/pages/WallAssemblyBuilder";
 import ConstructionDetails from "@/pages/ConstructionDetails";
+import GrantChecker from "@/pages/GrantChecker";
+import ComfortSimulator from "@/pages/ComfortSimulator";
+import MoistureSimulation from "@/pages/MoistureSimulation";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
