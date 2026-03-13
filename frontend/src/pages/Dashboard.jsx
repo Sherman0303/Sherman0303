@@ -249,6 +249,63 @@ const Dashboard = () => {
               </Card>
             </Link>
           </div>
+          {/* P2 Tools Row */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <Link to="/grants">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-purple-500/10 rounded-sm">
+                        <FileText className="w-5 h-5 text-purple-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Grant Checker</p>
+                        <p className="text-xs text-muted-foreground">Find available funding</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to="/comfort">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-rose-500/10 rounded-sm">
+                        <Activity className="w-5 h-5 text-rose-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Comfort Simulator</p>
+                        <p className="text-xs text-muted-foreground">Health & comfort impact</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to="/moisture">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-cyan-500/10 rounded-sm">
+                        <Settings className="w-5 h-5 text-cyan-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Moisture Simulation</p>
+                        <p className="text-xs text-muted-foreground">Condensation analysis</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
         </div>
 
         {/* Buildings List */}
