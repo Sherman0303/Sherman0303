@@ -2760,6 +2760,223 @@ async def analyze_retrofit_moisture(request: RetrofitMoistureRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 # =============================================================================
+# API ENDPOINTS - THERMAL IMAGE ANALYSIS
+# =============================================================================
+
+@api_router.post("/thermal-image/analyze")
+async def analyze_thermal_image_upload(
+    file: UploadFile,
+    image_type: str = "exterior"  # or "interior"
+):
+    """
+    Analyze uploaded thermal image to identify defects.
+    Returns detected thermal bridges, insulation defects, and air leakage zones.
+    """
+    try:
+        # Read image bytes
+        image_bytes = await file.read()
+        
+        # Analyze the image
+        analyzer = ThermalImageAnalyzer()
+        result = analyzer.analyze_image(image_bytes, image_type)
+        
+        if result.get("status") == "error":
+            raise HTTPException(status_code=400, detail=result.get("message"))
+        
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Thermal image analysis error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/thermal-image/analyze-base64")
+async def analyze_thermal_image_base64(
+    image_data: str = Body(..., embed=True),
+    image_type: str = Body("exterior", embed=True)
+):
+    """
+    Analyze base64-encoded thermal image.
+    """
+    try:
+        import base64
+        
+        # Remove data URL prefix if present
+        if "base64," in image_data:
+            image_data = image_data.split("base64,")[1]
+        
+        image_bytes = base64.b64decode(image_data)
+        
+        analyzer = ThermalImageAnalyzer()
+        result = analyzer.analyze_image(image_bytes, image_type)
+        
+        if result.get("status") == "error":
+            raise HTTPException(status_code=400, detail=result.get("message"))
+        
+        return result
+    except Exception as e:
+        logger.error(f"Thermal image base64 analysis error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# =============================================================================
+# API ENDPOINTS - MEASUREMENT CALIBRATION ENGINE
+# =============================================================================
+
+class CalibrationRequest(BaseModel):
+    ach50: Optional[float] = None
+    indoor_temp_celsius: float
+    outdoor_temp_celsius: float
+    indoor_rh_percent: Optional[float] = None
+    outdoor_rh_percent: Optional[float] = None
+    floor_area_m2: float
+    building_volume_m3: Optional[float] = None
+    ceiling_height_m: float = 2.5
+    thermal_observations: Optional[List[str]] = None
+    measured_wall_u: Optional[float] = None
+    measured_roof_u: Optional[float] = None
+    measured_floor_u: Optional[float] = None
+    measured_window_u: Optional[float] = None
+    construction_period: str  # e.g., "1965_1975"
+    element_areas: Dict[str, float]  # {"wall": 80, "roof": 50, "floor": 50, "window": 15}
+    heating_degree_days: float = 2500
+
+@api_router.post("/calibration/calibrate-model")
+async def calibrate_model(request: CalibrationRequest):
+    """
+    Calibrate building performance model using real measurement data.
+    """
+    try:
+        measurements = MeasurementData(
+            ach50=request.ach50,
+            indoor_temp_celsius=request.indoor_temp_celsius,
+            outdoor_temp_celsius=request.outdoor_temp_celsius,
+            indoor_rh_percent=request.indoor_rh_percent,
+            outdoor_rh_percent=request.outdoor_rh_percent,
+            floor_area_m2=request.floor_area_m2,
+            building_volume_m3=request.building_volume_m3,
+            ceiling_height_m=request.ceiling_height_m,
+            thermal_observations=request.thermal_observations,
+            measured_wall_u=request.measured_wall_u,
+            measured_roof_u=request.measured_roof_u,
+            measured_floor_u=request.measured_floor_u,
+            measured_window_u=request.measured_window_u
+        )
+        
+        result = calibrate_building_model(
+            measurements=measurements,
+            construction_period=request.construction_period,
+            element_areas=request.element_areas,
+            heating_degree_days=request.heating_degree_days
+        )
+        return result
+    except Exception as e:
+        logger.error(f"Calibration error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/calibration/observation-options")
+async def get_observation_options():
+    """Get list of thermal observation options for selection"""
+    return THERMAL_OBSERVATION_OPTIONS
+
+@api_router.get("/calibration/construction-periods")
+async def get_construction_periods():
+    """Get available construction period options"""
+    return [
+        {"id": "pre_1919", "label": "Pre-1919", "description": "Victorian/Edwardian"},
+        {"id": "1919_1944", "label": "1919-1944", "description": "Inter-war"},
+        {"id": "1945_1964", "label": "1945-1964", "description": "Post-war"},
+        {"id": "1965_1975", "label": "1965-1975", "description": "Pre-Building Regs"},
+        {"id": "1976_1990", "label": "1976-1990", "description": "Early Building Regs"},
+        {"id": "1991_2002", "label": "1991-2002", "description": "Part L 1990s"},
+        {"id": "2003_2013", "label": "2003-2013", "description": "Part L 2000s"},
+        {"id": "post_2013", "label": "Post-2013", "description": "Part L 2013+"}
+    ]
+
+# =============================================================================
+# API ENDPOINTS - RETROFIT ROADMAP GENERATOR
+# =============================================================================
+
+class RoadmapRequest(BaseModel):
+    floor_area_m2: float
+    wall_area_m2: Optional[float] = None
+    window_area_m2: Optional[float] = None
+    wall_type: str  # solid_brick, cavity_uninsulated, etc.
+    glazing_type: str = "double"  # single, double, triple
+    building_type: str = "house"
+    has_loft: bool = True
+    current_epc_rating: str = "D"
+    annual_energy_cost_eur: float = 2000
+    priorities: Optional[List[str]] = None
+
+@api_router.post("/roadmap/generate")
+async def generate_roadmap(request: RoadmapRequest):
+    """
+    Generate a phased retrofit roadmap for the building.
+    """
+    try:
+        building_data = {
+            "floor_area_m2": request.floor_area_m2,
+            "wall_area_m2": request.wall_area_m2 or (request.floor_area_m2 * 0.8),
+            "window_area_m2": request.window_area_m2 or (request.floor_area_m2 * 0.15),
+            "wall_type": request.wall_type,
+            "glazing_type": request.glazing_type,
+            "building_type": request.building_type,
+            "has_loft": request.has_loft
+        }
+        
+        current_performance = {
+            "epc_rating": request.current_epc_rating,
+            "annual_cost_eur": request.annual_energy_cost_eur
+        }
+        
+        roadmap = generate_retrofit_roadmap(
+            building_data=building_data,
+            current_performance=current_performance,
+            priorities=request.priorities
+        )
+        return roadmap
+    except Exception as e:
+        logger.error(f"Roadmap generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class PriorityMeasuresRequest(BaseModel):
+    roadmap: Dict[str, Any]
+    budget_eur: float
+    priority: str = "payback"  # payback, savings, comfort
+
+@api_router.post("/roadmap/prioritize")
+async def prioritize_measures(request: PriorityMeasuresRequest):
+    """
+    Get prioritized list of measures within a budget.
+    """
+    try:
+        result = get_priority_measures(
+            roadmap=request.roadmap,
+            budget_eur=request.budget_eur,
+            priority=request.priority
+        )
+        return result
+    except Exception as e:
+        logger.error(f"Prioritization error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/roadmap/measures")
+async def list_retrofit_measures():
+    """Get list of all available retrofit measures"""
+    return {
+        measure_id: {
+            "name": m["name"],
+            "description": m["description"],
+            "stage": m["stage"],
+            "energy_saving_percent": m["energy_saving_percent"],
+            "comfort_improvement": m["comfort_improvement"],
+            "disruption": m["disruption"],
+            "diy_possible": m["diy_possible"]
+        }
+        for measure_id, m in RETROFIT_MEASURES.items()
+    }
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
