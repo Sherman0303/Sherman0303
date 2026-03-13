@@ -134,7 +134,7 @@ const AnalysisDashboard = () => {
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Link to={`/building/${buildingId}`}>
               <Button variant="outline" size="sm" className="gap-2" data-testid="edit-building-btn">
                 <Edit className="w-4 h-4" />
@@ -145,6 +145,24 @@ const AnalysisDashboard = () => {
               <Button variant="outline" size="sm" className="gap-2" data-testid="retrofit-btn">
                 <BarChart3 className="w-4 h-4" />
                 Retrofit
+              </Button>
+            </Link>
+            <Link to={`/building/${buildingId}/roadmap`}>
+              <Button variant="outline" size="sm" className="gap-2" data-testid="roadmap-btn">
+                <Route className="w-4 h-4" />
+                Roadmap
+              </Button>
+            </Link>
+            <Link to={`/building/${buildingId}/risks`}>
+              <Button variant="outline" size="sm" className="gap-2" data-testid="risks-btn">
+                <Shield className="w-4 h-4" />
+                Risks
+              </Button>
+            </Link>
+            <Link to={`/building/${buildingId}/carbon`}>
+              <Button variant="outline" size="sm" className="gap-2" data-testid="carbon-btn">
+                <Leaf className="w-4 h-4" />
+                Carbon
               </Button>
             </Link>
             <Link to={`/building/${buildingId}/contractor`}>
