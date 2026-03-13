@@ -3343,6 +3343,214 @@ async def analyze_location_global(request: GlobalLocationRequest):
     return location_data
 
 # =============================================================================
+# API ENDPOINTS - ON-SITE SURVEY MODE
+# =============================================================================
+
+from survey_mode import (
+    create_new_survey, add_defect_to_survey, update_survey_section,
+    convert_survey_to_building_data, get_survey_templates, get_defect_categories
+)
+
+# In-memory survey storage (in production, use MongoDB)
+surveys_storage = {}
+
+@api_router.get("/survey/templates")
+async def get_templates():
+    """Get available survey templates"""
+    return get_survey_templates()
+
+@api_router.get("/survey/defect-categories")
+async def get_defects():
+    """Get defect categories for logging"""
+    return get_defect_categories()
+
+class CreateSurveyRequest(BaseModel):
+    project_name: str
+    template_id: str = "residential_house"
+    country: Optional[str] = None
+    city: Optional[str] = None
+
+@api_router.post("/survey/create")
+async def create_survey(request: CreateSurveyRequest):
+    """Create a new on-site survey"""
+    survey = create_new_survey(
+        project_name=request.project_name,
+        template_id=request.template_id,
+        country=request.country,
+        city=request.city
+    )
+    surveys_storage[survey["survey_id"]] = survey
+    return survey
+
+@api_router.get("/survey/{survey_id}")
+async def get_survey(survey_id: str):
+    """Get a survey by ID"""
+    survey = surveys_storage.get(survey_id)
+    if not survey:
+        raise HTTPException(status_code=404, detail="Survey not found")
+    return survey
+
+class UpdateSurveySection(BaseModel):
+    section_id: str
+    data: Dict[str, Any]
+
+@api_router.post("/survey/{survey_id}/update-section")
+async def update_section(survey_id: str, request: UpdateSurveySection):
+    """Update a section of the survey"""
+    survey = surveys_storage.get(survey_id)
+    if not survey:
+        raise HTTPException(status_code=404, detail="Survey not found")
+    
+    update_survey_section(survey, request.section_id, request.data)
+    return {"status": "updated", "section": request.section_id}
+
+class AddDefectRequest(BaseModel):
+    category: str
+    severity: str
+    location: str
+    description: Optional[str] = None
+
+@api_router.post("/survey/{survey_id}/add-defect")
+async def add_defect(survey_id: str, request: AddDefectRequest):
+    """Add a defect to the survey"""
+    survey = surveys_storage.get(survey_id)
+    if not survey:
+        raise HTTPException(status_code=404, detail="Survey not found")
+    
+    defect = add_defect_to_survey(
+        survey, request.category, request.severity,
+        request.location, request.description
+    )
+    return defect
+
+@api_router.get("/survey/{survey_id}/convert-to-analysis")
+async def convert_survey(survey_id: str):
+    """Convert survey to building analysis format"""
+    survey = surveys_storage.get(survey_id)
+    if not survey:
+        raise HTTPException(status_code=404, detail="Survey not found")
+    
+    return convert_survey_to_building_data(survey)
+
+# =============================================================================
+# API ENDPOINTS - CLIENT REPORT GENERATOR
+# =============================================================================
+
+from report_generator import generate_client_report, generate_quick_summary_report
+from fastapi.responses import FileResponse
+
+class ClientReportRequest(BaseModel):
+    building_data: Dict[str, Any]
+    analysis_results: Dict[str, Any]
+    retrofit_recommendations: List[Dict[str, Any]]
+    cost_estimates: Optional[Dict[str, Any]] = None
+    client_info: Optional[Dict[str, Any]] = None
+    consultant_info: Optional[Dict[str, Any]] = None
+
+@api_router.post("/report/generate")
+async def generate_report(request: ClientReportRequest):
+    """Generate a professional PDF client report"""
+    try:
+        filepath = generate_client_report(
+            building_data=request.building_data,
+            analysis_results=request.analysis_results,
+            retrofit_recommendations=request.retrofit_recommendations,
+            cost_estimates=request.cost_estimates,
+            client_info=request.client_info,
+            consultant_info=request.consultant_info
+        )
+        return FileResponse(
+            filepath,
+            media_type="application/pdf",
+            filename="retrofit_report.pdf"
+        )
+    except Exception as e:
+        logger.error(f"Report generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class QuickReportRequest(BaseModel):
+    building_data: Dict[str, Any]
+    analysis_results: Dict[str, Any]
+
+@api_router.post("/report/quick-summary")
+async def generate_quick_report(request: QuickReportRequest):
+    """Generate a quick 1-page summary report"""
+    try:
+        filepath = generate_quick_summary_report(
+            building_data=request.building_data,
+            analysis_results=request.analysis_results
+        )
+        return FileResponse(
+            filepath,
+            media_type="application/pdf",
+            filename="quick_summary.pdf"
+        )
+    except Exception as e:
+        logger.error(f"Quick report generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# =============================================================================
+# API ENDPOINTS - AIRTIGHTNESS & VENTILATION ADVISOR
+# =============================================================================
+
+from ventilation_advisor import (
+    analyze_blower_door_result, assess_airtightness,
+    recommend_ventilation_strategy, calculate_ventilation_heat_loss_comparison,
+    AIRTIGHTNESS_BENCHMARKS, VENTILATION_STRATEGIES
+)
+
+class BlowerDoorAnalysisRequest(BaseModel):
+    ach50: float
+    volume_m3: float
+    indoor_temp: float = 20
+    outdoor_temp: float = 0
+    wind_speed: str = "calm"
+
+@api_router.post("/ventilation/analyze-blower-door")
+async def analyze_blower_door(request: BlowerDoorAnalysisRequest):
+    """Comprehensive analysis of blower door test results"""
+    return analyze_blower_door_result(
+        ach50=request.ach50,
+        volume_m3=request.volume_m3,
+        indoor_temp=request.indoor_temp,
+        outdoor_temp=request.outdoor_temp,
+        wind_speed=request.wind_speed
+    )
+
+@api_router.get("/ventilation/assess/{ach50}")
+async def assess_air_tightness(ach50: float):
+    """Assess airtightness level"""
+    return assess_airtightness(ach50)
+
+class VentilationRecommendRequest(BaseModel):
+    ach50: float
+    floor_area_m2: float
+    num_occupants: int = 4
+    budget: str = "medium"
+    priorities: Optional[List[str]] = None
+
+@api_router.post("/ventilation/recommend")
+async def recommend_ventilation(request: VentilationRecommendRequest):
+    """Get ventilation strategy recommendation"""
+    return recommend_ventilation_strategy(
+        ach50=request.ach50,
+        floor_area_m2=request.floor_area_m2,
+        num_occupants=request.num_occupants,
+        budget=request.budget,
+        priorities=request.priorities
+    )
+
+@api_router.get("/ventilation/benchmarks")
+async def get_airtightness_benchmarks():
+    """Get airtightness benchmark levels"""
+    return AIRTIGHTNESS_BENCHMARKS
+
+@api_router.get("/ventilation/strategies")
+async def get_ventilation_strategies():
+    """Get available ventilation strategies"""
+    return VENTILATION_STRATEGIES
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
