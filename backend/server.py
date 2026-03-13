@@ -24,7 +24,7 @@ from materials_database import (
     get_regional_cost, RETROFIT_BENCHMARKS, REGIONAL_COST_FACTORS,
     INSULATION_MATERIALS, WALL_MATERIALS, WINDOW_MATERIALS
 )
-from pdf_generator import create_pdf_report
+from pdf_generator import create_pdf_report, create_quick_assessment_pdf
 from thermal_analysis import analyze_thermal_image
 from quick_diagnostic import quick_diagnostic, WALL_TYPE_DEFAULTS, BUILDING_TYPE_FACTORS
 from wall_assembly import (
