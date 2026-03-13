@@ -12,7 +12,7 @@ const LandingPage = () => {
           <div className="flex items-center gap-2">
             <Building2 className="w-6 h-6 text-primary" />
             <span className="font-semibold text-lg tracking-tight" style={{ fontFamily: 'Barlow Condensed' }}>
-              BPD PLATFORM
+              RETROFITIQ
             </span>
           </div>
           <div className="flex items-center gap-4">
@@ -40,8 +40,8 @@ const LandingPage = () => {
               className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6"
               style={{ fontFamily: 'Barlow Condensed' }}
             >
-              BUILDING PERFORMANCE
-              <span className="block text-primary">DIAGNOSTIC PLATFORM</span>
+              RETROFITIQ
+              <span className="block text-primary">BUILDING DIAGNOSTIC PLATFORM</span>
             </h1>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl">
               Analyse existing buildings and generate realistic retrofit solutions based on 
@@ -201,7 +201,7 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Building2 className="w-5 h-5 text-primary" />
-            <span className="text-sm text-muted-foreground">Building Performance Diagnostic Platform</span>
+            <span className="text-sm text-muted-foreground">RetrofitIQ - Building Diagnostic Platform</span>
           </div>
           <p className="text-xs text-muted-foreground">
             Building physics calculations inspired by Passive House methodology
