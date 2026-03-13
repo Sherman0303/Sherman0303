@@ -192,6 +192,8 @@ function AppRouter() {
       <Route path="/digital-twin" element={<ProtectedRoute><DigitalTwin /></ProtectedRoute>} />
       <Route path="/optimizer" element={<ProtectedRoute><RetrofitOptimizer /></ProtectedRoute>} />
       <Route path="/embodied-carbon" element={<ProtectedRoute><EmbodiedCarbonCalc /></ProtectedRoute>} />
+      <Route path="/global-location" element={<ProtectedRoute><GlobalLocation /></ProtectedRoute>} />
+      <Route path="/ventilation" element={<ProtectedRoute><VentilationAdvisor /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
