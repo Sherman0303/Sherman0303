@@ -3,108 +3,83 @@
 ## Product Overview
 RetrofitIQ is a professional web application that analyzes existing buildings and generates realistic retrofit solutions based on building physics calculations and real-world measurements.
 
-## Core Requirements
-- Building energy performance analysis
-- Retrofit scenario comparison and recommendations
-- AI-powered advisory system
-- Professional PDF report generation
-- Construction detail guidance for thermal bridges and airtightness
-
 ## Tech Stack
 - **Backend:** FastAPI (Python)
 - **Frontend:** React with Tailwind CSS
 - **Database:** MongoDB
 - **AI Integration:** OpenAI GPT-5.2 via Emergent LLM Key
 
-## User Personas
-1. **Building Surveyors** - Need quick building assessments and detailed U-value calculations
-2. **Retrofit Contractors** - Require construction details and installation sequences
-3. **Energy Consultants** - Want comprehensive analysis reports and scenario comparisons
-4. **Homeowners** - Need simple diagnostics and cost/benefit information
-
 ---
 
-## Implemented Features (P0 + P1) ✅
+## Implemented Features
 
-### P0: Platform Stabilization (Completed: March 2026)
-- ✅ AI Advisor timeout fix (increased to 120s)
-- ✅ Global rebrand to "RetrofitIQ"
-- ✅ Backend API health verification
+### P0: Platform Stabilization ✅
+- AI Advisor timeout fix (120s)
+- Global rebrand to "RetrofitIQ"
 
-### P1: Core Analysis Tools (Completed: March 2026)
+### P1: Core Analysis Tools ✅
 
 #### Quick Building Diagnostic Engine
-- ✅ Instant building assessment from minimal inputs
-- ✅ Location-based climate data integration
-- ✅ EPC rating estimation (A+ to G scale)
-- ✅ Energy intensity calculation (kWh/m²/year)
-- ✅ Heat loss breakdown analysis
-- ✅ Prioritized retrofit recommendations
-- ✅ Cost estimation ranges
-- **Supported Building Types:** Detached, Semi-detached, Terraced, Flat (Low/High Rise), Bungalow, Commercial
-- **Supported Wall Types:** Solid Brick, Cavity (Un/Insulated), Timber Frame, Concrete Panel, Stone
+- Instant building assessment from minimal inputs
+- EPC rating estimation (A+ to G)
+- Heat loss breakdown analysis
+- Prioritized retrofit recommendations
+- **Quick Assessment PDF Report** - One-page client summary
 
 #### Wall Assembly Builder
-- ✅ Layer-by-layer wall definition interface
-- ✅ 6 wall type templates with default configurations:
-  - Solid Wall (masonry)
-  - Cavity Wall (configurable ventilation/insulation)
-  - Timber Frame Wall
-  - Concrete Wall
-  - Block Wall
-  - Steel Frame Wall
-- ✅ Comprehensive materials database:
-  - Masonry (brick, concrete, stone, AAC blocks)
-  - Timber & Boards (softwood, OSB, plywood, plasterboard)
-  - Insulation (mineral wool, PIR, EPS, XPS, wood fibre, phenolic foam)
-  - Finishes (plaster, render, membranes)
-- ✅ U-value calculation (ISO 6946 method)
-- ✅ R-value layer breakdown
-- ✅ Thermal bridging calculations
-- ✅ Vapour resistance analysis
-- ✅ Regulation compliance checking (UK Part L, Passive House, EnerPHit)
-- ✅ Retrofit insulation calculator
-- ✅ Thickness recommendation tool
+- 6 wall type templates (solid, cavity, timber frame, concrete, block, steel frame)
+- Layer-by-layer definition with 25+ materials
+- U-value calculation (ISO 6946)
+- Regulation compliance checking
+- Retrofit insulation calculator
 
 #### Construction Detail Generator
-- ✅ Junction type library:
-  - Window Installation (Passive House standard)
-  - External Wall Insulation (EWI/ETICS)
-  - Internal Wall Insulation (IWI)
-  - Roof to Wall Junction
-  - Floor to Wall Junction
-  - Service Penetrations
-- ✅ Layer-by-layer construction sequences
-- ✅ Critical detail highlighting
-- ✅ Thermal bridge prevention guidance
-- ✅ Airtightness installation checklists
-- ✅ Quality verification procedures
-- ✅ Construction package generator
+- Junction detail library (windows, walls, roof, floor)
+- Installation sequences
+- Thermal bridge prevention guidance
+- Airtightness checklists
 
-### MVP Features (Previously Completed)
-- ✅ JWT + Google OAuth Authentication
-- ✅ Project/Building management
-- ✅ Basic building data input
-- ✅ Climate data integration (Open-Meteo API)
-- ✅ Currency conversion (ExchangeRate-API)
-- ✅ AI Retrofit Advisor (GPT-5.2)
-- ✅ Heat loss calculations
-- ✅ Retrofit scenario comparison
-- ✅ Dark theme professional UI
+### P2: Advanced Analysis Tools ✅ (March 2026)
+
+#### Retrofit Grant & Regulation Checker
+- **5 Countries:** UK, Ireland, Germany, France, Netherlands
+- **UK Grants:** BUS (£7,500), GBIS, HUG2 (£25,000), ECO4
+- Eligibility assessment based on building/household details
+- Application links and validity dates
+- Building regulation requirements by country
+
+#### Comfort & Health Simulator
+- Comfort score (0-100) before/after retrofit
+- Surface temperature calculations
+- Mould risk assessment
+- Indoor air quality (CO₂) estimation
+- Draught risk analysis
+- MVHR impact simulation
+- Health improvements and concerns identification
+
+#### Dynamic Condensation/Moisture Simulation
+- **ISO 13788 Glaser Method**
+- 3 preset wall types with layer visualization
+- Temperature and vapour pressure profiles
+- Interstitial condensation risk detection
+- Retrofit impact analysis (EWI/IWI/Cavity)
+- VCL recommendations
+
+### MVP Features (Previously Completed) ✅
+- JWT + Google OAuth Authentication
+- Project/Building management
+- Climate data integration (Open-Meteo API)
+- Currency conversion (ExchangeRate-API)
+- AI Retrofit Advisor (GPT-5.2)
+- Heat loss calculations
+- Retrofit scenario comparison
 
 ---
 
-## Backlog (P2 + P3)
+## Backlog (P3)
 
-### P2: Advanced Analysis (Next Priority)
-- 🔲 Retrofit Grant and Regulation Checker
-- 🔲 Retrofit Impact Simulator (Comfort/Health metrics)
-- 🔲 Dynamic Condensation/Moisture Simulation
-- 🔲 Hygrothermal Safety Indicator
-- 🔲 Measurement Calibration Engine
+### Future Enhancements
 - 🔲 Thermal Image Upload and Analysis
-
-### P3: Future Enhancements
 - 🔲 Retrofit Cost Intelligence Engine
 - 🔲 Dynamic Retrofit Optimisation Engine
 - 🔲 Building Performance Digital Twin
@@ -115,45 +90,40 @@ RetrofitIQ is a professional web application that analyzes existing buildings an
 
 ## API Endpoints
 
-### Authentication
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
-- `POST /api/auth/google-login` - Google OAuth
-- `GET /api/auth/me` - Get current user
-
 ### Quick Diagnostic
-- `POST /api/quick-diagnostic` - Run quick assessment
-- `GET /api/quick-diagnostic/wall-types` - Get wall type options
-- `GET /api/quick-diagnostic/building-types` - Get building type options
+- `POST /api/quick-diagnostic` - Run assessment
+- `POST /api/quick-diagnostic/pdf` - Generate PDF report
 
 ### Wall Assembly
-- `GET /api/wall-assembly/templates` - Get wall type templates
-- `GET /api/wall-assembly/materials` - Get material database
-- `GET /api/wall-assembly/cavity-configs` - Get cavity options
-- `POST /api/wall-assembly/create-from-template` - Create assembly
+- `GET /api/wall-assembly/templates` - Wall type templates
 - `POST /api/wall-assembly/calculate` - Calculate U-value
-- `POST /api/wall-assembly/retrofit-u-value` - Calculate retrofit improvement
-- `POST /api/wall-assembly/recommend-thickness` - Get thickness recommendation
+- `POST /api/wall-assembly/retrofit-u-value` - Retrofit improvement
 
 ### Construction Details
-- `GET /api/construction-details/junctions` - List junction types
-- `GET /api/construction-details/junctions/{type}` - Get junction detail
-- `GET /api/construction-details/retrofit` - List retrofit details
-- `GET /api/construction-details/airtightness-checklist` - Get checklist
-- `POST /api/construction-details/generate-package` - Generate package
+- `GET /api/construction-details/junctions` - Junction types
+- `GET /api/construction-details/airtightness-checklist`
 
-### Buildings & Analysis
-- `GET /api/buildings` - List user buildings
-- `POST /api/buildings` - Create building
-- `GET /api/buildings/{id}/analysis` - Get analysis results
-- `POST /api/analysis/{id}/ai-recommendations` - Get AI advice
+### Grants & Regulations (P2)
+- `GET /api/grants/countries` - List countries
+- `GET /api/grants/{country}` - Country grants
+- `POST /api/grants/check-eligibility` - Check eligibility
+- `GET /api/regulations/{country}` - Building regulations
+
+### Comfort Simulator (P2)
+- `POST /api/comfort/simulate-retrofit` - Full simulation
+- `GET /api/comfort/surface-temp` - Surface temperature
+
+### Moisture Simulation (P2)
+- `POST /api/moisture/glaser-analysis` - Glaser analysis
+- `POST /api/moisture/retrofit-impact` - Retrofit moisture impact
 
 ---
+
+## Test Reports
+- `/app/test_reports/iteration_1.json` - MVP testing
+- `/app/test_reports/iteration_2.json` - P1 features (100% pass)
+- `/app/test_reports/iteration_3.json` - P2 features (100% pass)
 
 ## Test Credentials
 - Email: test@retrofitiq.com
 - Password: Test123!
-
-## Test Reports
-- `/app/test_reports/iteration_1.json` - Initial MVP testing
-- `/app/test_reports/iteration_2.json` - P1 features testing (100% pass)
