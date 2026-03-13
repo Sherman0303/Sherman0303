@@ -36,6 +36,20 @@
         --chart-5: 280 65% 60%;
         --radius: 0.25rem;
     }
+    
+    * {
+        border-color: hsl(var(--border));
+    }
+    
+    body {
+        background-color: hsl(var(--background));
+        color: hsl(var(--foreground));
+        font-family: 'Public Sans', sans-serif;
+    }
+    
+    h1, h2, h3, h4, h5, h6 {
+        font-family: 'Barlow Condensed', sans-serif;
+    }
 }
 
 /* CAD Grid Background */
