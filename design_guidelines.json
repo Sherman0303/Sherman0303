@@ -1,0 +1,148 @@
+{
+  "identity": {
+    "name": "E1 - The Performance Architect",
+    "mission": "Build a Building Performance Diagnostic Platform that feels like a high-end CAD tool, not a generic SaaS dashboard.",
+    "principles": [
+      "Precision over Decoration: Every pixel must serve data legibility.",
+      "Dark Mode Native: Designed for dark environments; light mode is secondary.",
+      "Data Density: Engineers want to see everything. Minimize whitespace in data views.",
+      "The 'CAD' Aesthetic: Visible grids, mono fonts for numbers, sharp corners."
+    ]
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Barlow Condensed, sans-serif",
+      "body": "Public Sans, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "google_fonts_import": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Public+Sans:wght@300;400;500;600&display=swap",
+    "usage_rules": [
+      "HEADINGS: Use 'Barlow Condensed' for all page titles and section headers. Uppercase allowed for H3/H4 labels.",
+      "BODY: Use 'Public Sans' for general UI text and descriptions.",
+      "DATA & NUMBERS: CRITICAL - Use 'JetBrains Mono' for ALL numerical values, measurements, U-values, and prices. This creates the engineering look.",
+      "NAVBAR: Use 'Barlow Condensed' uppercase for navigation links."
+    ]
+  },
+  "colors": {
+    "theme": "dark",
+    "palette": {
+      "background": {
+        "default": "#09090B",
+        "surface": "#121214",
+        "surface_highlight": "#1E1E22"
+      },
+      "primary": {
+        "main": "#3B82F6",
+        "hover": "#2563EB",
+        "text": "#FFFFFF"
+      },
+      "secondary": {
+        "main": "#27272A",
+        "text": "#A1A1AA"
+      },
+      "status": {
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "error": "#EF4444",
+        "info": "#0EA5E9"
+      },
+      "border": {
+        "default": "#27272A",
+        "active": "#52525B"
+      },
+      "text": {
+        "primary": "#FAFAFA",
+        "secondary": "#A1A1AA",
+        "muted": "#71717A"
+      }
+    },
+    "gradients": {
+      "heatmap": "linear-gradient(90deg, #3B82F6 0%, #10B981 50%, #F59E0B 100%)",
+      "subtle_glow": "radial-gradient(circle at center, rgba(59, 130, 246, 0.15) 0%, transparent 70%)"
+    }
+  },
+  "layout": {
+    "spacing_scale": "Tailwind default but doubled for 'breathing' sections (Landing), halved for 'dense' sections (Dashboard).",
+    "container": {
+      "max_width": "1600px",
+      "padding": "2rem"
+    },
+    "grid_system": {
+      "dashboard": "grid-cols-12 gap-4",
+      "landing": "grid-cols-12 gap-8"
+    },
+    "border_radius": {
+      "default": "0.25rem",
+      "button": "0.25rem",
+      "card": "0.25rem",
+      "input": "0.125rem"
+    }
+  },
+  "components": {
+    "buttons": {
+      "style": "Flat or Outline. No shadows. Sharp or slightly rounded corners (rounded-sm).",
+      "primary": "bg-primary text-white hover:bg-primary/90",
+      "secondary": "border border-border bg-transparent hover:bg-accent hover:text-white"
+    },
+    "cards": {
+      "style": "Flat background (bg-surface). 1px Border (border-border). No shadow.",
+      "header": "Border-bottom separator. Title in Barlow Condensed."
+    },
+    "inputs": {
+      "style": "bg-background border-border focus:ring-1 focus:ring-primary focus:border-primary rounded-sm font-mono text-sm"
+    },
+    "charts": {
+      "library": "Recharts",
+      "style": "Minimalist. Dark tooltips. Grid lines visible but subtle (opacity 0.1).",
+      "colors": ["#3B82F6", "#10B981", "#F59E0B", "#EF4444"]
+    },
+    "navigation": {
+      "sidebar": "Fixed left, w-64, border-r border-border, bg-background.",
+      "topbar": "h-14 border-b border-border bg-background/80 backdrop-blur-md sticky top-0 z-50"
+    }
+  },
+  "visual_enhancers": {
+    "grid_lines": "Use a background pattern of subtle grid lines (opacity 0.03) on the dashboard background to mimic graph paper.",
+    "status_bar": "Implement a fixed bottom status bar (h-6, bg-primary/10, text-xs font-mono) showing 'System Ready', 'Climate Data: Loaded', etc.",
+    "thermal_gradient": "Use the 'heatmap' gradient for progress bars or energy efficiency scores."
+  },
+  "images": {
+    "hero_background": {
+      "url": "https://images.unsplash.com/photo-1760210885713-624a29a48633?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDF8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBzdXN0YWluYWJsZSUyMGJ1aWxkaW5nJTIwYXJjaGl0ZWN0dXJlJTIwZGFya3xlbnwwfHx8fDE3NzM0MjYxMzh8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Modern geometric building at night",
+      "usage": "Landing page hero background with heavy dark overlay (bg-black/70)."
+    },
+    "contractor_mode": {
+      "url": "https://images.unsplash.com/photo-1702392183172-17fdef8002b4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwxfHxjb25zdHJ1Y3Rpb24lMjB3b3JrZXIlMjBpbnN1bGF0aW9uJTIwaW5zdGFsbGF0aW9ufGVufDB8fHx8MTc3MzQyNjE0NXww&ixlib=rb-4.1.0&q=85",
+      "alt": "Construction worker on scaffold",
+      "usage": "Contractor mode intro or background."
+    },
+    "thermal_analysis": {
+      "url": "https://images.unsplash.com/photo-1579886680109-cfddd09c7326?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwyfHx0aGVybWFsJTIwY2FtZXJhJTIwYnVpbGRpbmclMjBoZWF0JTIwbG9zc3xlbnwwfHx8fDE3NzM0MjYxMzN8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Thermal imaging representation",
+      "usage": "Placeholder for thermal analysis upload section."
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. INSTALL FONTS: Add the Google Fonts link to the index.html head immediately.",
+    "2. CONFIGURE TAILWIND: Update tailwind.config.js to use the specific colors and border radius (0.25rem) defined above.",
+    "3. FORCE DARK MODE: Ensure the 'dark' class is always applied to the html/body tag, or default to dark theme in the provider.",
+    "4. USE SHADCN: Use Shadcn components but override the rounded classes to 'rounded-sm' or 'rounded-md' to match the CAD aesthetic.",
+    "5. DATA-TESTID: Add data-testid to all interactive elements.",
+    "6. NO GRADIENT TEXT: Do not use gradient text for headings. Keep it solid White (#FAFAFA) for maximum contrast.",
+    "7. MONO NUMBERS: Ensure any component displaying a number (price, u-value, area) applies the 'font-mono' class."
+  ],
+  "universal_guidelines": {
+    "do_not": [
+      "Do not use purple or teal for CTAs.",
+      "Do not use 'Inter' for headings.",
+      "Do not use rounded-xl or rounded-2xl (too soft).",
+      "Do not use light mode unless explicitly toggled (default to dark)."
+    ],
+    "must_do": [
+      "Use 'sonner' for toasts.",
+      "Use 'lucide-react' for icons.",
+      "Create a 'design_system' folder if needed to centralize these constants."
+    ]
+  }
+}
