@@ -52,6 +52,15 @@ from moisture_simulation import (
     glaser_analysis, monthly_condensation_check,
     analyze_retrofit_moisture_impact, WallLayerMoisture
 )
+from calibration_engine import (
+    calibrate_building_model, MeasurementData,
+    THERMAL_OBSERVATION_OPTIONS
+)
+from retrofit_roadmap import (
+    generate_retrofit_roadmap, get_priority_measures,
+    RETROFIT_MEASURES
+)
+from thermal_analysis import ThermalImageAnalyzer
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
