@@ -53,7 +53,7 @@ from moisture_simulation import (
     analyze_retrofit_moisture_impact, WallLayerMoisture
 )
 from calibration_engine import (
-    calibrate_building_model, MeasurementData,
+    calibrate_building_model as run_calibration, MeasurementData,
     THERMAL_OBSERVATION_OPTIONS
 )
 from retrofit_roadmap import (
