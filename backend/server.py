@@ -1,5 +1,6 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, Response, Request
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, Response, Request, Query
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -15,6 +16,16 @@ import jwt
 import bcrypt
 import json
 import math
+import io
+
+# Local imports
+from materials_database import (
+    get_all_materials, get_material_by_id, calculate_embodied_carbon,
+    get_regional_cost, RETROFIT_BENCHMARKS, REGIONAL_COST_FACTORS,
+    INSULATION_MATERIALS, WALL_MATERIALS, WINDOW_MATERIALS
+)
+from pdf_generator import create_pdf_report
+from thermal_analysis import analyze_thermal_image
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
