@@ -2296,6 +2296,218 @@ async def optimize_retrofit_strategy(
     }
 
 # =============================================================================
+# API ENDPOINTS - QUICK DIAGNOSTIC
+# =============================================================================
+
+class QuickDiagnosticRequest(BaseModel):
+    city: str
+    country: str
+    building_type: str
+    year_built: int
+    floor_area_m2: float
+    wall_type: str
+    heating_degree_days: Optional[float] = None
+
+@api_router.post("/quick-diagnostic")
+async def run_quick_diagnostic(request: QuickDiagnosticRequest):
+    """Run quick building diagnostic based on minimal inputs"""
+    try:
+        result = quick_diagnostic(
+            city=request.city,
+            country=request.country,
+            building_type=request.building_type,
+            year_built=request.year_built,
+            floor_area_m2=request.floor_area_m2,
+            wall_type=request.wall_type,
+            heating_degree_days=request.heating_degree_days
+        )
+        return result
+    except Exception as e:
+        logger.error(f"Quick diagnostic error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/quick-diagnostic/wall-types")
+async def get_wall_types():
+    """Get available wall types for quick diagnostic"""
+    return WALL_TYPE_DEFAULTS
+
+@api_router.get("/quick-diagnostic/building-types")
+async def get_building_types():
+    """Get available building types for quick diagnostic"""
+    return BUILDING_TYPE_FACTORS
+
+# =============================================================================
+# API ENDPOINTS - WALL ASSEMBLY BUILDER
+# =============================================================================
+
+@api_router.get("/wall-assembly/templates")
+async def get_wall_templates():
+    """Get all available wall type templates"""
+    return get_wall_type_templates()
+
+@api_router.get("/wall-assembly/materials")
+async def get_wall_materials():
+    """Get all materials available for wall assembly"""
+    return get_assembly_materials()
+
+@api_router.get("/wall-assembly/cavity-configs")
+async def get_cavity_configs():
+    """Get cavity configuration options"""
+    return get_cavity_configurations()
+
+class WallAssemblyRequest(BaseModel):
+    wall_type: str
+    customizations: Optional[Dict[str, Any]] = None
+
+@api_router.post("/wall-assembly/create-from-template")
+async def create_wall_from_template(request: WallAssemblyRequest):
+    """Create a wall assembly from a template"""
+    try:
+        assembly = create_assembly_from_template(
+            wall_type=request.wall_type,
+            customizations=request.customizations
+        )
+        return assembly.model_dump()
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+class WallAssemblyCalcRequest(BaseModel):
+    name: str
+    wall_type: str
+    layers: List[Dict[str, Any]]
+    cavity_config: Optional[str] = None
+    notes: Optional[str] = None
+
+@api_router.post("/wall-assembly/calculate")
+async def calculate_assembly_u_value(request: WallAssemblyCalcRequest):
+    """Calculate U-value for a custom wall assembly"""
+    try:
+        layers = [WallLayer(**layer) for layer in request.layers]
+        assembly = WallAssembly(
+            name=request.name,
+            wall_type=request.wall_type,
+            layers=layers,
+            cavity_config=request.cavity_config,
+            notes=request.notes
+        )
+        
+        u_value_result = calculate_wall_u_value(assembly)
+        vapour_result = calculate_vapour_resistance(assembly)
+        
+        return {
+            "assembly": assembly.model_dump(),
+            "thermal_analysis": u_value_result,
+            "vapour_analysis": vapour_result
+        }
+    except Exception as e:
+        logger.error(f"Wall assembly calculation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class RetrofitInsulationRequest(BaseModel):
+    wall_type: str
+    insulation_type: str
+    insulation_thickness_mm: float
+    location: str = "external"  # external, internal, cavity
+
+@api_router.post("/wall-assembly/retrofit-u-value")
+async def calculate_retrofit(request: RetrofitInsulationRequest):
+    """Calculate U-value improvement with retrofit insulation"""
+    try:
+        existing_assembly = create_assembly_from_template(request.wall_type)
+        result = calculate_retrofit_u_value(
+            existing_assembly=existing_assembly,
+            insulation_type=request.insulation_type,
+            insulation_thickness_mm=request.insulation_thickness_mm,
+            location=request.location
+        )
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"Retrofit calculation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class InsulationThicknessRequest(BaseModel):
+    target_u_value: float
+    wall_type: str
+    insulation_type: str
+    location: str = "external"
+    max_thickness_mm: float = 300
+
+@api_router.post("/wall-assembly/recommend-thickness")
+async def recommend_thickness(request: InsulationThicknessRequest):
+    """Recommend insulation thickness to achieve target U-value"""
+    try:
+        existing_assembly = create_assembly_from_template(request.wall_type)
+        result = recommend_insulation_thickness(
+            target_u_value=request.target_u_value,
+            existing_assembly=existing_assembly,
+            insulation_type=request.insulation_type,
+            location=request.location,
+            max_thickness_mm=request.max_thickness_mm
+        )
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"Thickness recommendation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# =============================================================================
+# API ENDPOINTS - CONSTRUCTION DETAILS
+# =============================================================================
+
+@api_router.get("/construction-details/junctions")
+async def list_junction_types():
+    """Get all available junction detail types"""
+    return get_all_junction_types()
+
+@api_router.get("/construction-details/junctions/{junction_type}")
+async def get_junction(junction_type: str):
+    """Get construction detail for a specific junction"""
+    result = get_junction_detail(junction_type)
+    if "error" in result:
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+@api_router.get("/construction-details/retrofit")
+async def list_retrofit_details():
+    """Get all available retrofit detail types"""
+    return get_all_retrofit_details()
+
+@api_router.get("/construction-details/retrofit/{detail_type}")
+async def get_retrofit(detail_type: str):
+    """Get specific retrofit construction detail"""
+    result = get_retrofit_detail(detail_type)
+    if "error" in result:
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+class ConstructionPackageRequest(BaseModel):
+    building_type: str
+    retrofit_type: str  # ewi, iwi, cavity
+    selected_junctions: List[str]
+
+@api_router.post("/construction-details/generate-package")
+async def generate_package(request: ConstructionPackageRequest):
+    """Generate complete construction package for a project"""
+    try:
+        package = generate_construction_package(
+            building_type=request.building_type,
+            retrofit_type=request.retrofit_type,
+            selected_junctions=request.selected_junctions
+        )
+        return package
+    except Exception as e:
+        logger.error(f"Package generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/construction-details/airtightness-checklist")
+async def get_checklist():
+    """Get comprehensive airtightness installation checklist"""
+    return get_airtightness_checklist()
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
