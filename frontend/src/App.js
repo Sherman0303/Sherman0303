@@ -186,6 +186,10 @@ function AppRouter() {
       <Route path="/calibration" element={<ProtectedRoute><CalibrationEngine /></ProtectedRoute>} />
       <Route path="/retrofit-roadmap" element={<ProtectedRoute><RetrofitRoadmapPage /></ProtectedRoute>} />
       <Route path="/cost-intelligence" element={<ProtectedRoute><CostIntelligence /></ProtectedRoute>} />
+      <Route path="/solutions" element={<ProtectedRoute><SolutionsMarketplace /></ProtectedRoute>} />
+      <Route path="/digital-twin" element={<ProtectedRoute><DigitalTwin /></ProtectedRoute>} />
+      <Route path="/optimizer" element={<ProtectedRoute><RetrofitOptimizer /></ProtectedRoute>} />
+      <Route path="/embodied-carbon" element={<ProtectedRoute><EmbodiedCarbonCalc /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
