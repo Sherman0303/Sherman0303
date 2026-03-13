@@ -364,6 +364,27 @@ const Dashboard = () => {
               </Card>
             </Link>
           </div>
+          {/* P4 Tools Row - Cost & Planning */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <Link to="/cost-intelligence">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-emerald-500/10 rounded-sm">
+                        <Calculator className="w-5 h-5 text-emerald-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Cost Intelligence</p>
+                        <p className="text-xs text-muted-foreground">Retrofit cost estimates</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
         </div>
 
         {/* Buildings List */}
