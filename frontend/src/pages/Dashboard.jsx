@@ -307,6 +307,63 @@ const Dashboard = () => {
               </Card>
             </Link>
           </div>
+          {/* P3 Tools Row - Advanced Analysis */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <Link to="/thermal-analysis">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-red-500/10 rounded-sm">
+                        <Camera className="w-5 h-5 text-red-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Thermal Analysis</p>
+                        <p className="text-xs text-muted-foreground">Thermal image defect detection</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to="/calibration">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-indigo-500/10 rounded-sm">
+                        <Target className="w-5 h-5 text-indigo-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Calibration Engine</p>
+                        <p className="text-xs text-muted-foreground">Real measurement calibration</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to="/retrofit-roadmap">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-teal-500/10 rounded-sm">
+                        <Map className="w-5 h-5 text-teal-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Retrofit Roadmap</p>
+                        <p className="text-xs text-muted-foreground">Phased upgrade planning</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
         </div>
 
         {/* Buildings List */}
