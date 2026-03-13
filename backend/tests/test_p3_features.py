@@ -359,7 +359,7 @@ class TestDigitalTwinAPI:
     def test_twin_compare_custom_scenarios(self):
         """Test POST /api/twin/compare with custom scenarios"""
         payload = {
-            "building_data": {
+            "building": {
                 "floor_area_m2": 100,
                 "u_wall": 1.5,
                 "u_roof": 2.0,
@@ -526,34 +526,37 @@ class TestEmbodiedCarbonAPI:
     
     def test_carbon_calculate_retrofit(self):
         """Test POST /api/carbon/calculate for full retrofit"""
+        # The API expects 'retrofit' as the key for the retrofit specification
         payload = {
-            "wall_insulation": {
-                "type": "mineral_wool",
-                "thickness_mm": 100,
-                "area_m2": 80
-            },
-            "roof_insulation": {
-                "type": "mineral_wool",
-                "thickness_mm": 200,
-                "area_m2": 50
-            },
-            "windows": {
-                "type": "triple_timber",
-                "area_m2": 15
-            },
-            "heating": {
-                "type": "ashp_monobloc",
-                "quantity": 1
-            },
-            "ventilation": {
-                "type": "mvhr_medium",
-                "quantity": 1
-            },
-            "solar": {
-                "type": "solar_mono",
-                "capacity_kwp": 4
-            },
-            "energy_saving_kwh": 7500
+            "retrofit": {
+                "wall_insulation": {
+                    "type": "mineral_wool",
+                    "thickness_mm": 100,
+                    "area_m2": 80
+                },
+                "roof_insulation": {
+                    "type": "mineral_wool",
+                    "thickness_mm": 200,
+                    "area_m2": 50
+                },
+                "windows": {
+                    "type": "triple_timber",
+                    "area_m2": 15
+                },
+                "heating": {
+                    "type": "ashp_monobloc",
+                    "quantity": 1
+                },
+                "ventilation": {
+                    "type": "mvhr_medium",
+                    "quantity": 1
+                },
+                "solar": {
+                    "type": "solar_mono",
+                    "capacity_kwp": 4
+                },
+                "energy_saving_kwh": 7500
+            }
         }
         response = requests.post(f"{BASE_URL}/api/carbon/calculate", json=payload)
         assert response.status_code == 200
@@ -680,10 +683,12 @@ class TestFrontendIntegration:
         })
         assert compare_res.status_code == 200
         
-        # Calculate retrofit carbon
+        # Calculate retrofit carbon - API expects 'retrofit' key
         calc_res = requests.post(f"{BASE_URL}/api/carbon/calculate", json={
-            "wall_insulation": {"type": "mineral_wool", "thickness_mm": 100, "area_m2": 80},
-            "energy_saving_kwh": 7500
+            "retrofit": {
+                "wall_insulation": {"type": "mineral_wool", "thickness_mm": 100, "area_m2": 80},
+                "energy_saving_kwh": 7500
+            }
         })
         assert calc_res.status_code == 200
     
