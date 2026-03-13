@@ -1,0 +1,654 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useAuth, API } from '@/App';
+import axios from 'axios';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { 
+  Building2, ArrowLeft, Save, Plus, Trash2, MapPin, 
+  Thermometer, Wind, Sun, Droplets, Home, Layers
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+const BuildingInput = () => {
+  const { buildingId } = useParams();
+  const { token } = useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [countries, setCountries] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [climateData, setClimateData] = useState(null);
+
+  const [formData, setFormData] = useState({
+    name: '',
+    country: '',
+    city: '',
+    building_type: 'residential',
+    year_built: 1970,
+    total_floor_area_m2: 150,
+    heated_volume_m3: 375,
+    wall_area_m2: 200,
+    roof_area_m2: 75,
+    floor_area_m2: 75,
+    wall_layers: [
+      { material: 'Brick', thickness_mm: 100, thermal_conductivity: 0.77 },
+      { material: 'Air Gap', thickness_mm: 50, thermal_conductivity: 0.18 },
+      { material: 'Block', thickness_mm: 100, thermal_conductivity: 1.0 },
+      { material: 'Plaster', thickness_mm: 15, thermal_conductivity: 0.5 }
+    ],
+    windows: [
+      { orientation: 'S', area_m2: 8, u_value: 2.8, g_value: 0.6, frame_type: 'Timber' },
+      { orientation: 'N', area_m2: 4, u_value: 2.8, g_value: 0.6, frame_type: 'Timber' },
+      { orientation: 'E', area_m2: 3, u_value: 2.8, g_value: 0.6, frame_type: 'Timber' },
+      { orientation: 'W', area_m2: 3, u_value: 2.8, g_value: 0.6, frame_type: 'Timber' }
+    ],
+    airtightness_ach50: 10,
+    heat_flux_u_value: null,
+    indoor_temp_setpoint: 20,
+    ventilation_type: 'natural',
+    ventilation_rate: 0.5
+  });
+
+  useEffect(() => {
+    fetchCountries();
+    if (buildingId && buildingId !== 'new') {
+      fetchBuilding();
+    }
+  }, [buildingId]);
+
+  useEffect(() => {
+    if (formData.country) {
+      const country = countries.find(c => c.code === formData.country);
+      setCities(country?.cities || []);
+    }
+  }, [formData.country, countries]);
+
+  useEffect(() => {
+    if (formData.country && formData.city) {
+      fetchClimateData();
+    }
+  }, [formData.country, formData.city]);
+
+  const fetchCountries = async () => {
+    try {
+      const response = await axios.get(`${API}/climate/countries`);
+      setCountries(response.data);
+    } catch (error) {
+      console.error('Error fetching countries:', error);
+    }
+  };
+
+  const fetchBuilding = async () => {
+    try {
+      const response = await axios.get(`${API}/buildings/${buildingId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setFormData(response.data.input_data);
+      setClimateData(response.data.climate_data);
+    } catch (error) {
+      toast.error('Building not found');
+      navigate('/dashboard');
+    }
+  };
+
+  const fetchClimateData = async () => {
+    try {
+      const response = await axios.get(`${API}/climate/data`, {
+        params: { country: formData.country, city: formData.city }
+      });
+      setClimateData(response.data);
+    } catch (error) {
+      console.error('Error fetching climate data:', error);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.name || !formData.country || !formData.city) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (buildingId && buildingId !== 'new') {
+        await axios.put(`${API}/buildings/${buildingId}`, formData, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        toast.success('Building updated');
+        navigate(`/building/${buildingId}/analysis`);
+      } else {
+        const response = await axios.post(`${API}/buildings`, formData, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        toast.success('Building created');
+        navigate(`/building/${response.data.building_id}/analysis`);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to save building');
+    }
+    setLoading(false);
+  };
+
+  const addWallLayer = () => {
+    setFormData({
+      ...formData,
+      wall_layers: [...formData.wall_layers, { material: '', thickness_mm: 50, thermal_conductivity: 0.5 }]
+    });
+  };
+
+  const removeWallLayer = (index) => {
+    setFormData({
+      ...formData,
+      wall_layers: formData.wall_layers.filter((_, i) => i !== index)
+    });
+  };
+
+  const updateWallLayer = (index, field, value) => {
+    const updated = [...formData.wall_layers];
+    updated[index] = { ...updated[index], [field]: field === 'material' ? value : parseFloat(value) || 0 };
+    setFormData({ ...formData, wall_layers: updated });
+  };
+
+  const updateWindow = (index, field, value) => {
+    const updated = [...formData.windows];
+    updated[index] = { 
+      ...updated[index], 
+      [field]: ['orientation', 'frame_type'].includes(field) ? value : parseFloat(value) || 0 
+    };
+    setFormData({ ...formData, windows: updated });
+  };
+
+  return (
+    <div className="min-h-screen bg-background pb-20">
+      {/* Navigation */}
+      <nav className="border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link to="/dashboard">
+              <Button variant="ghost" size="icon">
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            </Link>
+            <div className="flex items-center gap-2">
+              <Building2 className="w-6 h-6 text-primary" />
+              <span 
+                className="font-semibold text-lg tracking-tight"
+                style={{ fontFamily: 'Barlow Condensed' }}
+              >
+                {buildingId && buildingId !== 'new' ? 'EDIT BUILDING' : 'NEW BUILDING'}
+              </span>
+            </div>
+          </div>
+          <Button onClick={handleSubmit} disabled={loading} className="gap-2" data-testid="save-building-btn">
+            <Save className="w-4 h-4" />
+            {loading ? 'Saving...' : 'Save & Analyse'}
+          </Button>
+        </div>
+      </nav>
+
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <Tabs defaultValue="basic" className="space-y-6">
+          <TabsList className="bg-card border border-border">
+            <TabsTrigger value="basic" data-testid="tab-basic">Basic Info</TabsTrigger>
+            <TabsTrigger value="geometry" data-testid="tab-geometry">Geometry</TabsTrigger>
+            <TabsTrigger value="construction" data-testid="tab-construction">Construction</TabsTrigger>
+            <TabsTrigger value="windows" data-testid="tab-windows">Windows</TabsTrigger>
+            <TabsTrigger value="systems" data-testid="tab-systems">Systems</TabsTrigger>
+          </TabsList>
+
+          {/* Basic Info Tab */}
+          <TabsContent value="basic">
+            <div className="grid lg:grid-cols-2 gap-6">
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase">
+                    Building Details
+                  </CardTitle>
+                  <CardDescription>Basic information about the building</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Building Name *</Label>
+                    <Input
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="e.g., 42 Oak Street"
+                      data-testid="building-name-input"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Building Type</Label>
+                    <Select
+                      value={formData.building_type}
+                      onValueChange={(v) => setFormData({ ...formData, building_type: v })}
+                    >
+                      <SelectTrigger data-testid="building-type-select">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="residential">Residential</SelectItem>
+                        <SelectItem value="commercial">Commercial</SelectItem>
+                        <SelectItem value="industrial">Industrial</SelectItem>
+                        <SelectItem value="mixed">Mixed Use</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Year Built</Label>
+                    <Input
+                      type="number"
+                      value={formData.year_built}
+                      onChange={(e) => setFormData({ ...formData, year_built: parseInt(e.target.value) || 1970 })}
+                      data-testid="year-built-input"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
+                    <MapPin className="w-5 h-5 text-primary" />
+                    Location & Climate
+                  </CardTitle>
+                  <CardDescription>Select location to load climate data</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Country *</Label>
+                    <Select
+                      value={formData.country}
+                      onValueChange={(v) => setFormData({ ...formData, country: v, city: '' })}
+                    >
+                      <SelectTrigger data-testid="country-select">
+                        <SelectValue placeholder="Select country" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {countries.map((c) => (
+                          <SelectItem key={c.code} value={c.code}>{c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>City *</Label>
+                    <Select
+                      value={formData.city}
+                      onValueChange={(v) => setFormData({ ...formData, city: v })}
+                      disabled={!formData.country}
+                    >
+                      <SelectTrigger data-testid="city-select">
+                        <SelectValue placeholder="Select city" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {cities.map((city) => (
+                          <SelectItem key={city} value={city}>{city}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {climateData && (
+                    <div className="mt-4 p-4 bg-secondary/50 rounded-sm border border-border">
+                      <p className="text-xs uppercase text-muted-foreground mb-3">Climate Data Loaded</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="flex items-center gap-2">
+                          <Thermometer className="w-4 h-4 text-red-400" />
+                          <div>
+                            <p className="text-xs text-muted-foreground">HDD</p>
+                            <p className="font-mono-data text-sm">{climateData.heating_degree_days}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Sun className="w-4 h-4 text-yellow-400" />
+                          <div>
+                            <p className="text-xs text-muted-foreground">Solar</p>
+                            <p className="font-mono-data text-sm">{climateData.solar_radiation} W/m²</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Droplets className="w-4 h-4 text-blue-400" />
+                          <div>
+                            <p className="text-xs text-muted-foreground">Humidity</p>
+                            <p className="font-mono-data text-sm">{climateData.avg_humidity}%</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Wind className="w-4 h-4 text-cyan-400" />
+                          <div>
+                            <p className="text-xs text-muted-foreground">Wind</p>
+                            <p className="font-mono-data text-sm">{climateData.wind_speed} m/s</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Geometry Tab */}
+          <TabsContent value="geometry">
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
+                  <Home className="w-5 h-5 text-primary" />
+                  Building Geometry
+                </CardTitle>
+                <CardDescription>Enter the building dimensions</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="space-y-2">
+                    <Label>Total Floor Area (m²)</Label>
+                    <Input
+                      type="number"
+                      value={formData.total_floor_area_m2}
+                      onChange={(e) => setFormData({ ...formData, total_floor_area_m2: parseFloat(e.target.value) || 0 })}
+                      data-testid="floor-area-input"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Heated Volume (m³)</Label>
+                    <Input
+                      type="number"
+                      value={formData.heated_volume_m3}
+                      onChange={(e) => setFormData({ ...formData, heated_volume_m3: parseFloat(e.target.value) || 0 })}
+                      data-testid="volume-input"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Wall Area (m²)</Label>
+                    <Input
+                      type="number"
+                      value={formData.wall_area_m2}
+                      onChange={(e) => setFormData({ ...formData, wall_area_m2: parseFloat(e.target.value) || 0 })}
+                      data-testid="wall-area-input"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Roof Area (m²)</Label>
+                    <Input
+                      type="number"
+                      value={formData.roof_area_m2}
+                      onChange={(e) => setFormData({ ...formData, roof_area_m2: parseFloat(e.target.value) || 0 })}
+                      data-testid="roof-area-input"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Floor Area (m²)</Label>
+                    <Input
+                      type="number"
+                      value={formData.floor_area_m2}
+                      onChange={(e) => setFormData({ ...formData, floor_area_m2: parseFloat(e.target.value) || 0 })}
+                      data-testid="ground-floor-input"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Construction Tab */}
+          <TabsContent value="construction">
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
+                      <Layers className="w-5 h-5 text-primary" />
+                      Wall Construction Layers
+                    </CardTitle>
+                    <CardDescription>Define wall layers from outside to inside</CardDescription>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={addWallLayer} className="gap-2">
+                    <Plus className="w-4 h-4" />
+                    Add Layer
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {formData.wall_layers.map((layer, index) => (
+                    <div key={index} className="flex items-center gap-3 p-3 bg-secondary/30 rounded-sm border border-border">
+                      <span className="text-xs text-muted-foreground font-mono w-6">{index + 1}.</span>
+                      <Input
+                        placeholder="Material"
+                        value={layer.material}
+                        onChange={(e) => updateWallLayer(index, 'material', e.target.value)}
+                        className="flex-1"
+                      />
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          placeholder="Thickness"
+                          value={layer.thickness_mm}
+                          onChange={(e) => updateWallLayer(index, 'thickness_mm', e.target.value)}
+                          className="w-24"
+                        />
+                        <span className="text-xs text-muted-foreground">mm</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder="λ"
+                          value={layer.thermal_conductivity}
+                          onChange={(e) => updateWallLayer(index, 'thermal_conductivity', e.target.value)}
+                          className="w-20"
+                        />
+                        <span className="text-xs text-muted-foreground">W/mK</span>
+                      </div>
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        onClick={() => removeWallLayer(index)}
+                        disabled={formData.wall_layers.length <= 1}
+                      >
+                        <Trash2 className="w-4 h-4 text-muted-foreground hover:text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 p-4 bg-primary/5 rounded-sm border border-primary/20">
+                  <Label className="text-primary">Heat Flux Sensor Calibration (Optional)</Label>
+                  <p className="text-xs text-muted-foreground mb-2">
+                    If you have heat flux sensor data, enter the measured U-value to override calculated value
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      step="0.01"
+                      placeholder="Measured U-value"
+                      value={formData.heat_flux_u_value || ''}
+                      onChange={(e) => setFormData({ 
+                        ...formData, 
+                        heat_flux_u_value: e.target.value ? parseFloat(e.target.value) : null 
+                      })}
+                      className="w-40"
+                      data-testid="heat-flux-input"
+                    />
+                    <span className="text-sm text-muted-foreground">W/(m²·K)</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Windows Tab */}
+          <TabsContent value="windows">
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase">
+                  Window Data
+                </CardTitle>
+                <CardDescription>Enter window details by orientation</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {formData.windows.map((window, index) => (
+                    <div key={index} className="p-4 bg-secondary/30 rounded-sm border border-border">
+                      <div className="grid sm:grid-cols-5 gap-4">
+                        <div className="space-y-2">
+                          <Label className="text-xs">Orientation</Label>
+                          <Select
+                            value={window.orientation}
+                            onValueChange={(v) => updateWindow(index, 'orientation', v)}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="N">North</SelectItem>
+                              <SelectItem value="S">South</SelectItem>
+                              <SelectItem value="E">East</SelectItem>
+                              <SelectItem value="W">West</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs">Area (m²)</Label>
+                          <Input
+                            type="number"
+                            value={window.area_m2}
+                            onChange={(e) => updateWindow(index, 'area_m2', e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs">U-value (W/m²K)</Label>
+                          <Input
+                            type="number"
+                            step="0.1"
+                            value={window.u_value}
+                            onChange={(e) => updateWindow(index, 'u_value', e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs">g-value (SHGC)</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={window.g_value}
+                            onChange={(e) => updateWindow(index, 'g_value', e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs">Frame Type</Label>
+                          <Select
+                            value={window.frame_type}
+                            onValueChange={(v) => updateWindow(index, 'frame_type', v)}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Timber">Timber</SelectItem>
+                              <SelectItem value="uPVC">uPVC</SelectItem>
+                              <SelectItem value="Aluminium">Aluminium</SelectItem>
+                              <SelectItem value="Composite">Composite</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Systems Tab */}
+          <TabsContent value="systems">
+            <div className="grid lg:grid-cols-2 gap-6">
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
+                    <Wind className="w-5 h-5 text-primary" />
+                    Airtightness
+                  </CardTitle>
+                  <CardDescription>Blower door test results</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Air Changes at 50Pa (ACH50)</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={formData.airtightness_ach50}
+                      onChange={(e) => setFormData({ ...formData, airtightness_ach50: parseFloat(e.target.value) || 0 })}
+                      data-testid="airtightness-input"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Typical: 10-15 (old), 5-10 (modern), 1-3 (new build), &lt;0.6 (Passive House)
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase">
+                    Ventilation System
+                  </CardTitle>
+                  <CardDescription>Building ventilation strategy</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Ventilation Type</Label>
+                    <Select
+                      value={formData.ventilation_type}
+                      onValueChange={(v) => setFormData({ ...formData, ventilation_type: v })}
+                    >
+                      <SelectTrigger data-testid="ventilation-select">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="natural">Natural Ventilation</SelectItem>
+                        <SelectItem value="mechanical">Mechanical Extract</SelectItem>
+                        <SelectItem value="MVHR">MVHR (Heat Recovery)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Ventilation Rate (ACH)</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={formData.ventilation_rate}
+                      onChange={(e) => setFormData({ ...formData, ventilation_rate: parseFloat(e.target.value) || 0.5 })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Indoor Temperature Setpoint (°C)</Label>
+                    <Input
+                      type="number"
+                      value={formData.indoor_temp_setpoint}
+                      onChange={(e) => setFormData({ ...formData, indoor_temp_setpoint: parseFloat(e.target.value) || 20 })}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* Status Bar */}
+      <div className="status-bar fixed bottom-0 left-0 right-0 border-t border-border bg-background">
+        <span className="text-primary">● EDIT MODE</span>
+        <span className="text-muted-foreground">|</span>
+        <span>Climate: {climateData ? `${climateData.city}, ${climateData.country}` : 'Not selected'}</span>
+        <span className="text-muted-foreground">|</span>
+        <span>Wall Layers: {formData.wall_layers.length}</span>
+      </div>
+    </div>
+  );
+};
+
+export default BuildingInput;
