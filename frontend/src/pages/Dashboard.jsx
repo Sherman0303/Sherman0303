@@ -459,6 +459,45 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
+            <Link to="/global-location">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-sky-500/10 rounded-sm">
+                        <Globe className="w-5 h-5 text-sky-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Global Location</p>
+                        <p className="text-xs text-muted-foreground">Worldwide climate data</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
+          {/* P6 Tools Row - Ventilation */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <Link to="/ventilation">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-cyan-500/10 rounded-sm">
+                        <Wind className="w-5 h-5 text-cyan-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Ventilation Advisor</p>
+                        <p className="text-xs text-muted-foreground">Airtightness & MVHR</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
           </div>
         </div>
 
