@@ -30,6 +30,10 @@ import ThermalAnalysis from "@/pages/ThermalAnalysis";
 import CalibrationEngine from "@/pages/CalibrationEngine";
 import RetrofitRoadmapPage from "@/pages/RetrofitRoadmapPage";
 import CostIntelligence from "@/pages/CostIntelligence";
+import SolutionsMarketplace from "@/pages/SolutionsMarketplace";
+import DigitalTwin from "@/pages/DigitalTwin";
+import RetrofitOptimizer from "@/pages/RetrofitOptimizer";
+import EmbodiedCarbonCalc from "@/pages/EmbodiedCarbonCalc";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
