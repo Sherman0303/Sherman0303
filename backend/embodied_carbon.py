@@ -367,7 +367,7 @@ def calculate_retrofit_carbon(
             total_carbon += result["embodied_carbon_kg"]
     
     # Ventilation
-    if "ventilation" in retrofit_spec:
+    if retrofit_spec.get("ventilation"):
         vent = retrofit_spec["ventilation"]
         quantity = vent.get("quantity", 1)
         
@@ -380,7 +380,7 @@ def calculate_retrofit_carbon(
             total_carbon += result["embodied_carbon_kg"]
     
     # Solar
-    if "solar" in retrofit_spec:
+    if retrofit_spec.get("solar"):
         solar = retrofit_spec["solar"]
         capacity = solar.get("capacity_kwp", 4)
         
