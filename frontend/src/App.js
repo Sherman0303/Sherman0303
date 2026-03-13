@@ -171,6 +171,9 @@ function AppRouter() {
       <Route path="/quick-diagnostic" element={<ProtectedRoute><QuickDiagnostic /></ProtectedRoute>} />
       <Route path="/wall-assembly" element={<ProtectedRoute><WallAssemblyBuilder /></ProtectedRoute>} />
       <Route path="/construction-details" element={<ProtectedRoute><ConstructionDetails /></ProtectedRoute>} />
+      <Route path="/grants" element={<ProtectedRoute><GrantChecker /></ProtectedRoute>} />
+      <Route path="/comfort" element={<ProtectedRoute><ComfortSimulator /></ProtectedRoute>} />
+      <Route path="/moisture" element={<ProtectedRoute><MoistureSimulation /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
