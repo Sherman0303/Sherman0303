@@ -106,12 +106,26 @@ const Dashboard = () => {
             </h1>
             <p className="text-muted-foreground">Manage your building analysis projects</p>
           </div>
-          <Link to="/building/new">
-            <Button className="gap-2" data-testid="new-building-btn">
-              <Plus className="w-4 h-4" />
-              New Building
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link to="/compare">
+              <Button variant="outline" size="sm" className="gap-2" data-testid="compare-btn">
+                <GitCompare className="w-4 h-4" />
+                Compare
+              </Button>
+            </Link>
+            <Link to="/materials">
+              <Button variant="outline" size="sm" className="gap-2" data-testid="materials-btn">
+                <Database className="w-4 h-4" />
+                Materials
+              </Button>
+            </Link>
+            <Link to="/building/new">
+              <Button className="gap-2" data-testid="new-building-btn">
+                <Plus className="w-4 h-4" />
+                New Building
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* Stats Overview */}
