@@ -2929,7 +2929,7 @@ async def generate_roadmap(request: RoadmapRequest):
             "annual_cost_eur": request.annual_energy_cost_eur
         }
         
-        roadmap = generate_retrofit_roadmap(
+        roadmap = create_retrofit_roadmap(
             building_data=building_data,
             current_performance=current_performance,
             priorities=request.priorities
