@@ -275,7 +275,7 @@ class BuildingPerformanceAPITester:
 
     def run_all_tests(self):
         """Run all API tests"""
-        print("🚀 Starting Building Performance Diagnostic Platform API Tests")
+        print("🚀 Starting RetrofitIQ API Tests")
         print(f"Testing against: {self.base_url}")
         print("=" * 60)
         
