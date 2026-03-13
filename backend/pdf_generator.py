@@ -399,3 +399,248 @@ def generate_recommendations(analysis: dict, building: dict) -> list:
         recommendations.append("Building performance is generally good. Consider minor improvements to further optimise energy efficiency and maintain current standards.")
     
     return recommendations
+
+
+def create_quick_assessment_pdf(diagnostic_result: dict) -> bytes:
+    """
+    Generate a one-page Quick Assessment Report PDF from Quick Diagnostic results.
+    Designed for consultants to quickly send professional summaries to clients.
+    """
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, 
+                           rightMargin=15*mm, leftMargin=15*mm,
+                           topMargin=15*mm, bottomMargin=15*mm)
+    
+    # Define colors
+    primary_blue = colors.HexColor('#3B82F6')
+    dark_bg = colors.HexColor('#1a1a2e')
+    light_gray = colors.HexColor('#f3f4f6')
+    text_dark = colors.HexColor('#1f2937')
+    text_muted = colors.HexColor('#6b7280')
+    success_green = colors.HexColor('#10b981')
+    warning_amber = colors.HexColor('#f59e0b')
+    danger_red = colors.HexColor('#ef4444')
+    
+    # Styles
+    styles = getSampleStyleSheet()
+    styles.add(ParagraphStyle(name='QA_Title', 
+                              fontSize=22, 
+                              spaceAfter=5,
+                              textColor=dark_bg,
+                              fontName='Helvetica-Bold',
+                              alignment=TA_CENTER))
+    styles.add(ParagraphStyle(name='QA_Subtitle',
+                              fontSize=11,
+                              spaceAfter=10,
+                              textColor=primary_blue,
+                              fontName='Helvetica-Bold',
+                              alignment=TA_CENTER))
+    styles.add(ParagraphStyle(name='QA_Section',
+                              fontSize=12,
+                              spaceBefore=8,
+                              spaceAfter=4,
+                              textColor=primary_blue,
+                              fontName='Helvetica-Bold'))
+    styles.add(ParagraphStyle(name='QA_Body',
+                              fontSize=9,
+                              spaceAfter=3,
+                              textColor=text_dark))
+    styles.add(ParagraphStyle(name='QA_Small',
+                              fontSize=8,
+                              textColor=text_muted))
+    styles.add(ParagraphStyle(name='QA_Footer',
+                              fontSize=7,
+                              textColor=text_muted,
+                              alignment=TA_CENTER))
+    
+    story = []
+    
+    # Extract data
+    summary = diagnostic_result.get('diagnostic_summary', {})
+    current = diagnostic_result.get('current_performance', {})
+    heat_loss = diagnostic_result.get('heat_loss_breakdown', {})
+    issues = diagnostic_result.get('identified_issues', [])
+    recommendations = diagnostic_result.get('retrofit_recommendations', [])
+    potential = diagnostic_result.get('potential_after_retrofit', {})
+    cost_estimate = diagnostic_result.get('cost_estimate', {})
+    
+    # Header
+    story.append(Paragraph("RETROFITIQ", styles['QA_Title']))
+    story.append(Paragraph("QUICK BUILDING ASSESSMENT REPORT", styles['QA_Subtitle']))
+    story.append(Spacer(1, 3*mm))
+    
+    # Report date and building info line
+    report_date = datetime.now().strftime("%d %B %Y")
+    story.append(Paragraph(
+        f"<b>Building:</b> {summary.get('building_description', 'N/A')} | "
+        f"<b>Location:</b> {summary.get('location', 'N/A')} | "
+        f"<b>Area:</b> {summary.get('floor_area_m2', 0):.0f} m² | "
+        f"<b>Date:</b> {report_date}",
+        styles['QA_Small']
+    ))
+    story.append(Spacer(1, 4*mm))
+    
+    # Current Performance Summary - Key Metrics Box
+    epc_rating = current.get('epc_rating_estimate', 'N/A')
+    epc_color = _get_epc_color(epc_rating)
+    
+    story.append(Paragraph("CURRENT PERFORMANCE", styles['QA_Section']))
+    
+    perf_data = [
+        [
+            Paragraph(f"<b>EPC Rating</b><br/><font size='16' color='{epc_color}'>{epc_rating}</font>", styles['QA_Body']),
+            Paragraph(f"<b>Energy Use</b><br/><font size='11'>{current.get('energy_intensity_kwh_m2', 0):.0f}</font> kWh/m²/yr", styles['QA_Body']),
+            Paragraph(f"<b>Annual Cost</b><br/><font size='11'>€{current.get('estimated_annual_cost_eur', 0):,.0f}</font>/year", styles['QA_Body']),
+            Paragraph(f"<b>CO₂ Emissions</b><br/><font size='11'>{current.get('co2_emissions_kg', 0):,.0f}</font> kg/year", styles['QA_Body']),
+        ]
+    ]
+    
+    perf_table = Table(perf_data, colWidths=[45*mm, 45*mm, 45*mm, 45*mm])
+    perf_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), light_gray),
+        ('BOX', (0, 0), (-1, -1), 0.5, colors.HexColor('#e5e7eb')),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+    story.append(perf_table)
+    story.append(Spacer(1, 4*mm))
+    
+    # Heat Loss Breakdown
+    story.append(Paragraph("HEAT LOSS BREAKDOWN", styles['QA_Section']))
+    
+    heat_loss_items = [
+        ['Walls', f"{heat_loss.get('walls', 0):.0f}%"],
+        ['Roof', f"{heat_loss.get('roof', 0):.0f}%"],
+        ['Floor', f"{heat_loss.get('floor', 0):.0f}%"],
+        ['Windows', f"{heat_loss.get('windows', 0):.0f}%"],
+        ['Ventilation', f"{heat_loss.get('ventilation', 0):.0f}%"],
+        ['Infiltration', f"{heat_loss.get('infiltration', 0):.0f}%"],
+    ]
+    
+    heat_table = Table(heat_loss_items, colWidths=[30*mm, 15*mm] * 3)
+    heat_table.setStyle(TableStyle([
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('TEXTCOLOR', (0, 0), (-1, -1), text_dark),
+        ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
+        ('ALIGN', (3, 0), (3, -1), 'RIGHT'),
+        ('ALIGN', (5, 0), (5, -1), 'RIGHT'),
+        ('FONTNAME', (1, 0), (1, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (3, 0), (3, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (5, 0), (5, -1), 'Helvetica-Bold'),
+    ]))
+    # Reshape to 3 columns
+    heat_row = []
+    for i in range(0, len(heat_loss_items), 2):
+        row = heat_loss_items[i] + (heat_loss_items[i+1] if i+1 < len(heat_loss_items) else ['', ''])
+        heat_row.append(row)
+    heat_table = Table(heat_row[:3], colWidths=[30*mm, 15*mm, 30*mm, 15*mm])
+    heat_table.setStyle(TableStyle([
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('TEXTCOLOR', (0, 0), (-1, -1), text_dark),
+        ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
+        ('ALIGN', (3, 0), (3, -1), 'RIGHT'),
+        ('FONTNAME', (1, 0), (1, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (3, 0), (3, -1), 'Helvetica-Bold'),
+        ('TOPPADDING', (0, 0), (-1, -1), 2),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
+    ]))
+    story.append(heat_table)
+    story.append(Spacer(1, 4*mm))
+    
+    # Main Performance Problems
+    story.append(Paragraph("IDENTIFIED ISSUES", styles['QA_Section']))
+    
+    issues_text = ""
+    for i, issue in enumerate(issues[:5], 1):  # Limit to 5 issues
+        issues_text += f"• {issue}<br/>"
+    story.append(Paragraph(issues_text if issues_text else "• No critical issues identified", styles['QA_Body']))
+    story.append(Spacer(1, 4*mm))
+    
+    # Recommended Retrofit Improvements
+    story.append(Paragraph("RECOMMENDED IMPROVEMENTS", styles['QA_Section']))
+    
+    rec_data = [['Measure', 'Description', 'Savings', 'Priority']]
+    for rec in recommendations[:5]:  # Limit to 5 recommendations
+        priority = rec.get('priority', 'medium')
+        priority_color = '#ef4444' if priority == 'high' else '#f59e0b' if priority == 'medium' else '#10b981'
+        rec_data.append([
+            rec.get('measure', ''),
+            rec.get('description', ''),
+            f"-{rec.get('estimated_saving_percent', 0)}%",
+            Paragraph(f"<font color='{priority_color}'>{priority.upper()}</font>", styles['QA_Small'])
+        ])
+    
+    rec_table = Table(rec_data, colWidths=[35*mm, 75*mm, 20*mm, 20*mm])
+    rec_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), primary_blue),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('ALIGN', (2, 0), (2, -1), 'CENTER'),
+        ('ALIGN', (3, 0), (3, -1), 'CENTER'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e5e7eb')),
+        ('TOPPADDING', (0, 0), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, light_gray]),
+    ]))
+    story.append(rec_table)
+    story.append(Spacer(1, 4*mm))
+    
+    # Potential After Retrofit & Cost Estimate
+    story.append(Paragraph("RETROFIT POTENTIAL", styles['QA_Section']))
+    
+    potential_epc = potential.get('epc_rating_potential', 'N/A')
+    potential_epc_color = _get_epc_color(potential_epc)
+    
+    potential_data = [
+        [
+            Paragraph(f"<b>Target EPC</b><br/><font size='14' color='{potential_epc_color}'>{potential_epc}</font>", styles['QA_Body']),
+            Paragraph(f"<b>Energy Reduction</b><br/><font size='11' color='#10b981'>{potential.get('potential_savings_percent', 0):.0f}%</font>", styles['QA_Body']),
+            Paragraph(f"<b>Annual Savings</b><br/><font size='11'>€{potential.get('annual_cost_savings_eur', 0):,.0f}</font>/year", styles['QA_Body']),
+            Paragraph(f"<b>Est. Retrofit Cost</b><br/><font size='10'>€{cost_estimate.get('low_eur', 0):,.0f} - €{cost_estimate.get('high_eur', 0):,.0f}</font>", styles['QA_Body']),
+        ]
+    ]
+    
+    potential_table = Table(potential_data, colWidths=[45*mm, 45*mm, 45*mm, 45*mm])
+    potential_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#ecfdf5')),
+        ('BOX', (0, 0), (-1, -1), 0.5, success_green),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+    story.append(potential_table)
+    story.append(Spacer(1, 6*mm))
+    
+    # Footer
+    story.append(Paragraph(
+        "This quick assessment provides indicative estimates based on building typology and location data. "
+        "A detailed on-site survey is recommended for accurate retrofit planning and cost estimation.",
+        styles['QA_Footer']
+    ))
+    story.append(Spacer(1, 2*mm))
+    story.append(Paragraph(
+        f"Report generated by RetrofitIQ | {report_date} | www.retrofitiq.com",
+        styles['QA_Footer']
+    ))
+    
+    # Build PDF
+    doc.build(story)
+    pdf_bytes = buffer.getvalue()
+    buffer.close()
+    
+    return pdf_bytes
+
+
+def _get_epc_color(rating: str) -> str:
+    """Get color hex code for EPC rating"""
+    colors_map = {
+        'A+': '#059669', 'A': '#10b981', 'B': '#84cc16',
+        'C': '#eab308', 'D': '#f59e0b', 'E': '#f97316',
+        'F': '#ef4444', 'G': '#dc2626'
+    }
+    return colors_map.get(rating, '#6b7280')
