@@ -29,6 +29,7 @@ import MoistureSimulation from "@/pages/MoistureSimulation";
 import ThermalAnalysis from "@/pages/ThermalAnalysis";
 import CalibrationEngine from "@/pages/CalibrationEngine";
 import RetrofitRoadmapPage from "@/pages/RetrofitRoadmapPage";
+import CostIntelligence from "@/pages/CostIntelligence";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
