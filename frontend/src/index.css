@@ -85,19 +85,23 @@
 }
 
 /* Score indicator */
-.score-excellent { @apply text-success; }
-.score-good { @apply text-primary; }
-.score-moderate { @apply text-warning; }
-.score-poor { @apply text-destructive; }
+.score-excellent { color: hsl(160 84% 39%); }
+.score-good { color: hsl(217 91% 60%); }
+.score-moderate { color: hsl(38 92% 50%); }
+.score-poor { color: hsl(0 84% 60%); }
 
 /* Navigation active state */
 .nav-link-active {
-    @apply bg-primary/10 text-primary border-l-2 border-primary;
+    background-color: hsl(217 91% 60% / 0.1);
+    color: hsl(217 91% 60%);
+    border-left: 2px solid hsl(217 91% 60%);
 }
 
 /* Data cell */
 .data-cell {
-    @apply font-mono-data text-sm tabular-nums;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Scrollbar styling */
@@ -106,13 +110,14 @@
     height: 8px;
 }
 ::-webkit-scrollbar-track {
-    @apply bg-background;
+    background-color: hsl(240 6% 4%);
 }
 ::-webkit-scrollbar-thumb {
-    @apply bg-secondary rounded;
+    background-color: hsl(240 4% 16%);
+    border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/50;
+    background-color: hsl(240 5% 65% / 0.5);
 }
 
 /* Animation for score gauges */
