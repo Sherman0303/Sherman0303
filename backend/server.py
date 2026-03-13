@@ -2336,6 +2336,37 @@ async def get_building_types():
     """Get available building types for quick diagnostic"""
     return BUILDING_TYPE_FACTORS
 
+@api_router.post("/quick-diagnostic/pdf")
+async def generate_quick_assessment_pdf(request: QuickDiagnosticRequest):
+    """Generate one-page Quick Assessment PDF report"""
+    try:
+        # Run diagnostic first
+        result = quick_diagnostic(
+            city=request.city,
+            country=request.country,
+            building_type=request.building_type,
+            year_built=request.year_built,
+            floor_area_m2=request.floor_area_m2,
+            wall_type=request.wall_type,
+            heating_degree_days=request.heating_degree_days
+        )
+        
+        # Generate PDF
+        pdf_bytes = create_quick_assessment_pdf(result)
+        
+        # Return as downloadable file
+        from fastapi.responses import Response
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f"attachment; filename=quick_assessment_{request.city.lower().replace(' ', '_')}_{request.building_type}.pdf"
+            }
+        )
+    except Exception as e:
+        logger.error(f"Quick assessment PDF generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # =============================================================================
 # API ENDPOINTS - WALL ASSEMBLY BUILDER
 # =============================================================================
