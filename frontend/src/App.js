@@ -20,6 +20,9 @@ import RetrofitRisks from "@/pages/RetrofitRisks";
 import RetrofitRoadmap from "@/pages/RetrofitRoadmap";
 import ProjectComparison from "@/pages/ProjectComparison";
 import MaterialsDatabase from "@/pages/MaterialsDatabase";
+import QuickDiagnostic from "@/pages/QuickDiagnostic";
+import WallAssemblyBuilder from "@/pages/WallAssemblyBuilder";
+import ConstructionDetails from "@/pages/ConstructionDetails";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
