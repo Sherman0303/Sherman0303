@@ -2553,6 +2553,204 @@ async def get_checklist():
     return get_airtightness_checklist()
 
 # =============================================================================
+# API ENDPOINTS - GRANT AND REGULATION CHECKER (P2)
+# =============================================================================
+
+@api_router.get("/grants/countries")
+async def list_grant_countries():
+    """Get list of countries with grant data"""
+    return get_all_grant_countries()
+
+@api_router.get("/grants/{country_code}")
+async def get_country_grants(country_code: str):
+    """Get grants available in a specific country"""
+    result = get_grants_by_country(country_code)
+    if "error" in result:
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+@api_router.get("/regulations/{country_code}")
+async def get_country_regulations(country_code: str):
+    """Get building regulations for a specific country"""
+    result = get_regulations_by_country(country_code)
+    if "error" in result:
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+class GrantEligibilityRequest(BaseModel):
+    country_code: str
+    building_type: str
+    epc_rating: str
+    year_built: int
+    planned_measures: List[str]
+    household_income: Optional[float] = None
+    receives_benefits: bool = False
+    on_gas_grid: bool = True
+
+@api_router.post("/grants/check-eligibility")
+async def check_eligibility(request: GrantEligibilityRequest):
+    """Check grant eligibility based on building and household details"""
+    result = check_grant_eligibility(
+        country_code=request.country_code,
+        building_type=request.building_type,
+        epc_rating=request.epc_rating,
+        year_built=request.year_built,
+        planned_measures=request.planned_measures,
+        household_income=request.household_income,
+        receives_benefits=request.receives_benefits,
+        on_gas_grid=request.on_gas_grid
+    )
+    return result
+
+class RegulationComplianceRequest(BaseModel):
+    country_code: str
+    element_type: str  # wall, roof, floor, window
+    u_value: float
+    is_new_build: bool = False
+
+@api_router.post("/regulations/check-compliance")
+async def check_compliance(request: RegulationComplianceRequest):
+    """Check if building element meets regulatory requirements"""
+    result = check_regulation_compliance(
+        country_code=request.country_code,
+        element_type=request.element_type,
+        u_value=request.u_value,
+        is_new_build=request.is_new_build
+    )
+    return result
+
+# =============================================================================
+# API ENDPOINTS - COMFORT SIMULATOR (P2)
+# =============================================================================
+
+class ComfortSimulationRequest(BaseModel):
+    current_wall_u: float
+    current_roof_u: float
+    current_window_u: float
+    current_ach50: float
+    retrofit_wall_u: float
+    retrofit_roof_u: float
+    retrofit_window_u: float
+    retrofit_ach50: float
+    floor_area: float
+    external_temp_winter: float = 0.0
+    external_temp_summer: float = 28.0
+    internal_temp: float = 21.0
+    relative_humidity: float = 50.0
+    occupants: int = 3
+    ceiling_height: float = 2.5
+    install_mvhr: bool = False
+
+@api_router.post("/comfort/simulate-retrofit")
+async def simulate_comfort(request: ComfortSimulationRequest):
+    """Simulate comfort and health impact of retrofit measures"""
+    try:
+        result = simulate_retrofit_impact(
+            current_wall_u=request.current_wall_u,
+            current_roof_u=request.current_roof_u,
+            current_window_u=request.current_window_u,
+            current_ach50=request.current_ach50,
+            retrofit_wall_u=request.retrofit_wall_u,
+            retrofit_roof_u=request.retrofit_roof_u,
+            retrofit_window_u=request.retrofit_window_u,
+            retrofit_ach50=request.retrofit_ach50,
+            floor_area=request.floor_area,
+            external_temp_winter=request.external_temp_winter,
+            external_temp_summer=request.external_temp_summer,
+            internal_temp=request.internal_temp,
+            relative_humidity=request.relative_humidity,
+            occupants=request.occupants,
+            ceiling_height=request.ceiling_height,
+            install_mvhr=request.install_mvhr
+        )
+        return result
+    except Exception as e:
+        logger.error(f"Comfort simulation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/comfort/surface-temp")
+async def get_surface_temp(
+    internal_temp: float = 21.0,
+    external_temp: float = 0.0,
+    u_value: float = 1.5
+):
+    """Calculate internal surface temperature"""
+    surface_temp = calculate_surface_temperature(internal_temp, external_temp, u_value)
+    mould_risk = calculate_mould_risk_factor(surface_temp, 50)
+    return {
+        "surface_temperature": surface_temp,
+        "mould_risk": mould_risk
+    }
+
+# =============================================================================
+# API ENDPOINTS - MOISTURE SIMULATION (P2)
+# =============================================================================
+
+class MoistureAnalysisRequest(BaseModel):
+    layers: List[Dict[str, Any]]  # [{name, thickness_mm, lambda, mu}]
+    internal_temp: float = 20.0
+    internal_rh: float = 50.0
+    external_temp: float = 0.0
+    external_rh: float = 90.0
+
+@api_router.post("/moisture/glaser-analysis")
+async def run_glaser_analysis(request: MoistureAnalysisRequest):
+    """Run Glaser method condensation analysis"""
+    try:
+        layers = [
+            WallLayerMoisture(
+                name=layer.get("name", "Unknown"),
+                thickness_mm=layer.get("thickness_mm", 100),
+                thermal_conductivity=layer.get("lambda", 1.0),
+                mu_value=layer.get("mu", 10)
+            )
+            for layer in request.layers
+        ]
+        
+        result = glaser_analysis(
+            layers=layers,
+            internal_temp=request.internal_temp,
+            internal_rh=request.internal_rh,
+            external_temp=request.external_temp,
+            external_rh=request.external_rh
+        )
+        return result
+    except Exception as e:
+        logger.error(f"Moisture analysis error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class RetrofitMoistureRequest(BaseModel):
+    existing_layers: List[Dict[str, Any]]
+    retrofit_type: str  # ewi, iwi, cavity
+    insulation_material: str
+    insulation_thickness_mm: float
+    include_vcl: bool = True
+    internal_temp: float = 20.0
+    internal_rh: float = 50.0
+    external_temp_winter: float = 0.0
+    external_rh_winter: float = 90.0
+
+@api_router.post("/moisture/retrofit-impact")
+async def analyze_retrofit_moisture(request: RetrofitMoistureRequest):
+    """Analyze moisture impact of retrofit insulation"""
+    try:
+        result = analyze_retrofit_moisture_impact(
+            existing_layers=request.existing_layers,
+            retrofit_type=request.retrofit_type,
+            insulation_material=request.insulation_material,
+            insulation_thickness_mm=request.insulation_thickness_mm,
+            include_vcl=request.include_vcl,
+            internal_temp=request.internal_temp,
+            internal_rh=request.internal_rh,
+            external_temp_winter=request.external_temp_winter,
+            external_rh_winter=request.external_rh_winter
+        )
+        return result
+    except Exception as e:
+        logger.error(f"Retrofit moisture analysis error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
