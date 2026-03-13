@@ -294,6 +294,15 @@ const QuickDiagnostic = () => {
                       <div className="text-xl font-bold capitalize">{result.diagnostic_summary.construction_quality}</div>
                     </div>
                   </div>
+                  <Button 
+                    onClick={downloadPDF} 
+                    variant="outline" 
+                    className="w-full gap-2"
+                    data-testid="download-pdf-btn"
+                  >
+                    <FileDown className="w-4 h-4" />
+                    Download PDF Report
+                  </Button>
                 </CardContent>
               </Card>
 
