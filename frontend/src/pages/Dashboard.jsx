@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { 
   Building2, Plus, BarChart3, Thermometer, FileText, 
   LogOut, Settings, ChevronRight, Trash2, Activity, GitCompare, Database,
-  Camera, Target, Map, Calculator
+  Camera, Target, Map, Calculator, ShoppingBag, Box, Leaf
 } from 'lucide-react';
 import { toast } from 'sonner';
 
