@@ -2862,7 +2862,7 @@ async def calibrate_model(request: CalibrationRequest):
             measured_window_u=request.measured_window_u
         )
         
-        result = calibrate_building_model(
+        result = run_calibration(
             measurements=measurements,
             construction_period=request.construction_period,
             element_areas=request.element_areas,
