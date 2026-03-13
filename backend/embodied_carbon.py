@@ -307,7 +307,7 @@ def calculate_retrofit_carbon(
     total_carbon_negative = 0
     
     # Wall insulation
-    if "wall_insulation" in retrofit_spec:
+    if retrofit_spec.get("wall_insulation"):
         wall = retrofit_spec["wall_insulation"]
         thickness_m = wall.get("thickness_mm", 100) / 1000
         area = wall.get("area_m2", building_data.get("wall_area_m2", 80))
@@ -324,7 +324,7 @@ def calculate_retrofit_carbon(
             total_carbon += result["embodied_carbon_kg"]
     
     # Roof insulation
-    if "roof_insulation" in retrofit_spec:
+    if retrofit_spec.get("roof_insulation"):
         roof = retrofit_spec["roof_insulation"]
         thickness_m = roof.get("thickness_mm", 200) / 1000
         area = roof.get("area_m2", building_data.get("roof_area_m2", 50))
@@ -341,7 +341,7 @@ def calculate_retrofit_carbon(
             total_carbon += result["embodied_carbon_kg"]
     
     # Windows
-    if "windows" in retrofit_spec:
+    if retrofit_spec.get("windows"):
         win = retrofit_spec["windows"]
         area = win.get("area_m2", building_data.get("window_area_m2", 15))
         
@@ -354,7 +354,7 @@ def calculate_retrofit_carbon(
             total_carbon += result["embodied_carbon_kg"]
     
     # Heating system
-    if "heating" in retrofit_spec:
+    if retrofit_spec.get("heating"):
         heat = retrofit_spec["heating"]
         quantity = heat.get("quantity", 1)
         
