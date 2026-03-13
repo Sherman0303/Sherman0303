@@ -34,6 +34,8 @@ import SolutionsMarketplace from "@/pages/SolutionsMarketplace";
 import DigitalTwin from "@/pages/DigitalTwin";
 import RetrofitOptimizer from "@/pages/RetrofitOptimizer";
 import EmbodiedCarbonCalc from "@/pages/EmbodiedCarbonCalc";
+import GlobalLocation from "@/pages/GlobalLocation";
+import VentilationAdvisor from "@/pages/VentilationAdvisor";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
