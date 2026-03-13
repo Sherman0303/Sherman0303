@@ -38,6 +38,20 @@ from construction_details import (
     get_retrofit_detail, get_all_retrofit_details,
     generate_construction_package, get_airtightness_checklist
 )
+from grant_checker import (
+    get_grants_by_country, get_all_grant_countries,
+    get_regulations_by_country, check_grant_eligibility,
+    check_regulation_compliance
+)
+from comfort_simulator import (
+    calculate_surface_temperature, calculate_mould_risk_factor,
+    calculate_operative_temperature, estimate_indoor_co2,
+    simulate_retrofit_impact
+)
+from moisture_simulation import (
+    glaser_analysis, monthly_condensation_check,
+    analyze_retrofit_moisture_impact, WallLayerMoisture
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
