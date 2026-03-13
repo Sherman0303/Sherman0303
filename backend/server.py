@@ -2977,6 +2977,129 @@ async def list_retrofit_measures():
     }
 
 # =============================================================================
+# API ENDPOINTS - COST INTELLIGENCE ENGINE
+# =============================================================================
+
+from cost_intelligence import (
+    estimate_retrofit_costs, compare_retrofit_packages,
+    get_labor_rate, get_material_prices
+)
+
+class CostEstimateRequest(BaseModel):
+    country: str
+    city: str
+    floor_area_m2: float
+    wall_area_m2: Optional[float] = None
+    window_area_m2: Optional[float] = None
+    package: str = "standard"
+    current_energy_kwh: Optional[float] = None
+    heating_fuel: str = "gas"
+
+@api_router.post("/cost/estimate")
+async def estimate_costs(request: CostEstimateRequest):
+    """Estimate retrofit costs for a building"""
+    try:
+        result = estimate_retrofit_costs(
+            country=request.country,
+            city=request.city,
+            floor_area_m2=request.floor_area_m2,
+            wall_area_m2=request.wall_area_m2,
+            window_area_m2=request.window_area_m2,
+            package=request.package,
+            current_energy_kwh=request.current_energy_kwh,
+            heating_fuel=request.heating_fuel
+        )
+        return result
+    except Exception as e:
+        logger.error(f"Cost estimation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/cost/compare-packages")
+async def compare_packages(request: CostEstimateRequest):
+    """Compare all retrofit packages for a building"""
+    try:
+        result = compare_retrofit_packages(
+            country=request.country,
+            city=request.city,
+            floor_area_m2=request.floor_area_m2,
+            wall_area_m2=request.wall_area_m2,
+            window_area_m2=request.window_area_m2,
+            current_energy_kwh=request.current_energy_kwh,
+            heating_fuel=request.heating_fuel
+        )
+        return result
+    except Exception as e:
+        logger.error(f"Package comparison error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/cost/labor-rates/{country}")
+async def get_labor_rates(country: str, city: str = None):
+    """Get labor rates for a location"""
+    return get_labor_rate(country, city)
+
+@api_router.get("/cost/materials")
+async def list_materials(category: str = None):
+    """Get material prices database"""
+    return get_material_prices(category)
+
+# =============================================================================
+# API ENDPOINTS - CLIMATE & LOCATION ENGINE
+# =============================================================================
+
+from climate_engine import (
+    get_location_data, get_regulations, check_compliance,
+    get_climate_adjusted_targets, list_countries, list_cities
+)
+
+@api_router.get("/climate/locations")
+async def get_locations():
+    """Get list of all supported countries and cities"""
+    return list_countries()
+
+@api_router.get("/climate/locations/{country}/cities")
+async def get_country_cities(country: str):
+    """Get all cities for a country"""
+    return list_cities(country)
+
+@api_router.get("/climate/location/{country}/{city}")
+async def get_location(country: str, city: str):
+    """Get comprehensive location data"""
+    return get_location_data(country, city)
+
+@api_router.get("/climate/regulations/{country}")
+async def get_country_regulations(country: str):
+    """Get building regulations for a country"""
+    return get_regulations(country)
+
+class ComplianceCheckRequest(BaseModel):
+    country: str
+    building_type: str = "renovation"
+    wall_u: Optional[float] = None
+    roof_u: Optional[float] = None
+    floor_u: Optional[float] = None
+    window_u: Optional[float] = None
+
+@api_router.post("/climate/check-compliance")
+async def check_building_compliance(request: ComplianceCheckRequest):
+    """Check if building meets regulatory requirements"""
+    u_values = {}
+    if request.wall_u:
+        u_values["wall_u_max"] = request.wall_u
+    if request.roof_u:
+        u_values["roof_u_max"] = request.roof_u
+    if request.floor_u:
+        u_values["floor_u_max"] = request.floor_u
+    if request.window_u:
+        u_values["window_u_max"] = request.window_u
+    
+    return check_compliance(request.country, request.building_type, u_values)
+
+@api_router.get("/climate/targets/{country}/{city}")
+async def get_climate_targets(country: str, city: str):
+    """Get climate-adjusted performance targets"""
+    return get_climate_adjusted_targets(country, city)
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
