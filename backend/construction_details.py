@@ -441,6 +441,116 @@ def get_all_construction_details() -> List[Dict[str, Any]]:
     ]
 
 
+def get_junction_detail(junction_type: str) -> Dict[str, Any]:
+    """Get construction detail for a specific junction type (alias for get_construction_detail)"""
+    return get_construction_detail(junction_type)
+
+
+def get_all_junction_types() -> List[Dict[str, Any]]:
+    """Get list of all available junction detail types"""
+    return get_all_construction_details()
+
+
+def get_retrofit_detail(detail_type: str) -> Dict[str, Any]:
+    """Get retrofit construction detail"""
+    return get_construction_detail(detail_type)
+
+
+def get_all_retrofit_details() -> List[Dict[str, Any]]:
+    """Get list of all retrofit detail types"""
+    return get_all_construction_details()
+
+
+def generate_construction_package(
+    building_type: str,
+    retrofit_type: str,
+    selected_junctions: List[str]
+) -> Dict[str, Any]:
+    """Generate complete construction package for a retrofit project"""
+    package = {
+        "project_summary": {
+            "building_type": building_type,
+            "retrofit_type": retrofit_type,
+            "junctions_included": selected_junctions
+        },
+        "junction_details": [],
+        "materials_schedule": [],
+        "quality_checklist": []
+    }
+    
+    all_materials = set()
+    all_checks = set()
+    
+    for junction in selected_junctions:
+        detail = CONSTRUCTION_DETAILS.get(junction)
+        if detail:
+            package["junction_details"].append({
+                "junction_type": junction,
+                "title": detail["title"],
+                "installation_sequence": detail.get("installation_sequence", []),
+                "critical_details": detail.get("critical_details", []),
+                "airtightness_checklist": detail.get("airtightness_checklist", [])
+            })
+            # Collect materials
+            for layer in detail.get("layers", []):
+                all_materials.add(layer.get("name", ""))
+            # Collect quality checks
+            for check in detail.get("quality_verification", []):
+                all_checks.add(check)
+    
+    package["materials_schedule"] = list(all_materials)
+    package["quality_checklist"] = list(all_checks)
+    
+    return package
+
+
+def get_airtightness_checklist() -> Dict[str, Any]:
+    """Get comprehensive airtightness installation checklist"""
+    return {
+        "pre_installation": [
+            "Identify airtight line on all drawings",
+            "Plan membrane/tape connections at all junctions",
+            "Order all airtight products in advance",
+            "Brief all trades on airtightness requirements",
+            "Plan penetration locations to minimize through airtight layer"
+        ],
+        "wall_to_ceiling": [
+            "Install VCL on warm side of insulation",
+            "Extend VCL minimum 100mm onto ceiling",
+            "Tape all overlaps with acrylic airtight tape",
+            "Use corner pieces at wall-ceiling junction",
+            "Avoid stapling through VCL where possible"
+        ],
+        "wall_to_floor": [
+            "Connect VCL or airtight layer to floor",
+            "DPM in floor can form airtight layer if connected",
+            "Seal around all service penetrations",
+            "Use perimeter strips behind skirting"
+        ],
+        "windows_and_doors": [
+            "Install airtight tape from frame to wall",
+            "Use compriband in frame gap (middle seal)",
+            "Install weather tape externally",
+            "Overlap tapes at corners minimum 50mm",
+            "Test each window with smoke pencil"
+        ],
+        "penetrations": [
+            "Use proprietary grommets for cables",
+            "Use EPDM collars for pipes",
+            "Plan penetration locations during design",
+            "Install grommets before cables/pipes",
+            "Test all penetrations individually"
+        ],
+        "final_checks": [
+            "Visual inspection of all taped joints",
+            "Smoke pencil test at all junctions",
+            "Blower door test at 50Pa",
+            "Target: <3 ACH50 for new build, <5 for retrofit",
+            "Document all airtightness details with photos"
+        ]
+    }
+
+
 def get_retrofit_grants(country_code: str) -> Dict[str, Any]:
     """Get retrofit grant information for a country"""
     grants = RETROFIT_GRANTS.get(country_code)
