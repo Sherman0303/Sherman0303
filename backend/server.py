@@ -2382,8 +2382,8 @@ class WallAssemblyCalcRequest(BaseModel):
 async def calculate_assembly_u_value(request: WallAssemblyCalcRequest):
     """Calculate U-value for a custom wall assembly"""
     try:
-        layers = [WallLayer(**layer) for layer in request.layers]
-        assembly = WallAssembly(
+        layers = [WallLayerCalc(**layer) for layer in request.layers]
+        assembly = WallAssemblyCalc(
             name=request.name,
             wall_type=request.wall_type,
             layers=layers,
@@ -2391,7 +2391,7 @@ async def calculate_assembly_u_value(request: WallAssemblyCalcRequest):
             notes=request.notes
         )
         
-        u_value_result = calculate_wall_u_value(assembly)
+        u_value_result = calc_wall_u(assembly)
         vapour_result = calculate_vapour_resistance(assembly)
         
         return {
