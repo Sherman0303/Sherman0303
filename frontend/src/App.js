@@ -181,6 +181,7 @@ function AppRouter() {
       <Route path="/thermal-analysis" element={<ProtectedRoute><ThermalAnalysis /></ProtectedRoute>} />
       <Route path="/calibration" element={<ProtectedRoute><CalibrationEngine /></ProtectedRoute>} />
       <Route path="/retrofit-roadmap" element={<ProtectedRoute><RetrofitRoadmapPage /></ProtectedRoute>} />
+      <Route path="/cost-intelligence" element={<ProtectedRoute><CostIntelligence /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
