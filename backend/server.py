@@ -57,7 +57,7 @@ from calibration_engine import (
     THERMAL_OBSERVATION_OPTIONS
 )
 from retrofit_roadmap import (
-    generate_retrofit_roadmap, get_priority_measures,
+    generate_retrofit_roadmap as create_retrofit_roadmap, get_priority_measures,
     RETROFIT_MEASURES
 )
 from thermal_analysis import ThermalImageAnalyzer
