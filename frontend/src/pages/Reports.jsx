@@ -106,6 +106,10 @@ const Reports = () => {
               </span>
             </div>
           </div>
+          <Button onClick={downloadPDF} disabled={downloading} className="gap-2" data-testid="download-pdf-btn">
+            <Download className="w-4 h-4" />
+            {downloading ? 'Generating...' : 'Download PDF'}
+          </Button>
         </div>
       </nav>
 
