@@ -8,7 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { 
   Building2, ArrowLeft, Edit, BarChart3, Thermometer, 
   Wind, Droplets, AlertTriangle, CheckCircle, XCircle,
-  Zap, FileText, Wrench, Sparkles
+  Zap, FileText, Wrench, Sparkles, Leaf, Route, Shield, Download
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { 
