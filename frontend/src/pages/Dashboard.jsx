@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   Building2, Plus, BarChart3, Thermometer, FileText, 
-  LogOut, Settings, ChevronRight, Trash2, Activity
+  LogOut, Settings, ChevronRight, Trash2, Activity, GitCompare, Database
 } from 'lucide-react';
 import { toast } from 'sonner';
 
