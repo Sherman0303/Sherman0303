@@ -1289,23 +1289,999 @@ async def upload_file(building_id: str, file: UploadFile = File(...), file_type:
         "file_type": file_type,
         "content_type": file.content_type,
         "size": len(content),
+        "content_base64": base64.b64encode(content).decode('utf-8') if len(content) < 5000000 else None,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
     await db.files.insert_one(file_doc)
     
+    # If thermal image, run analysis
+    analysis_result = None
+    if file_type == "thermal_image" and file.content_type and file.content_type.startswith("image/"):
+        analysis_result = analyze_thermal_image(content, "exterior")
+        if analysis_result.get("status") == "success":
+            await db.files.update_one(
+                {"file_id": file_id},
+                {"$set": {"thermal_analysis": analysis_result}}
+            )
+    
     return {
         "file_id": file_id,
         "filename": file.filename,
         "file_type": file_type,
-        "message": "File uploaded successfully"
+        "message": "File uploaded successfully",
+        "thermal_analysis": analysis_result
     }
 
 @api_router.get("/buildings/{building_id}/files")
 async def list_files(building_id: str, user: User = Depends(get_current_user)):
     """List uploaded files for a building"""
-    files = await db.files.find({"building_id": building_id, "user_id": user.user_id}, {"_id": 0, "content": 0}).to_list(100)
+    files = await db.files.find({"building_id": building_id, "user_id": user.user_id}, {"_id": 0, "content_base64": 0}).to_list(100)
     return files
+
+@api_router.get("/buildings/{building_id}/thermal-analysis/{file_id}")
+async def get_thermal_analysis(building_id: str, file_id: str, user: User = Depends(get_current_user)):
+    """Get thermal analysis for an uploaded image"""
+    file_doc = await db.files.find_one(
+        {"file_id": file_id, "building_id": building_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    if not file_doc:
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    return file_doc.get("thermal_analysis", {"status": "not_analyzed"})
+
+# =============================================================================
+# API ENDPOINTS - PDF REPORTS
+# =============================================================================
+
+@api_router.get("/buildings/{building_id}/report/pdf")
+async def generate_pdf_report(building_id: str, user: User = Depends(get_current_user)):
+    """Generate PDF diagnostic report"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    try:
+        pdf_bytes = create_pdf_report(
+            building_data=building.get("input_data", {}),
+            analysis_results=building.get("analysis_results", {}),
+            climate_data=building.get("climate_data", {}),
+            retrofit_analysis=building.get("retrofit_analysis", []),
+            report_type="technical"
+        )
+        
+        filename = f"building_diagnostic_report_{building_id[:8]}_{datetime.now().strftime('%Y%m%d')}.pdf"
+        
+        return StreamingResponse(
+            io.BytesIO(pdf_bytes),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename={filename}"}
+        )
+    except Exception as e:
+        logger.error(f"PDF generation error: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to generate PDF: {str(e)}")
+
+# =============================================================================
+# API ENDPOINTS - MATERIALS DATABASE
+# =============================================================================
+
+@api_router.get("/materials")
+async def get_materials():
+    """Get all building materials from database"""
+    return get_all_materials()
+
+@api_router.get("/materials/{category}")
+async def get_materials_by_category(category: str):
+    """Get materials by category"""
+    all_materials = get_all_materials()
+    if category not in all_materials:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return all_materials[category]
+
+@api_router.get("/materials/{category}/{material_id}")
+async def get_material(category: str, material_id: str):
+    """Get specific material details"""
+    material = get_material_by_id(category, material_id)
+    if not material:
+        raise HTTPException(status_code=404, detail="Material not found")
+    return material
+
+# =============================================================================
+# API ENDPOINTS - EMBODIED CARBON
+# =============================================================================
+
+class EmbodiedCarbonRequest(BaseModel):
+    materials: List[Dict[str, Any]]
+
+@api_router.post("/embodied-carbon/calculate")
+async def calc_embodied_carbon(request: EmbodiedCarbonRequest):
+    """Calculate embodied carbon for a list of materials"""
+    return calculate_embodied_carbon(request.materials)
+
+@api_router.get("/buildings/{building_id}/embodied-carbon")
+async def get_building_embodied_carbon(building_id: str, user: User = Depends(get_current_user)):
+    """Calculate embodied carbon for building retrofit"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    input_data = building.get("input_data", {})
+    analysis = building.get("analysis_results", {})
+    
+    # Estimate retrofit materials based on building data
+    wall_area = input_data.get("wall_area_m2", 100)
+    roof_area = input_data.get("roof_area_m2", 50)
+    window_area = sum(w.get("area_m2", 0) for w in input_data.get("windows", []))
+    
+    # Calculate embodied carbon for typical retrofit scenarios
+    scenarios = []
+    
+    # Basic retrofit
+    basic_carbon = (
+        wall_area * 0.1 * INSULATION_MATERIALS["eps"]["density"] * INSULATION_MATERIALS["eps"]["embodied_carbon"] / 1000 +
+        roof_area * 0.2 * INSULATION_MATERIALS["mineral_wool"]["density"] * INSULATION_MATERIALS["mineral_wool"]["embodied_carbon"] / 1000
+    )
+    
+    # Deep retrofit
+    deep_carbon = (
+        wall_area * 0.15 * INSULATION_MATERIALS["mineral_wool_high_density"]["density"] * INSULATION_MATERIALS["mineral_wool_high_density"]["embodied_carbon"] / 1000 +
+        roof_area * 0.3 * INSULATION_MATERIALS["mineral_wool"]["density"] * INSULATION_MATERIALS["mineral_wool"]["embodied_carbon"] / 1000 +
+        window_area * WINDOW_MATERIALS["triple_glazing_argon"]["embodied_carbon"]
+    )
+    
+    # Passive retrofit
+    passive_carbon = (
+        wall_area * 0.2 * INSULATION_MATERIALS["wood_fibre"]["density"] * INSULATION_MATERIALS["wood_fibre"]["embodied_carbon"] / 1000 +
+        roof_area * 0.4 * INSULATION_MATERIALS["cellulose"]["density"] * INSULATION_MATERIALS["cellulose"]["embodied_carbon"] / 1000 +
+        window_area * WINDOW_MATERIALS["triple_glazing_krypton"]["embodied_carbon"]
+    )
+    
+    # Calculate operational carbon savings
+    annual_co2 = analysis.get("energy", {}).get("co2_emissions_kg", 0)
+    
+    return {
+        "building_id": building_id,
+        "retrofit_scenarios": [
+            {
+                "name": "Basic Retrofit",
+                "embodied_carbon_kg": round(basic_carbon, 1),
+                "annual_operational_savings_kg": round(annual_co2 * 0.3, 1),
+                "carbon_payback_years": round(basic_carbon / (annual_co2 * 0.3), 1) if annual_co2 > 0 else 0
+            },
+            {
+                "name": "Deep Retrofit",
+                "embodied_carbon_kg": round(deep_carbon, 1),
+                "annual_operational_savings_kg": round(annual_co2 * 0.6, 1),
+                "carbon_payback_years": round(deep_carbon / (annual_co2 * 0.6), 1) if annual_co2 > 0 else 0
+            },
+            {
+                "name": "Passive Retrofit (Low Carbon Materials)",
+                "embodied_carbon_kg": round(passive_carbon, 1),
+                "annual_operational_savings_kg": round(annual_co2 * 0.85, 1),
+                "carbon_payback_years": round(passive_carbon / (annual_co2 * 0.85), 1) if annual_co2 > 0 else 0
+            }
+        ],
+        "current_annual_co2_kg": round(annual_co2, 1),
+        "lifetime_analysis_years": 30
+    }
+
+# =============================================================================
+# API ENDPOINTS - RETROFIT COST INTELLIGENCE
+# =============================================================================
+
+@api_router.get("/buildings/{building_id}/cost-estimate")
+async def get_retrofit_cost_estimate(building_id: str, user: User = Depends(get_current_user)):
+    """Get detailed retrofit cost estimate based on building and location"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    input_data = building.get("input_data", {})
+    country = input_data.get("country", "GB")
+    
+    wall_area = input_data.get("wall_area_m2", 100)
+    roof_area = input_data.get("roof_area_m2", 50)
+    floor_area = input_data.get("total_floor_area_m2", 100)
+    window_area = sum(w.get("area_m2", 0) for w in input_data.get("windows", []))
+    
+    # Base costs (EUR)
+    base_costs = {
+        "ewi_basic": wall_area * 120,  # EWI with EPS
+        "ewi_premium": wall_area * 180,  # EWI with mineral wool
+        "iwi": wall_area * 0.4 * 85,  # Internal wall insulation (40% of walls)
+        "roof_insulation": roof_area * 45,
+        "floor_insulation": floor_area * 55,
+        "windows_double": window_area * 450,
+        "windows_triple": window_area * 750,
+        "mvhr": floor_area * 35 + 3500,  # Per m² + unit cost
+        "airtightness": floor_area * 15,
+        "labour_percentage": 0.45
+    }
+    
+    # Apply regional factors
+    regional = get_regional_cost(1, country)
+    labour_factor = regional["labour_factor"]
+    materials_factor = regional["materials_factor"]
+    
+    scenarios = [
+        {
+            "name": "Option 1 - Basic Improvements",
+            "measures": ["Loft insulation", "Cavity wall insulation (if applicable)", "Draught proofing"],
+            "material_cost": round((base_costs["roof_insulation"] * 0.5 + base_costs["airtightness"]) * materials_factor, 0),
+            "labour_cost": round((base_costs["roof_insulation"] * 0.5 + base_costs["airtightness"]) * base_costs["labour_percentage"] * labour_factor, 0),
+        },
+        {
+            "name": "Option 2 - Standard Retrofit",
+            "measures": ["External wall insulation (EPS)", "Double glazing upgrade", "Roof insulation", "Basic airtightness"],
+            "material_cost": round((base_costs["ewi_basic"] + base_costs["windows_double"] + base_costs["roof_insulation"]) * materials_factor, 0),
+            "labour_cost": round((base_costs["ewi_basic"] + base_costs["windows_double"] + base_costs["roof_insulation"]) * base_costs["labour_percentage"] * labour_factor, 0),
+        },
+        {
+            "name": "Option 3 - Deep Retrofit",
+            "measures": ["External wall insulation (mineral wool)", "Triple glazing", "Full roof insulation", "MVHR", "Airtightness"],
+            "material_cost": round((base_costs["ewi_premium"] + base_costs["windows_triple"] + base_costs["roof_insulation"] + base_costs["mvhr"] * 0.6 + base_costs["airtightness"]) * materials_factor, 0),
+            "labour_cost": round((base_costs["ewi_premium"] + base_costs["windows_triple"] + base_costs["roof_insulation"] + base_costs["mvhr"] * 0.4 + base_costs["airtightness"]) * base_costs["labour_percentage"] * labour_factor, 0),
+        },
+        {
+            "name": "Option 4 - Passive House Level",
+            "measures": ["Premium EWI system", "Passive House certified windows", "Enhanced roof insulation", "Certified MVHR", "Full airtightness package", "Floor insulation"],
+            "material_cost": round((base_costs["ewi_premium"] * 1.3 + base_costs["windows_triple"] * 1.4 + base_costs["roof_insulation"] * 1.5 + base_costs["mvhr"] * 0.6 + base_costs["airtightness"] * 2 + base_costs["floor_insulation"]) * materials_factor, 0),
+            "labour_cost": round((base_costs["ewi_premium"] * 1.3 + base_costs["windows_triple"] * 1.4 + base_costs["roof_insulation"] * 1.5 + base_costs["mvhr"] * 0.4 + base_costs["airtightness"] * 2 + base_costs["floor_insulation"]) * base_costs["labour_percentage"] * labour_factor, 0),
+        }
+    ]
+    
+    for scenario in scenarios:
+        scenario["total_cost"] = scenario["material_cost"] + scenario["labour_cost"]
+        scenario["cost_per_m2"] = round(scenario["total_cost"] / floor_area, 0)
+        scenario["currency"] = regional["currency"]
+    
+    return {
+        "building_id": building_id,
+        "country": country,
+        "floor_area_m2": floor_area,
+        "cost_estimates": scenarios,
+        "regional_factors": {
+            "labour_factor": labour_factor,
+            "materials_factor": materials_factor,
+            "currency": regional["currency"]
+        },
+        "disclaimer": "Costs are estimates based on typical retrofit projects. Actual costs may vary."
+    }
+
+# =============================================================================
+# API ENDPOINTS - RETROFIT BENCHMARKS
+# =============================================================================
+
+@api_router.get("/benchmarks")
+async def get_retrofit_benchmarks(building_type: Optional[str] = None, retrofit_type: Optional[str] = None):
+    """Get retrofit benchmark case studies"""
+    benchmarks = RETROFIT_BENCHMARKS
+    
+    if building_type:
+        benchmarks = [b for b in benchmarks if b["building_type"] == building_type]
+    
+    if retrofit_type:
+        benchmarks = [b for b in benchmarks if b["retrofit_type"] == retrofit_type]
+    
+    return {
+        "total": len(benchmarks),
+        "benchmarks": benchmarks
+    }
+
+@api_router.get("/buildings/{building_id}/benchmark-comparison")
+async def compare_to_benchmarks(building_id: str, user: User = Depends(get_current_user)):
+    """Compare building to benchmark database"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    input_data = building.get("input_data", {})
+    analysis = building.get("analysis_results", {})
+    
+    building_type = input_data.get("building_type", "residential")
+    energy_intensity = analysis.get("energy", {}).get("energy_intensity_kwh_m2", 0)
+    
+    # Find similar benchmarks
+    similar = [b for b in RETROFIT_BENCHMARKS if b["building_type"] == building_type]
+    
+    if not similar:
+        similar = RETROFIT_BENCHMARKS
+    
+    avg_before = sum(b["before_energy_kwh_m2"] for b in similar) / len(similar)
+    avg_after = sum(b["after_energy_kwh_m2"] for b in similar) / len(similar)
+    avg_cost = sum(b["cost_per_m2_eur"] for b in similar) / len(similar)
+    
+    return {
+        "building_id": building_id,
+        "current_energy_intensity": round(energy_intensity, 1),
+        "benchmark_comparison": {
+            "average_before_retrofit": round(avg_before, 1),
+            "average_after_retrofit": round(avg_after, 1),
+            "your_building_vs_average": "better" if energy_intensity < avg_before else "worse",
+            "potential_after_retrofit": round(avg_after, 1),
+            "average_cost_per_m2": round(avg_cost, 0)
+        },
+        "similar_projects": similar[:3],
+        "total_benchmarks": len(similar)
+    }
+
+# =============================================================================
+# API ENDPOINTS - PROJECT COMPARISON
+# =============================================================================
+
+@api_router.post("/buildings/compare")
+async def compare_buildings(building_ids: List[str], user: User = Depends(get_current_user)):
+    """Compare multiple buildings side by side"""
+    if len(building_ids) < 2:
+        raise HTTPException(status_code=400, detail="At least 2 buildings required for comparison")
+    if len(building_ids) > 5:
+        raise HTTPException(status_code=400, detail="Maximum 5 buildings can be compared")
+    
+    buildings = []
+    for bid in building_ids:
+        building = await db.buildings.find_one({"building_id": bid, "user_id": user.user_id}, {"_id": 0})
+        if building:
+            buildings.append(building)
+    
+    if len(buildings) < 2:
+        raise HTTPException(status_code=404, detail="Not enough buildings found")
+    
+    comparison = []
+    for b in buildings:
+        input_data = b.get("input_data", {})
+        analysis = b.get("analysis_results", {})
+        health = analysis.get("building_health_score", {})
+        energy = analysis.get("energy", {})
+        
+        comparison.append({
+            "building_id": b.get("building_id"),
+            "name": input_data.get("name", "Unknown"),
+            "location": f"{input_data.get('city', '')}, {input_data.get('country', '')}",
+            "floor_area_m2": input_data.get("total_floor_area_m2", 0),
+            "year_built": input_data.get("year_built", 0),
+            "health_score": round(health.get("overall", 0), 1),
+            "epc_rating": analysis.get("epc_rating", "N/A"),
+            "energy_intensity_kwh_m2": round(energy.get("energy_intensity_kwh_m2", 0), 1),
+            "annual_energy_kwh": round(energy.get("annual_demand_kwh", 0), 0),
+            "co2_emissions_kg": round(energy.get("co2_emissions_kg", 0), 0),
+            "wall_u_value": round(analysis.get("u_values", {}).get("wall", 0), 3),
+            "airtightness_ach50": input_data.get("airtightness_ach50", "N/A")
+        })
+    
+    # Calculate averages and rankings
+    avg_health = sum(c["health_score"] for c in comparison) / len(comparison)
+    avg_energy = sum(c["energy_intensity_kwh_m2"] for c in comparison) / len(comparison)
+    
+    # Rank by health score
+    for c in comparison:
+        c["health_rank"] = sorted([x["health_score"] for x in comparison], reverse=True).index(c["health_score"]) + 1
+        c["energy_rank"] = sorted([x["energy_intensity_kwh_m2"] for x in comparison]).index(c["energy_intensity_kwh_m2"]) + 1
+    
+    return {
+        "buildings": comparison,
+        "summary": {
+            "average_health_score": round(avg_health, 1),
+            "average_energy_intensity": round(avg_energy, 1),
+            "best_performer": max(comparison, key=lambda x: x["health_score"])["name"],
+            "worst_performer": min(comparison, key=lambda x: x["health_score"])["name"]
+        }
+    }
+
+# =============================================================================
+# API ENDPOINTS - DIGITAL TWIN
+# =============================================================================
+
+@api_router.post("/buildings/{building_id}/digital-twin")
+async def create_digital_twin(building_id: str, user: User = Depends(get_current_user)):
+    """Create or update digital twin for building"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Create digital twin record
+    twin_data = {
+        "twin_id": f"twin_{uuid.uuid4().hex[:12]}",
+        "building_id": building_id,
+        "user_id": user.user_id,
+        "created_at": now.isoformat(),
+        "updated_at": now.isoformat(),
+        "geometry": {
+            "floor_area_m2": building["input_data"].get("total_floor_area_m2"),
+            "heated_volume_m3": building["input_data"].get("heated_volume_m3"),
+            "wall_area_m2": building["input_data"].get("wall_area_m2"),
+            "roof_area_m2": building["input_data"].get("roof_area_m2")
+        },
+        "materials": {
+            "wall_layers": building["input_data"].get("wall_layers", []),
+            "windows": building["input_data"].get("windows", [])
+        },
+        "performance_history": [
+            {
+                "date": now.isoformat(),
+                "type": "baseline",
+                "health_score": building["analysis_results"].get("building_health_score", {}).get("overall", 0),
+                "energy_intensity": building["analysis_results"].get("energy", {}).get("energy_intensity_kwh_m2", 0),
+                "epc_rating": building["analysis_results"].get("epc_rating", "N/A")
+            }
+        ],
+        "retrofit_history": [],
+        "measurements": []
+    }
+    
+    # Upsert digital twin
+    await db.digital_twins.update_one(
+        {"building_id": building_id, "user_id": user.user_id},
+        {"$set": twin_data},
+        upsert=True
+    )
+    
+    return twin_data
+
+@api_router.get("/buildings/{building_id}/digital-twin")
+async def get_digital_twin(building_id: str, user: User = Depends(get_current_user)):
+    """Get digital twin data"""
+    twin = await db.digital_twins.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not twin:
+        raise HTTPException(status_code=404, detail="Digital twin not found. Create one first.")
+    return twin
+
+@api_router.post("/buildings/{building_id}/digital-twin/measurement")
+async def add_measurement_to_twin(building_id: str, measurement: Dict[str, Any], user: User = Depends(get_current_user)):
+    """Add measurement data to digital twin"""
+    measurement_doc = {
+        "measurement_id": f"meas_{uuid.uuid4().hex[:8]}",
+        "date": datetime.now(timezone.utc).isoformat(),
+        "type": measurement.get("type", "general"),
+        "value": measurement.get("value"),
+        "unit": measurement.get("unit"),
+        "notes": measurement.get("notes", "")
+    }
+    
+    await db.digital_twins.update_one(
+        {"building_id": building_id, "user_id": user.user_id},
+        {"$push": {"measurements": measurement_doc}}
+    )
+    
+    return {"message": "Measurement added", "measurement": measurement_doc}
+
+# =============================================================================
+# API ENDPOINTS - RETROFIT RISK ASSESSMENT
+# =============================================================================
+
+@api_router.get("/buildings/{building_id}/retrofit-risks")
+async def assess_retrofit_risks(building_id: str, user: User = Depends(get_current_user)):
+    """Assess potential risks of retrofit strategies"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    input_data = building.get("input_data", {})
+    analysis = building.get("analysis_results", {})
+    climate = building.get("climate_data", {})
+    
+    risks = []
+    warnings = []
+    
+    # Check for interstitial condensation risk with IWI
+    wall_u = analysis.get("u_values", {}).get("wall", 1.0)
+    humidity = climate.get("avg_humidity", 70)
+    
+    if wall_u > 0.5 and humidity > 70:
+        risks.append({
+            "type": "interstitial_condensation",
+            "severity": "high",
+            "title": "Interstitial Condensation Risk with Internal Wall Insulation",
+            "description": "Adding internal wall insulation to a poorly insulated wall in high humidity conditions may cause condensation within the wall structure.",
+            "mitigation": [
+                "Use intelligent vapour control membrane",
+                "Consider external wall insulation instead",
+                "Ensure adequate ventilation",
+                "Use breathable insulation materials (wood fibre, sheep wool)"
+            ]
+        })
+    
+    # Check for moisture accumulation
+    ach50 = input_data.get("airtightness_ach50", 10)
+    vent_type = input_data.get("ventilation_type", "natural")
+    
+    if ach50 < 5 and vent_type == "natural":
+        risks.append({
+            "type": "moisture_accumulation",
+            "severity": "high",
+            "title": "Moisture Accumulation Risk",
+            "description": "Improving airtightness without mechanical ventilation may lead to moisture buildup and poor air quality.",
+            "mitigation": [
+                "Install MVHR (Mechanical Ventilation with Heat Recovery)",
+                "At minimum, install continuous mechanical extract ventilation",
+                "Monitor relative humidity levels",
+                "Ensure bathroom and kitchen extracts are adequate"
+            ]
+        })
+    
+    # Check for thermal bridge issues at windows
+    windows = input_data.get("windows", [])
+    avg_window_u = sum(w.get("u_value", 2.8) for w in windows) / len(windows) if windows else 2.8
+    
+    if wall_u < 0.3 and avg_window_u > 1.5:
+        risks.append({
+            "type": "thermal_bridge",
+            "severity": "medium",
+            "title": "Thermal Bridge Risk at Windows",
+            "description": "High-performance walls with lower-performance windows may create thermal bridging at window reveals and frames.",
+            "mitigation": [
+                "Insulate window reveals",
+                "Upgrade windows to match wall performance",
+                "Use insulated window sills",
+                "Consider triple glazing with thermal break frames"
+            ]
+        })
+    
+    # Check for floor slab thermal bridge
+    floor_area = input_data.get("floor_area_m2", 75)
+    wall_area = input_data.get("wall_area_m2", 200)
+    
+    if floor_area / wall_area < 0.4:  # Typical house ratio
+        warnings.append({
+            "type": "floor_thermal_bridge",
+            "severity": "low",
+            "title": "Floor Slab Thermal Bridge",
+            "description": "External wall insulation without floor edge insulation creates a thermal bridge at the wall-floor junction.",
+            "mitigation": [
+                "Install perimeter floor insulation",
+                "Use thermal break at wall-floor junction",
+                "Consider internal floor edge insulation if external not possible"
+            ]
+        })
+    
+    # Ventilation imbalance risk
+    if vent_type == "MVHR" and ach50 > 3:
+        warnings.append({
+            "type": "ventilation_imbalance",
+            "severity": "medium",
+            "title": "MVHR Efficiency Reduced",
+            "description": "MVHR systems are less effective in leaky buildings. Air bypasses the heat exchanger through gaps.",
+            "mitigation": [
+                "Improve airtightness to ACH50 < 3",
+                "Seal all service penetrations",
+                "Install airtight layer throughout envelope",
+                "Commission MVHR system after airtightness improvements"
+            ]
+        })
+    
+    # Calculate overall risk score
+    risk_score = 100
+    for r in risks:
+        if r["severity"] == "high":
+            risk_score -= 25
+        elif r["severity"] == "medium":
+            risk_score -= 15
+    for w in warnings:
+        if w["severity"] == "medium":
+            risk_score -= 8
+        else:
+            risk_score -= 4
+    
+    return {
+        "building_id": building_id,
+        "risk_assessment_score": max(0, risk_score),
+        "risk_level": "low" if risk_score >= 80 else "medium" if risk_score >= 50 else "high",
+        "critical_risks": risks,
+        "warnings": warnings,
+        "total_issues": len(risks) + len(warnings),
+        "recommendation": "Address critical risks before proceeding with retrofit" if risks else "Proceed with retrofit, addressing warnings as budget allows"
+    }
+
+# =============================================================================
+# API ENDPOINTS - RETROFIT ROADMAP
+# =============================================================================
+
+@api_router.get("/buildings/{building_id}/retrofit-roadmap")
+async def generate_retrofit_roadmap(building_id: str, budget_eur: Optional[int] = None, user: User = Depends(get_current_user)):
+    """Generate phased retrofit roadmap"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    input_data = building.get("input_data", {})
+    analysis = building.get("analysis_results", {})
+    
+    floor_area = input_data.get("total_floor_area_m2", 100)
+    wall_area = input_data.get("wall_area_m2", 200)
+    roof_area = input_data.get("roof_area_m2", 75)
+    
+    # Define retrofit phases
+    phases = [
+        {
+            "phase": 1,
+            "name": "Quick Wins",
+            "duration": "1-2 months",
+            "measures": [
+                {"name": "Draught proofing", "cost": floor_area * 8, "energy_saving_percent": 5},
+                {"name": "Loft insulation top-up", "cost": roof_area * 25, "energy_saving_percent": 8},
+                {"name": "Hot water cylinder insulation", "cost": 150, "energy_saving_percent": 2}
+            ],
+            "priority": "immediate"
+        },
+        {
+            "phase": 2,
+            "name": "Building Fabric",
+            "duration": "3-6 months",
+            "measures": [
+                {"name": "Wall insulation", "cost": wall_area * 120, "energy_saving_percent": 25},
+                {"name": "Floor insulation", "cost": floor_area * 45, "energy_saving_percent": 8}
+            ],
+            "priority": "high"
+        },
+        {
+            "phase": 3,
+            "name": "Windows & Doors",
+            "duration": "1-2 months",
+            "measures": [
+                {"name": "Window replacement", "cost": floor_area * 60, "energy_saving_percent": 10},
+                {"name": "Door upgrades", "cost": 2500, "energy_saving_percent": 2}
+            ],
+            "priority": "medium"
+        },
+        {
+            "phase": 4,
+            "name": "Ventilation & Services",
+            "duration": "2-4 weeks",
+            "measures": [
+                {"name": "MVHR installation", "cost": floor_area * 35 + 3500, "energy_saving_percent": 15},
+                {"name": "Airtightness improvements", "cost": floor_area * 15, "energy_saving_percent": 5}
+            ],
+            "priority": "high"
+        },
+        {
+            "phase": 5,
+            "name": "Renewable Energy",
+            "duration": "1-2 weeks",
+            "measures": [
+                {"name": "Solar PV (if suitable)", "cost": 6000, "energy_saving_percent": 20},
+                {"name": "Heat pump (if suitable)", "cost": 12000, "energy_saving_percent": 30}
+            ],
+            "priority": "future"
+        }
+    ]
+    
+    # Calculate totals and running performance
+    total_cost = 0
+    cumulative_savings = 0
+    current_energy = analysis.get("energy", {}).get("annual_demand_kwh", 15000)
+    
+    for phase in phases:
+        phase_cost = sum(m["cost"] for m in phase["measures"])
+        phase_savings = sum(m["energy_saving_percent"] for m in phase["measures"])
+        
+        phase["total_cost"] = round(phase_cost, 0)
+        phase["energy_saving_percent"] = phase_savings
+        
+        total_cost += phase_cost
+        cumulative_savings += phase_savings
+        
+        energy_after = current_energy * (1 - phase_savings/100)
+        phase["energy_after_kwh"] = round(energy_after, 0)
+        phase["cumulative_savings_percent"] = round(cumulative_savings, 1)
+        phase["co2_reduction_kg"] = round(current_energy * phase_savings/100 * 0.2, 0)
+        
+        current_energy = energy_after
+    
+    return {
+        "building_id": building_id,
+        "roadmap": phases,
+        "summary": {
+            "total_investment": round(total_cost, 0),
+            "total_energy_reduction_percent": round(cumulative_savings, 1),
+            "estimated_final_energy_kwh": round(current_energy, 0),
+            "recommended_start": phases[0]["name"]
+        },
+        "budget_guidance": f"For a budget of €{budget_eur:,}, focus on phases 1-2" if budget_eur and budget_eur < total_cost/2 else "Full retrofit recommended for maximum savings"
+    }
+
+# =============================================================================
+# API ENDPOINTS - PASSIVE HOUSE PATHWAY
+# =============================================================================
+
+@api_router.get("/buildings/{building_id}/passive-house-pathway")
+async def get_passive_house_pathway(building_id: str, user: User = Depends(get_current_user)):
+    """Get pathway to Passive House / EnerPHit / Low Energy Building standards"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    input_data = building.get("input_data", {})
+    analysis = building.get("analysis_results", {})
+    climate = building.get("climate_data", {})
+    
+    energy_intensity = analysis.get("energy", {}).get("energy_intensity_kwh_m2", 150)
+    ach50 = input_data.get("airtightness_ach50", 10)
+    wall_u = analysis.get("u_values", {}).get("wall", 1.0)
+    window_u = analysis.get("u_values", {}).get("window_avg", 2.8)
+    
+    # Define standards
+    standards = [
+        {
+            "name": "Passive House Classic",
+            "targets": {
+                "heating_demand_kwh_m2": 15,
+                "primary_energy_kwh_m2": 120,
+                "airtightness_ach50": 0.6,
+                "wall_u_value": 0.15,
+                "window_u_value": 0.8
+            },
+            "current_gap": {
+                "energy": max(0, energy_intensity - 15),
+                "airtightness": max(0, ach50 - 0.6),
+                "wall_u": max(0, wall_u - 0.15),
+                "window_u": max(0, window_u - 0.8)
+            },
+            "feasibility": "challenging" if energy_intensity > 100 else "possible" if energy_intensity > 50 else "achievable"
+        },
+        {
+            "name": "EnerPHit (Retrofit Standard)",
+            "targets": {
+                "heating_demand_kwh_m2": 25,
+                "primary_energy_kwh_m2": 120,
+                "airtightness_ach50": 1.0,
+                "wall_u_value": 0.35,
+                "window_u_value": 0.85
+            },
+            "current_gap": {
+                "energy": max(0, energy_intensity - 25),
+                "airtightness": max(0, ach50 - 1.0),
+                "wall_u": max(0, wall_u - 0.35),
+                "window_u": max(0, window_u - 0.85)
+            },
+            "feasibility": "challenging" if energy_intensity > 150 else "possible" if energy_intensity > 75 else "achievable"
+        },
+        {
+            "name": "Low Energy Building",
+            "targets": {
+                "heating_demand_kwh_m2": 50,
+                "airtightness_ach50": 3.0,
+                "wall_u_value": 0.25,
+                "window_u_value": 1.4
+            },
+            "current_gap": {
+                "energy": max(0, energy_intensity - 50),
+                "airtightness": max(0, ach50 - 3.0),
+                "wall_u": max(0, wall_u - 0.25),
+                "window_u": max(0, window_u - 1.4)
+            },
+            "feasibility": "challenging" if energy_intensity > 200 else "possible" if energy_intensity > 100 else "achievable"
+        }
+    ]
+    
+    # Recommend achievable standard
+    recommended = None
+    for std in standards:
+        if std["feasibility"] == "achievable":
+            recommended = std["name"]
+            break
+    if not recommended:
+        for std in standards:
+            if std["feasibility"] == "possible":
+                recommended = std["name"]
+                break
+    
+    return {
+        "building_id": building_id,
+        "current_performance": {
+            "energy_intensity_kwh_m2": round(energy_intensity, 1),
+            "airtightness_ach50": ach50,
+            "wall_u_value": round(wall_u, 3),
+            "window_u_value": round(window_u, 3)
+        },
+        "standards": standards,
+        "recommended_target": recommended or "Low Energy Building",
+        "key_improvements_needed": [
+            f"Reduce wall U-value from {wall_u:.2f} to 0.15-0.35 W/(m²K)",
+            f"Improve airtightness from {ach50} to 0.6-3.0 ACH50",
+            f"Upgrade windows to U-value 0.8-1.4 W/(m²K)",
+            "Install MVHR with 75%+ heat recovery"
+        ]
+    }
+
+# =============================================================================
+# API ENDPOINTS - MEASUREMENT CALIBRATION
+# =============================================================================
+
+class CalibrationData(BaseModel):
+    blower_door_ach50: Optional[float] = None
+    heat_flux_u_value: Optional[float] = None
+    humidity_readings: Optional[List[float]] = None
+    temperature_readings: Optional[List[float]] = None
+    airflow_measurements: Optional[Dict[str, float]] = None
+
+@api_router.post("/buildings/{building_id}/calibrate")
+async def calibrate_building_model(building_id: str, calibration: CalibrationData, user: User = Depends(get_current_user)):
+    """Calibrate building model with real measurements"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    input_data = building.get("input_data", {})
+    analysis = building.get("analysis_results", {})
+    
+    calibration_results = {
+        "calibration_date": datetime.now(timezone.utc).isoformat(),
+        "measurements_used": [],
+        "model_adjustments": [],
+        "confidence_level": "low"
+    }
+    
+    confidence_score = 0
+    
+    # Calibrate with blower door
+    if calibration.blower_door_ach50:
+        original_ach = input_data.get("airtightness_ach50", 10)
+        measured_ach = calibration.blower_door_ach50
+        
+        calibration_results["measurements_used"].append({
+            "type": "blower_door",
+            "measured_value": measured_ach,
+            "original_estimate": original_ach,
+            "adjustment": round(measured_ach - original_ach, 2)
+        })
+        
+        # Update input data
+        input_data["airtightness_ach50"] = measured_ach
+        calibration_results["model_adjustments"].append(f"Airtightness updated from {original_ach} to {measured_ach} ACH50")
+        confidence_score += 30
+    
+    # Calibrate with heat flux
+    if calibration.heat_flux_u_value:
+        original_u = analysis.get("u_values", {}).get("wall", 1.0)
+        measured_u = calibration.heat_flux_u_value
+        
+        calibration_results["measurements_used"].append({
+            "type": "heat_flux",
+            "measured_value": measured_u,
+            "calculated_value": original_u,
+            "adjustment": round(measured_u - original_u, 3)
+        })
+        
+        input_data["heat_flux_u_value"] = measured_u
+        calibration_results["model_adjustments"].append(f"Wall U-value calibrated from {original_u:.3f} to {measured_u:.3f} W/(m²K)")
+        confidence_score += 40
+    
+    # Calibrate with humidity
+    if calibration.humidity_readings:
+        avg_humidity = sum(calibration.humidity_readings) / len(calibration.humidity_readings)
+        calibration_results["measurements_used"].append({
+            "type": "humidity",
+            "average_reading": round(avg_humidity, 1),
+            "readings_count": len(calibration.humidity_readings)
+        })
+        confidence_score += 15
+    
+    # Calibrate with temperature
+    if calibration.temperature_readings:
+        avg_temp = sum(calibration.temperature_readings) / len(calibration.temperature_readings)
+        calibration_results["measurements_used"].append({
+            "type": "temperature",
+            "average_reading": round(avg_temp, 1),
+            "readings_count": len(calibration.temperature_readings)
+        })
+        confidence_score += 15
+    
+    # Set confidence level
+    if confidence_score >= 70:
+        calibration_results["confidence_level"] = "high"
+    elif confidence_score >= 40:
+        calibration_results["confidence_level"] = "medium"
+    else:
+        calibration_results["confidence_level"] = "low"
+    
+    calibration_results["confidence_score"] = confidence_score
+    
+    # Recalculate analysis with calibrated data
+    climate_data = ClimateData(**building.get("climate_data", {}))
+    new_analysis = perform_building_analysis(BuildingInput(**input_data), climate_data)
+    
+    # Update building with calibrated data
+    await db.buildings.update_one(
+        {"building_id": building_id},
+        {"$set": {
+            "input_data": input_data,
+            "analysis_results": new_analysis,
+            "calibration": calibration_results,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {
+        "building_id": building_id,
+        "calibration": calibration_results,
+        "updated_analysis": new_analysis
+    }
+
+# =============================================================================
+# API ENDPOINTS - DYNAMIC OPTIMIZATION
+# =============================================================================
+
+@api_router.get("/buildings/{building_id}/optimize-retrofit")
+async def optimize_retrofit_strategy(
+    building_id: str,
+    max_budget: Optional[int] = None,
+    target_energy_reduction: Optional[int] = None,
+    prioritize: str = "cost_effectiveness",
+    user: User = Depends(get_current_user)
+):
+    """Find optimal retrofit strategy based on constraints"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    input_data = building.get("input_data", {})
+    analysis = building.get("analysis_results", {})
+    
+    floor_area = input_data.get("total_floor_area_m2", 100)
+    wall_area = input_data.get("wall_area_m2", 200)
+    
+    # Define individual measures with cost-benefit
+    measures = [
+        {"id": "loft_insulation", "name": "Loft Insulation", "cost": floor_area * 25, "energy_saving": 8, "co2_saving": 5, "complexity": 1},
+        {"id": "draught_proof", "name": "Draught Proofing", "cost": floor_area * 8, "energy_saving": 5, "co2_saving": 3, "complexity": 1},
+        {"id": "ewi_basic", "name": "External Wall Insulation (Basic)", "cost": wall_area * 120, "energy_saving": 25, "co2_saving": 20, "complexity": 3},
+        {"id": "ewi_premium", "name": "External Wall Insulation (Premium)", "cost": wall_area * 180, "energy_saving": 35, "co2_saving": 28, "complexity": 3},
+        {"id": "windows_double", "name": "Double Glazing Upgrade", "cost": floor_area * 45, "energy_saving": 8, "co2_saving": 6, "complexity": 2},
+        {"id": "windows_triple", "name": "Triple Glazing", "cost": floor_area * 75, "energy_saving": 12, "co2_saving": 10, "complexity": 2},
+        {"id": "mvhr", "name": "MVHR System", "cost": floor_area * 35 + 3500, "energy_saving": 15, "co2_saving": 12, "complexity": 2},
+        {"id": "floor_insulation", "name": "Floor Insulation", "cost": floor_area * 45, "energy_saving": 6, "co2_saving": 5, "complexity": 2},
+    ]
+    
+    # Calculate cost-effectiveness for each measure
+    for m in measures:
+        m["cost_per_percent_saving"] = m["cost"] / m["energy_saving"]
+        m["cost_per_co2_kg"] = m["cost"] / (m["co2_saving"] * 10)  # Assuming 10x multiplier for annual savings
+    
+    # Sort by prioritization
+    if prioritize == "cost_effectiveness":
+        measures.sort(key=lambda x: x["cost_per_percent_saving"])
+    elif prioritize == "energy_reduction":
+        measures.sort(key=lambda x: -x["energy_saving"])
+    elif prioritize == "carbon_reduction":
+        measures.sort(key=lambda x: -x["co2_saving"])
+    elif prioritize == "simplicity":
+        measures.sort(key=lambda x: x["complexity"])
+    
+    # Select optimal combination
+    selected = []
+    total_cost = 0
+    total_energy = 0
+    total_co2 = 0
+    
+    for m in measures:
+        if max_budget and total_cost + m["cost"] > max_budget:
+            continue
+        if target_energy_reduction and total_energy >= target_energy_reduction:
+            break
+        
+        selected.append(m)
+        total_cost += m["cost"]
+        total_energy += m["energy_saving"]
+        total_co2 += m["co2_saving"]
+    
+    return {
+        "building_id": building_id,
+        "optimization_criteria": {
+            "prioritize": prioritize,
+            "max_budget": max_budget,
+            "target_energy_reduction": target_energy_reduction
+        },
+        "optimal_strategy": {
+            "measures": [{"id": m["id"], "name": m["name"], "cost": round(m["cost"], 0)} for m in selected],
+            "total_cost": round(total_cost, 0),
+            "total_energy_reduction_percent": total_energy,
+            "total_co2_reduction_percent": total_co2,
+            "average_payback_years": round(total_cost / (analysis.get("energy", {}).get("annual_demand_kwh", 10000) * total_energy/100 * 0.1), 1)
+        },
+        "all_measures_ranked": measures
+    }
 
 # =============================================================================
 # API ENDPOINTS - HEALTH CHECK
@@ -1313,7 +2289,7 @@ async def list_files(building_id: str, user: User = Depends(get_current_user)):
 
 @api_router.get("/")
 async def root():
-    return {"message": "Building Performance Diagnostic Platform API", "version": "1.0.0"}
+    return {"message": "Building Performance Diagnostic Platform API", "version": "2.0.0"}
 
 @api_router.get("/health")
 async def health_check():
