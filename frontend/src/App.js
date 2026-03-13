@@ -15,6 +15,11 @@ import RetrofitComparison from "@/pages/RetrofitComparison";
 import ContractorMode from "@/pages/ContractorMode";
 import Reports from "@/pages/Reports";
 import AuthCallback from "@/pages/AuthCallback";
+import EmbodiedCarbon from "@/pages/EmbodiedCarbon";
+import RetrofitRisks from "@/pages/RetrofitRisks";
+import RetrofitRoadmap from "@/pages/RetrofitRoadmap";
+import ProjectComparison from "@/pages/ProjectComparison";
+import MaterialsDatabase from "@/pages/MaterialsDatabase";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
