@@ -43,7 +43,7 @@ JWT_EXPIRATION_HOURS = 168  # 7 days
 # Emergent LLM Key
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
 
-app = FastAPI(title="Building Performance Diagnostic Platform")
+app = FastAPI(title="RetrofitIQ - Building Performance Diagnostic Platform")
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer(auto_error=False)
 
@@ -1160,7 +1160,7 @@ Climate Data:
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
             session_id=f"retrofit_{building_id}_{uuid.uuid4().hex[:8]}",
-            system_message="""You are an expert building physics consultant specializing in energy retrofit. 
+            system_message="""You are an expert building physics consultant specializing in energy retrofit for RetrofitIQ platform. 
 Provide practical, prioritized recommendations based on the building analysis data.
 Focus on:
 1. Most impactful improvements for energy savings
@@ -1168,13 +1168,13 @@ Focus on:
 3. Risk mitigation (condensation, mould)
 4. Phased approach if budget is limited
 Keep recommendations specific and actionable."""
-        ).with_model("openai", "gpt-5.2")
+        ).with_model("openai", "gpt-5.2").with_timeout(120)
         
         user_message = UserMessage(
             text=f"Based on this building analysis, provide retrofit recommendations:\n\n{context}\n\nGive 5 prioritized recommendations with estimated impact and cost-effectiveness."
         )
         
-        response = await chat.send_message(user_message)
+        response = await chat.send_message(user_message, timeout=120)
         
         return {
             "building_id": building_id,
@@ -2289,7 +2289,7 @@ async def optimize_retrofit_strategy(
 
 @api_router.get("/")
 async def root():
-    return {"message": "Building Performance Diagnostic Platform API", "version": "2.0.0"}
+    return {"message": "RetrofitIQ API", "version": "2.0.0"}
 
 @api_router.get("/health")
 async def health_check():
