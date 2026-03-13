@@ -157,6 +157,11 @@ function AppRouter() {
       <Route path="/building/:buildingId/retrofit" element={<ProtectedRoute><RetrofitComparison /></ProtectedRoute>} />
       <Route path="/building/:buildingId/contractor" element={<ProtectedRoute><ContractorMode /></ProtectedRoute>} />
       <Route path="/building/:buildingId/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+      <Route path="/building/:buildingId/carbon" element={<ProtectedRoute><EmbodiedCarbon /></ProtectedRoute>} />
+      <Route path="/building/:buildingId/risks" element={<ProtectedRoute><RetrofitRisks /></ProtectedRoute>} />
+      <Route path="/building/:buildingId/roadmap" element={<ProtectedRoute><RetrofitRoadmap /></ProtectedRoute>} />
+      <Route path="/compare" element={<ProtectedRoute><ProjectComparison /></ProtectedRoute>} />
+      <Route path="/materials" element={<ProtectedRoute><MaterialsDatabase /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
