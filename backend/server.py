@@ -3291,6 +3291,58 @@ async def get_carbon_recommendations(element: str):
     return get_low_carbon_recommendations(element)
 
 # =============================================================================
+# API ENDPOINTS - GLOBAL LOCATION ENGINE
+# =============================================================================
+
+from global_location import (
+    get_global_location_data, get_all_countries, get_cost_factors,
+    get_energy_prices, get_regulations as get_global_regulations,
+    calculate_climate_adjusted_targets
+)
+
+@api_router.get("/global/countries")
+async def list_all_countries():
+    """Get list of all supported countries"""
+    countries = get_all_countries()
+    return {"countries": countries, "total": len(countries)}
+
+@api_router.get("/global/location/{country}/{city}")
+async def get_location_worldwide(country: str, city: str):
+    """Get comprehensive location data for any city worldwide"""
+    return await get_global_location_data(country, city)
+
+@api_router.get("/global/cost-factors/{country}")
+async def get_country_cost_factors(country: str):
+    """Get construction cost factors for a country"""
+    return get_cost_factors(country)
+
+@api_router.get("/global/energy-prices/{country}")
+async def get_country_energy_prices(country: str):
+    """Get energy prices for a country"""
+    return get_energy_prices(country)
+
+@api_router.get("/global/regulations/{country}")
+async def get_country_building_regulations(country: str):
+    """Get building regulations for a country"""
+    return get_global_regulations(country)
+
+class GlobalLocationRequest(BaseModel):
+    country: str
+    city: str
+
+@api_router.post("/global/analyze-location")
+async def analyze_location_global(request: GlobalLocationRequest):
+    """Get full location analysis including climate-adjusted targets"""
+    location_data = await get_global_location_data(request.country, request.city)
+    
+    if location_data.get("status") == "success" or location_data.get("status") == "estimated":
+        climate = location_data.get("climate", {})
+        targets = calculate_climate_adjusted_targets(climate)
+        location_data["performance_targets"] = targets
+    
+    return location_data
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
