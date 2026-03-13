@@ -26,6 +26,9 @@ import ConstructionDetails from "@/pages/ConstructionDetails";
 import GrantChecker from "@/pages/GrantChecker";
 import ComfortSimulator from "@/pages/ComfortSimulator";
 import MoistureSimulation from "@/pages/MoistureSimulation";
+import ThermalAnalysis from "@/pages/ThermalAnalysis";
+import CalibrationEngine from "@/pages/CalibrationEngine";
+import RetrofitRoadmapPage from "@/pages/RetrofitRoadmapPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
