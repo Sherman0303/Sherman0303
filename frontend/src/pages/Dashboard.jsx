@@ -80,7 +80,7 @@ const Dashboard = () => {
               className="font-semibold text-lg tracking-tight"
               style={{ fontFamily: 'Barlow Condensed' }}
             >
-              BPD PLATFORM
+              RETROFITIQ
             </span>
           </Link>
           <div className="flex items-center gap-4">

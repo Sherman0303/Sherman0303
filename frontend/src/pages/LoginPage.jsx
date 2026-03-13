@@ -37,7 +37,7 @@ const LoginPage = () => {
             className="text-xl font-bold tracking-tight"
             style={{ fontFamily: 'Barlow Condensed' }}
           >
-            BPD PLATFORM
+            RETROFITIQ
           </span>
         </Link>
 
