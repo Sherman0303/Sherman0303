@@ -28,9 +28,9 @@ from pdf_generator import create_pdf_report
 from thermal_analysis import analyze_thermal_image
 from quick_diagnostic import quick_diagnostic, WALL_TYPE_DEFAULTS, BUILDING_TYPE_FACTORS
 from wall_assembly import (
-    WallAssembly, WallLayer, get_wall_type_templates, get_assembly_materials,
+    WallAssembly as WallAssemblyCalc, WallLayer as WallLayerCalc, get_wall_type_templates, get_assembly_materials,
     get_cavity_configurations, create_assembly_from_template,
-    calculate_wall_u_value, calculate_vapour_resistance,
+    calculate_wall_u_value as calc_wall_u, calculate_vapour_resistance,
     calculate_retrofit_u_value, recommend_insulation_thickness
 )
 from construction_details import (
