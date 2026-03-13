@@ -81,6 +81,35 @@ const QuickDiagnostic = () => {
     return colors[rating] || 'bg-gray-500';
   };
 
+  const downloadPDF = async () => {
+    try {
+      const payload = {
+        ...formData,
+        year_built: parseInt(formData.year_built),
+        floor_area_m2: parseFloat(formData.floor_area_m2)
+      };
+      
+      const response = await axios.post(`${API}/quick-diagnostic/pdf`, payload, {
+        responseType: 'blob'
+      });
+      
+      // Create download link
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `quick_assessment_${formData.city.toLowerCase().replace(/\s+/g, '_')}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      
+      toast.success('PDF report downloaded!');
+    } catch (error) {
+      toast.error('Failed to generate PDF');
+      console.error(error);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
