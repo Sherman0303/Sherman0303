@@ -78,23 +78,24 @@ def calculate_retrofit_impact(
 ) -> Dict[str, Any]:
     """Calculate the impact of a set of retrofit measures"""
     
-    floor_area = building.get("floor_area_m2", 100)
-    wall_area = building.get("wall_area_m2", floor_area * 0.8)
-    roof_area = building.get("roof_area_m2", floor_area / 2)
-    floor_exposed = building.get("floor_exposed_m2", floor_area / 2 * 0.5)
-    window_area = building.get("window_area_m2", floor_area * 0.15)
+    # Use 'or' to handle None values from request
+    floor_area = building.get("floor_area_m2") or 100
+    wall_area = building.get("wall_area_m2") or (floor_area * 0.8)
+    roof_area = building.get("roof_area_m2") or (floor_area / 2)
+    floor_exposed = building.get("floor_exposed_m2") or (floor_area / 2 * 0.5)
+    window_area = building.get("window_area_m2") or (floor_area * 0.15)
     volume = floor_area * 2.7
     
-    # Current values
-    current_u_wall = building.get("u_wall", 1.5)
-    current_u_roof = building.get("u_roof", 2.0)
-    current_u_floor = building.get("u_floor", 0.7)
-    current_u_window = building.get("u_window", 2.8)
-    current_ach50 = building.get("airtightness_ach50", 12)
-    current_mvhr = building.get("mvhr_efficiency", 0)
-    current_heating_eff = building.get("heating_efficiency", 0.85)
-    current_energy_kwh = building.get("current_energy_kwh", floor_area * 150)
-    energy_price = building.get("energy_price_eur", 0.15)
+    # Current values - use 'or' to handle None values
+    current_u_wall = building.get("u_wall") or 1.5
+    current_u_roof = building.get("u_roof") or 2.0
+    current_u_floor = building.get("u_floor") or 0.7
+    current_u_window = building.get("u_window") or 2.8
+    current_ach50 = building.get("airtightness_ach50") or 12
+    current_mvhr = building.get("mvhr_efficiency") if building.get("mvhr_efficiency") is not None else 0
+    current_heating_eff = building.get("heating_efficiency") or 0.85
+    current_energy_kwh = building.get("current_energy_kwh") or (floor_area * 150)
+    energy_price = building.get("energy_price_eur") or 0.15
     
     # Apply measures
     new_u_wall = RETROFIT_MEASURES_LIBRARY.get(measures.get("wall", "wall_none"), {}).get("u_value") or current_u_wall

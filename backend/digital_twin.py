@@ -11,49 +11,49 @@ class BuildingDigitalTwin:
     """
     
     def __init__(self, building_data: Dict[str, Any]):
-        # Core geometry
-        self.floor_area = building_data.get("floor_area_m2", 100)
-        self.num_floors = building_data.get("num_floors", 2)
-        self.floor_height = building_data.get("floor_height_m", 2.7)
-        self.form_factor = building_data.get("form_factor", 1.0)  # Compactness ratio
+        # Core geometry - use 'or' to handle None values
+        self.floor_area = building_data.get("floor_area_m2") or 100
+        self.num_floors = building_data.get("num_floors") or 2
+        self.floor_height = building_data.get("floor_height_m") or 2.7
+        self.form_factor = building_data.get("form_factor") or 1.0  # Compactness ratio
         
-        # Envelope
-        self.wall_area = building_data.get("wall_area_m2", self.floor_area * 0.8)
-        self.roof_area = building_data.get("roof_area_m2", self.floor_area / self.num_floors)
-        self.floor_exposed_area = building_data.get("floor_exposed_area_m2", self.floor_area / self.num_floors * 0.5)
-        self.window_area = building_data.get("window_area_m2", self.floor_area * 0.15)
-        self.door_area = building_data.get("door_area_m2", 4)
+        # Envelope - use 'or' to handle None values
+        self.wall_area = building_data.get("wall_area_m2") or (self.floor_area * 0.8)
+        self.roof_area = building_data.get("roof_area_m2") or (self.floor_area / self.num_floors)
+        self.floor_exposed_area = building_data.get("floor_exposed_area_m2") or (self.floor_area / self.num_floors * 0.5)
+        self.window_area = building_data.get("window_area_m2") or (self.floor_area * 0.15)
+        self.door_area = building_data.get("door_area_m2") or 4
         
-        # Current U-values
-        self.u_wall = building_data.get("u_wall", 1.5)
-        self.u_roof = building_data.get("u_roof", 2.0)
-        self.u_floor = building_data.get("u_floor", 0.7)
-        self.u_window = building_data.get("u_window", 2.8)
-        self.u_door = building_data.get("u_door", 3.0)
+        # Current U-values - use 'or' to handle None values
+        self.u_wall = building_data.get("u_wall") or 1.5
+        self.u_roof = building_data.get("u_roof") or 2.0
+        self.u_floor = building_data.get("u_floor") or 0.7
+        self.u_window = building_data.get("u_window") or 2.8
+        self.u_door = building_data.get("u_door") or 3.0
         
-        # Airtightness & Ventilation
-        self.airtightness_ach50 = building_data.get("airtightness_ach50", 12)
-        self.ventilation_rate = building_data.get("ventilation_rate_ach", 0.5)
-        self.mvhr_efficiency = building_data.get("mvhr_efficiency", 0)  # 0 = no MVHR
+        # Airtightness & Ventilation - use 'or' to handle None values
+        self.airtightness_ach50 = building_data.get("airtightness_ach50") or 12
+        self.ventilation_rate = building_data.get("ventilation_rate_ach") or 0.5
+        self.mvhr_efficiency = building_data.get("mvhr_efficiency") if building_data.get("mvhr_efficiency") is not None else 0  # 0 = no MVHR
         
         # Thermal mass and solar gains
-        self.thermal_mass = building_data.get("thermal_mass", "medium")  # light, medium, heavy
-        self.window_orientation = building_data.get("window_orientation", {"N": 0.2, "E": 0.2, "S": 0.4, "W": 0.2})
-        self.shading_factor = building_data.get("shading_factor", 0.8)
+        self.thermal_mass = building_data.get("thermal_mass") or "medium"  # light, medium, heavy
+        self.window_orientation = building_data.get("window_orientation") or {"N": 0.2, "E": 0.2, "S": 0.4, "W": 0.2}
+        self.shading_factor = building_data.get("shading_factor") or 0.8
         
-        # Heating system
-        self.heating_system = building_data.get("heating_system", "gas_boiler")
-        self.heating_efficiency = building_data.get("heating_efficiency", 0.85)
-        self.hot_water_demand = building_data.get("hot_water_demand_kwh", 2500)
+        # Heating system - use 'or' to handle None values
+        self.heating_system = building_data.get("heating_system") or "gas_boiler"
+        self.heating_efficiency = building_data.get("heating_efficiency") or 0.85
+        self.hot_water_demand = building_data.get("hot_water_demand_kwh") or 2500
         
-        # Climate data
-        self.heating_degree_days = building_data.get("heating_degree_days", 2800)
-        self.design_external_temp = building_data.get("design_external_temp", -2)
-        self.average_external_temp = building_data.get("average_external_temp", 10)
+        # Climate data - use 'or' to handle None values
+        self.heating_degree_days = building_data.get("heating_degree_days") or 2800
+        self.design_external_temp = building_data.get("design_external_temp") if building_data.get("design_external_temp") is not None else -2
+        self.average_external_temp = building_data.get("average_external_temp") or 10
         
-        # Internal conditions
-        self.internal_temp = building_data.get("internal_temp", 20)
-        self.internal_gains = building_data.get("internal_gains_w", self.floor_area * 5)
+        # Internal conditions - use 'or' to handle None values
+        self.internal_temp = building_data.get("internal_temp") or 20
+        self.internal_gains = building_data.get("internal_gains_w") or (self.floor_area * 5)
         
         # Calculate volume
         self.volume = self.floor_area * self.floor_height
