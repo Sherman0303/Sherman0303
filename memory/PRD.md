@@ -136,6 +136,43 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## RECENTLY COMPLETED (Dec 2025)
 
+### Phase E.7: Contractor Materials & Cost Database ✅
+- **149 Real UK Retrofit Materials** from major suppliers:
+  - PIR/Phenolic boards (Kingspan, Celotex, Recticel)
+  - Mineral wool (Rockwool, Knauf, Isover, Superglass)
+  - EPS/XPS insulation (Jablite, Kay-Metzeler, Dow, Ravatherm)
+  - Natural insulation (Thermafleece, Steico, Pavatex, Warmcel)
+  - Airtightness products (Pro Clima, Siga, Isocell, 3M)
+  - Vapour control layers (Visqueen, Pro Clima, Siga)
+  - Plasterboard (British Gypsum, Knauf)
+  - Fixings & anchors (Fischer, Rawlplug)
+  - Adhesives & render (K-Rend, Sto, Weber)
+  - MVHR systems (Zehnder, Blauberg, Vent-Axia, Nuaire)
+  - Triple glazing windows
+  - Floor & roof insulation
+- **19 System Assemblies**:
+  - 3 IWI systems (Standard, Premium, Budget)
+  - 3 EWI systems (PIR Render, Deep Retrofit, EPS Economy)
+  - 3 Loft systems (Standard, Deep, Boarding)
+  - 2 Floor systems (Solid, Suspended)
+  - 2 Airtightness systems (Standard, Premium)
+  - 3 MVHR systems (Small, Medium, Premium)
+  - 3 Window systems (Standard, Premium, Passivhaus)
+- **Regional Labour Rates**: 9 UK regions with multipliers (London +35% to NI -12%)
+- **Cost Calculation Features**:
+  - Material quantities auto-calculated from area
+  - Labour costs by region and work type
+  - Contingency percentage (default 10%)
+  - Detailed material breakdown with quantities
+  - U-value achieved per system
+- APIs:
+  - `GET /api/contractor/materials` - All 149 materials
+  - `GET /api/contractor/systems` - All 19 systems
+  - `GET /api/contractor/labour-rates` - Regional rates
+  - `POST /api/contractor/estimate` - Full multi-system estimate
+  - `POST /api/contractor/calculate-system` - Single system cost
+- Frontend page: `/contractor-estimate` with tabs for System Estimate, Materials DB, Labour Rates
+
 ### Phase E.5: Retrofit Intelligence Database ✅
 - Stores anonymized project data automatically (no PII)
 - Technical data: archetype, climate zone, construction period, measures, outcomes
