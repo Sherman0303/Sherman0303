@@ -103,7 +103,7 @@ const ClientReportGenerator = () => {
 
   const loadBuildings = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('bpd_token');
       console.log('Loading buildings, token exists:', !!token);
       if (!token) return;
       
