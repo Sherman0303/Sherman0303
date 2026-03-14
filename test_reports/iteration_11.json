@@ -1,0 +1,141 @@
+{
+  "summary": "Iteration 11 - All new features verified. Building archetype presets (6 UK house types), wall construction presets (8 UK wall types), thermal imaging upload section, ACH50 negative value validation, materials database with search/filter/supplier links, GBP currency display, and 6-step workflow navigation all working correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "Google Places API",
+        "issue": "Console warning: AutocompleteService deprecated as of March 2025, recommend migrating to AutocompleteSuggestion",
+        "priority": "LOW"
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Building Input page",
+        "issues": ["Console warning: 'Each child in a list should have a unique key prop' in Dashboard component - minor React warning"]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration_11.py",
+    "/app/test_reports/pytest/pytest_iteration_11.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Building archetype presets correctly populate form fields (year_built, building_form, wall_type, glazing_type)",
+    "Wall construction presets load realistic UK wall layer data with correct thermal conductivity values",
+    "Thermal imaging upload section includes drag-drop area, heat flux sensor data inputs, and co-heating test fields",
+    "ACH50 input correctly blocks negative values (empty string returned when -1 entered)",
+    "Materials database search filters 149 products correctly, category filter works",
+    "Supplier links (Jewson, Travis Perkins, Insulation Superstore) generate correct search URLs",
+    "GBP (£) currency displayed correctly on Cost Optimisation and Scenario Comparison pages",
+    "Google Places API key configured and working (with deprecation warning for AutocompleteService)"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration_11.py"
+  ],
+  "success_rate": {
+    "backend": "100% (15/15 tests passed)",
+    "frontend": "100% (All UI features working correctly)"
+  },
+  "test_credentials": "test@retrofitiq.com / Test123!",
+  "seed_data_creation": "None required - 149 materials already seeded",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All iteration 11 features verified: 1) Building archetype quick-select with 6 UK house types (Victorian Solid Wall, Edwardian Terrace, 1930s Semi-Detached, Post-War Cavity Wall, Modern Insulated, Timber Frame), 2) Wall construction presets with 8 UK wall types including realistic layers, 3) Thermal imaging upload section with heat flux and co-heating inputs, 4) ACH50 validation blocks negative values, 5) Materials database with search, category filter, and supplier links (Jewson/TP/IS), 6) GBP currency displayed correctly, 7) 6-step workflow navigation working.",
+  "features_tested": {
+    "Building Archetype Presets": {
+      "status": "PASS",
+      "details": [
+        "6 UK building types displayed: Victorian Solid Wall House, Edwardian Terrace, 1930s Semi-Detached, Post-War Cavity Wall House, Modern Insulated House, Timber Frame House",
+        "Clicking Victorian preset correctly sets year_built to 1890",
+        "Preset applies building_form, wall_type, glazing_type values"
+      ]
+    },
+    "Wall Construction Presets": {
+      "status": "PASS",
+      "details": [
+        "8 UK wall types displayed on Construction tab",
+        "Solid Brick Wall (225mm), Solid Brick Wall (335mm), Cavity Wall (Uninsulated), Cavity Wall (Insulated), Brick + Block Cavity Wall, Timber Frame Wall, External Wall Insulation (EWI), Internal Wall Insulation (IWI)",
+        "Victorian preset loads 3 layers: External Render (20mm), Solid Brick (215mm), Lime Plaster (15mm)"
+      ]
+    },
+    "Thermal Imaging Upload Section": {
+      "status": "PASS",
+      "details": [
+        "Systems tab shows 'Thermal Imaging & Site Measurements' section",
+        "Thermal Images upload area with drag-drop functionality",
+        "Heat Flux Sensor Data section visible",
+        "Blower Door Test section with ACH50 input",
+        "Site Inspection checkbox"
+      ]
+    },
+    "ACH50 Validation": {
+      "status": "PASS",
+      "details": [
+        "ACH50 input blocks negative values (entering -1 results in empty string)",
+        "Positive values (5.5) accepted correctly",
+        "Placeholder shows '≥0' indicating validation"
+      ]
+    },
+    "Materials Database": {
+      "status": "PASS",
+      "details": [
+        "149 materials displayed from major UK suppliers",
+        "Search functionality filters products (e.g., 'Kingspan' shows 14 results)",
+        "Category filter dropdown with 'All Materials' option",
+        "Supplier links: Jewson (orange), TP (blue), IS (green) buttons for each product",
+        "Price range displayed in GBP (£18.5-£22, etc.)"
+      ]
+    },
+    "GBP Currency Display": {
+      "status": "PASS",
+      "details": [
+        "Cost Optimisation page: 'Energy Price (£/kWh)' label with GBP symbol",
+        "Scenario Comparison page: 'Energy Price (£/kWh)' label with GBP symbol",
+        "Materials database prices in GBP"
+      ]
+    },
+    "Workflow Navigation": {
+      "status": "PASS",
+      "details": [
+        "Dashboard shows 6-step workflow: Building Input → Thermal Bridges → Risk Assessment → Scenarios → Work Plan → Client Report",
+        "1/6 steps completed indicator visible",
+        "Core Retrofit Workflow section with links to all steps"
+      ]
+    }
+  },
+  "api_endpoints_verified": {
+    "archetypes": [
+      "GET /api/archetypes/options - 200 OK (13 age bands, multiple wall/glazing types)",
+      "POST /api/archetypes/estimate-parameters - 200 OK (returns U-values, ACH50 estimates)"
+    ],
+    "contractor": [
+      "GET /api/contractor/materials - 200 OK (149 materials)",
+      "GET /api/contractor/systems - 200 OK (19 systems)",
+      "GET /api/contractor/regions - 200 OK (9 UK regions)"
+    ],
+    "climate": [
+      "GET /api/climate/countries - 200 OK",
+      "GET /api/climate/data - 200 OK (HDD, solar radiation)"
+    ],
+    "scenarios": [
+      "GET /api/scenarios/presets - 200 OK",
+      "POST /api/scenarios/compare - 200 OK"
+    ],
+    "cost_optimisation": [
+      "GET /api/cost-optimisation/templates - 200 OK",
+      "GET /api/cost-optimisation/measures - 200 OK"
+    ],
+    "auth": [
+      "POST /api/auth/login - 200 OK"
+    ],
+    "health": [
+      "GET /api/health - 200 OK"
+    ]
+  }
+}
