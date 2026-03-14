@@ -245,6 +245,32 @@ const BuildingInput = () => {
 
           {/* Basic Info Tab */}
           <TabsContent value="basic">
+            {/* Analysis Mode Selector - Top Priority */}
+            <Card className="bg-card border-border mb-6">
+              <CardHeader className="pb-3">
+                <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
+                  <Target className="w-5 h-5 text-primary" />
+                  Analysis Mode
+                </CardTitle>
+                <CardDescription>Choose your analysis approach based on available data</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <AnalysisModeSelector
+                  selectedMode={analysisMode}
+                  onModeChange={handleAnalysisModeChange}
+                  hasMeasurements={hasMeasurements}
+                />
+                <AccuracyLevelDisplay
+                  mode={analysisMode}
+                  hasBlowerDoor={formData.airtightness_ach50 > 0}
+                  hasThermalImaging={formData.has_thermal_imaging}
+                  hasSiteInspection={formData.has_site_inspection}
+                  dataCompleteness={formData.name && formData.country && formData.city ? 80 : 50}
+                  className="mt-4 pt-4 border-t border-border"
+                />
+              </CardContent>
+            </Card>
+            
             <div className="grid lg:grid-cols-2 gap-6">
               <Card className="bg-card border-border">
                 <CardHeader>
@@ -298,35 +324,40 @@ const BuildingInput = () => {
                     <MapPin className="w-5 h-5 text-primary" />
                     Location & Climate
                   </CardTitle>
-                  <CardDescription>Select location to load climate data</CardDescription>
+                  <CardDescription>Select location to load climate data automatically</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {/* Address Autocomplete */}
+                  {/* Address Autocomplete with Google Places API */}
                   <AddressAutocomplete
                     label="Search Address"
-                    placeholder="Start typing an address..."
+                    placeholder="Start typing street, city, or postcode..."
+                    googleApiKey={googleApiKey}
                     onAddressSelect={(addressData) => {
                       if (addressData) {
-                        setFormData({
-                          ...formData,
-                          name: addressData.address || formData.name,
-                          country: addressData.country || formData.country,
-                          city: addressData.city || formData.city
-                        });
+                        // Update formData with all address components
+                        setFormData(prev => ({
+                          ...prev,
+                          address: addressData.address || prev.address,
+                          name: prev.name || addressData.address || '',
+                          country: addressData.country || prev.country,
+                          country_code: addressData.countryCode || prev.country_code,
+                          city: addressData.city || prev.city,
+                          postcode: addressData.postcode || prev.postcode,
+                          latitude: addressData.coordinates?.latitude || prev.latitude,
+                          longitude: addressData.coordinates?.longitude || prev.longitude
+                        }));
+                        
                         // Update regional settings
                         if (addressData.country) {
                           setCountry(addressData.country);
                         }
+                        
                         // Store coordinates for map display
                         if (addressData.coordinates) {
                           setCoordinates({
                             latitude: addressData.coordinates.latitude,
                             longitude: addressData.coordinates.longitude
                           });
-                        }
-                        // Fetch climate data for the new location
-                        if (addressData.country && addressData.city) {
-                          fetchClimateData();
                         }
                       }
                     }}
