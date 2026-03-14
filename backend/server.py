@@ -3873,7 +3873,7 @@ async def compare_retrofit_scenarios(request: ScenarioComparisonRequest):
     """Compare multiple retrofit scenarios for a building"""
     building_data = request.dict()
     scenario_types = building_data.pop("scenario_types", None)
-    result = compare_scenarios(building_data, scenario_types)
+    result = compare_retrofit_scenarios_engine(building_data, scenario_types)
     return result
 
 class CreateScenarioRequest(BaseModel):
