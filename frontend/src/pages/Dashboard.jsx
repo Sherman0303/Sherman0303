@@ -598,17 +598,38 @@ const Dashboard = () => {
           <p className="text-sm text-muted-foreground mb-4">
             On-site diagnostic and survey tools: Survey → Analysis → Calibration
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <ToolCard to="/on-site-survey" icon={ClipboardList} iconColor="bg-orange-500/10 text-orange-500" 
               title="On-Site Survey" description="Mobile inspection tool" testId="on-site-survey-link" />
-            <ToolCard to="/thermal-analysis" icon={Camera} iconColor="bg-red-500/10 text-red-500" 
+            <ToolCard to="/thermal-defect-mapping" icon={Camera} iconColor="bg-red-500/10 text-red-500" 
+              title="Thermal Defect Mapping" description="Thermal image analysis" testId="thermal-defect-mapping-link" />
+            <ToolCard to="/thermal-analysis" icon={Thermometer} iconColor="bg-pink-500/10 text-pink-500" 
               title="Thermal Analysis" description="FLIR image analysis" testId="thermal-analysis-link" />
             <ToolCard to="/calibration" icon={Target} iconColor="bg-indigo-500/10 text-indigo-500" 
               title="Calibration Engine" description="Real measurement calibration" testId="calibration-link" />
           </div>
         </div>
 
-        {/* SECTION 4: Funding & Marketplace */}
+        {/* SECTION 4: Contractor & Priority Tools */}
+        <div className="mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-1 h-6 bg-purple-500 rounded-full"></div>
+            <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
+              Contractor & Priority Tools
+            </h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Generate work packages and prioritize retrofit measures
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+            <ToolCard to="/work-package-generator" icon={Package} iconColor="bg-purple-500/10 text-purple-500" 
+              title="Work Package Generator" description="Contractor-ready outputs" testId="work-package-link" />
+            <ToolCard to="/retrofit-priority" icon={Award} iconColor="bg-yellow-500/10 text-yellow-500" 
+              title="Priority Scoring" description="Cost-benefit ranking" testId="priority-scoring-link" />
+          </div>
+        </div>
+
+        {/* SECTION 5: Funding & Marketplace */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-1 h-6 bg-green-500 rounded-full"></div>
