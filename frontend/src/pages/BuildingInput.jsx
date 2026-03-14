@@ -28,6 +28,7 @@ const BuildingInput = () => {
   const [climateData, setClimateData] = useState(null);
   const [ceilingHeight, setCeilingHeight] = useState(2.5);
   const [numFloors, setNumFloors] = useState(2);
+  const [coordinates, setCoordinates] = useState({ latitude: null, longitude: null });
   const displayUnits = getDisplayUnits();
 
   const [formData, setFormData] = useState({
