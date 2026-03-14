@@ -918,13 +918,12 @@ const BuildingInput = () => {
                   <CardDescription>Select location to load climate data automatically</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {/* Address Autocomplete with Google Places API */}
+                  {/* Address Autocomplete with UK Postcode Support */}
                   <AddressAutocomplete
                     label="Search Address"
-                    placeholder="Start typing a UK street address or postcode..."
-                    googleApiKey={googleApiKey}
+                    placeholder="Enter UK postcode (e.g., E15 4DE), address, or city..."
                     countryRestriction="gb"
-                    onAddressSelect={(addressData) => {
+                    onAddressSelect={async (addressData) => {
                       if (addressData) {
                         console.log('Address selected:', addressData);
                         
@@ -938,14 +937,16 @@ const BuildingInput = () => {
                           countryName = 'United Kingdom';
                         }
                         
+                        const newCity = addressData.city || addressData.region || '';
+                        
                         // Update formData with all address components
                         setFormData(prev => ({
                           ...prev,
                           address: addressData.address || addressData.streetAddress || prev.address,
-                          name: prev.name || addressData.streetAddress || addressData.address?.split(',')[0] || '',
-                          country: countryCode, // Use country code for the select
+                          name: prev.name || addressData.streetAddress || addressData.address?.split(',')[0] || addressData.postcode || '',
+                          country: countryCode,
                           country_code: countryCode,
-                          city: addressData.city || prev.city,
+                          city: newCity,
                           postcode: addressData.postcode || prev.postcode,
                           latitude: addressData.coordinates?.latitude || prev.latitude,
                           longitude: addressData.coordinates?.longitude || prev.longitude
@@ -956,16 +957,70 @@ const BuildingInput = () => {
                           setCountry(countryName);
                         }
                         
-                        // Store coordinates for map display and climate data
+                        // Store coordinates for map display
                         if (addressData.coordinates) {
                           setCoordinates({
                             latitude: addressData.coordinates.latitude,
                             longitude: addressData.coordinates.longitude
                           });
                           
-                          // Trigger toast for successful address capture
-                          toast.success(`Address captured: ${addressData.city || ''}, ${addressData.postcode || ''}`);
+                          // Fetch climate data using coordinates
+                          try {
+                            const climateResponse = await axios.get(`${API}/climate/by-coordinates`, {
+                              params: {
+                                latitude: addressData.coordinates.latitude,
+                                longitude: addressData.coordinates.longitude
+                              }
+                            });
+                            
+                            if (climateResponse.data) {
+                              setClimateData(climateResponse.data);
+                              toast.success(
+                                `Location set: ${addressData.postcode || newCity}, ${countryName}`,
+                                { description: `Climate data loaded (${climateResponse.data.heating_degree_days} HDD)` }
+                              );
+                            }
+                          } catch (climateError) {
+                            console.warn('Could not fetch climate by coordinates, trying by city:', climateError);
+                            
+                            // Fallback: try to fetch climate by country/city
+                            if (newCity && countryCode) {
+                              try {
+                                const fallbackResponse = await axios.get(`${API}/climate/data`, {
+                                  params: { country: countryCode, city: newCity }
+                                });
+                                if (fallbackResponse.data) {
+                                  setClimateData(fallbackResponse.data);
+                                  toast.success(`Location set: ${addressData.postcode || newCity}`);
+                                }
+                              } catch (e) {
+                                // Try with "London" as default for UK
+                                if (countryCode === 'GB') {
+                                  try {
+                                    const londonResponse = await axios.get(`${API}/climate/data`, {
+                                      params: { country: 'GB', city: 'London' }
+                                    });
+                                    if (londonResponse.data) {
+                                      setClimateData({
+                                        ...londonResponse.data,
+                                        city: newCity || addressData.postcode || 'UK Location'
+                                      });
+                                      toast.success(`Location set: ${addressData.postcode || newCity}`, {
+                                        description: 'Using UK climate baseline'
+                                      });
+                                    }
+                                  } catch (e2) {
+                                    console.error('Climate data fetch failed:', e2);
+                                  }
+                                }
+                              }
+                            }
+                          }
                         }
+                      } else {
+                        // Clear location data
+                        setCoordinates({ latitude: null, longitude: null });
+                        setClimateData(null);
                       }
                     }}
                   />
