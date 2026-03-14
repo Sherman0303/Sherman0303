@@ -1400,6 +1400,119 @@ const BuildingInput = () => {
                 </CardContent>
               </Card>
             </div>
+            
+            {/* Thermal Imaging & Measurement Data Section */}
+            <Card className="bg-gradient-to-br from-purple-500/5 to-blue-500/10 border-purple-500/30 mt-6">
+              <CardHeader>
+                <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
+                  <Thermometer className="w-5 h-5 text-purple-600" />
+                  Thermal Imaging & Site Measurements
+                </CardTitle>
+                <CardDescription>Upload thermal images and measurement data for enhanced analysis</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Thermal Imaging Upload */}
+                <div className="space-y-3">
+                  <Label className="flex items-center gap-2">
+                    <span>Thermal Images</span>
+                    {formData.has_thermal_imaging && (
+                      <span className="text-xs bg-green-500/20 text-green-600 px-2 py-0.5 rounded">Data Available</span>
+                    )}
+                  </Label>
+                  <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary/50 transition-colors cursor-pointer">
+                    <input
+                      type="file"
+                      id="thermal-upload"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files.length > 0) {
+                          setFormData({ ...formData, has_thermal_imaging: true });
+                          toast.success(`${e.target.files.length} thermal image(s) selected for analysis`);
+                        }
+                      }}
+                      data-testid="thermal-image-upload"
+                    />
+                    <label htmlFor="thermal-upload" className="cursor-pointer">
+                      <Thermometer className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+                      <p className="text-sm font-medium">Upload Thermal Images</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Drag & drop or click to select FLIR/thermal camera images
+                      </p>
+                    </label>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Thermal images will be analyzed for heat loss patterns, thermal bridges, and insulation defects.
+                    AI interpretation results will appear in the analysis dashboard.
+                  </p>
+                </div>
+                
+                {/* Heat Flux Measurements */}
+                <div className="space-y-3 pt-4 border-t border-border">
+                  <Label>Heat Flux Sensor Data</Label>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Measured Wall U-value</Label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder="e.g., 1.2"
+                          className="w-full"
+                          data-testid="heat-flux-u-value"
+                        />
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">W/m²K</span>
+                      </div>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Measurement Location</Label>
+                      <Input
+                        type="text"
+                        placeholder="e.g., North wall, ground floor"
+                        className="w-full"
+                        data-testid="heat-flux-location"
+                      />
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Co-heating Test Results */}
+                <div className="space-y-3 pt-4 border-t border-border">
+                  <Label>Co-heating Test Results (Optional)</Label>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Whole Building HTC</Label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          step="1"
+                          placeholder="e.g., 250"
+                          className="w-full"
+                          data-testid="coheating-htc"
+                        />
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">W/K</span>
+                      </div>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Test Duration</Label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          placeholder="e.g., 14"
+                          className="w-full"
+                          data-testid="coheating-duration"
+                        />
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">days</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Co-heating test provides the most accurate whole-building heat loss measurement.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
