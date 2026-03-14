@@ -67,7 +67,9 @@ class ComprehensiveRetrofitPDF(FPDF):
         self.set_font('Helvetica', '', 10)
         self.set_text_color(50, 50, 50)
         self.set_x(10 + indent)
-        self.multi_cell(190 - indent, 5, text)
+        # Replace unsupported characters
+        safe_text = text.replace('•', '-').replace('–', '-').replace('—', '-')
+        self.multi_cell(190 - indent, 5, safe_text)
         
     def key_value_row(self, key: str, value: str, highlight: bool = False, warning: bool = False):
         """Create a key-value row with optional highlighting"""
