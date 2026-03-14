@@ -87,17 +87,19 @@ const AddressAutocomplete = ({
     setLoading(true);
     
     try {
+      // First try with UK restriction (optimized for UK addresses)
       autocompleteService.current.getPlacePredictions(
         {
           input: query,
           sessionToken: sessionToken.current,
           types: ['address', 'geocode'],
-          componentRestrictions: { country: 'gb' } // Prioritize UK addresses
+          componentRestrictions: { country: countryRestriction }
         },
         (predictions, status) => {
           setLoading(false);
           
           if (status === window.google.maps.places.PlacesServiceStatus.OK && predictions) {
+            console.log(`Google Places returned ${predictions.length} results for: ${query}`);
             const formatted = predictions.map(prediction => ({
               id: prediction.place_id,
               placeId: prediction.place_id,
@@ -108,6 +110,7 @@ const AddressAutocomplete = ({
             }));
             setSuggestions(formatted);
           } else if (status === window.google.maps.places.PlacesServiceStatus.ZERO_RESULTS) {
+            console.log('No UK results, trying global search');
             // Try without country restriction
             autocompleteService.current.getPlacePredictions(
               {
@@ -128,10 +131,16 @@ const AddressAutocomplete = ({
                   setSuggestions(formatted);
                 } else {
                   // Fall back to Open-Meteo if Google returns no results
+                  console.log('Google returned no results, falling back to Open-Meteo');
                   searchWithOpenMeteo(query);
                 }
               }
             );
+          } else if (status === window.google.maps.places.PlacesServiceStatus.REQUEST_DENIED) {
+            console.error('Google Places API REQUEST_DENIED - check API key configuration');
+            setApiStatus('fallback');
+            setUseGoogleApi(false);
+            searchWithOpenMeteo(query);
           } else {
             console.log('Google Places API status:', status);
             // Fall back to Open-Meteo
@@ -145,7 +154,7 @@ const AddressAutocomplete = ({
       // Fall back to Open-Meteo
       searchWithOpenMeteo(query);
     }
-  }, []);
+  }, [countryRestriction]);
 
   // Search using Open-Meteo (fallback)
   const searchWithOpenMeteo = useCallback(async (query) => {
