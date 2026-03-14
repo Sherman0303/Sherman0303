@@ -345,7 +345,7 @@ class ThermalImageAnalyzer:
         score = 100.0
         
         # Deduct for temperature uniformity issues
-        uniformity = temp_analysis.get('uniformity_score', 100)
+        uniformity = float(temp_analysis.get('uniformity_score', 100))
         score -= (100 - uniformity) * 0.3
         
         # Deduct for thermal bridges
@@ -369,7 +369,7 @@ class ThermalImageAnalyzer:
             else:
                 score -= 2
         
-        return max(0, min(100, round(score, 1)))
+        return float(max(0, min(100, round(score, 1))))
     
     def _get_severity(self, score: float) -> str:
         """Get severity level from score"""
