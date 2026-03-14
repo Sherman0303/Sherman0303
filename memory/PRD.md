@@ -1,137 +1,166 @@
 # RetrofitIQ - Building Retrofit Intelligence Platform
 
 ## Original Problem Statement
-Build a professional web application named **RetrofitIQ** for analyzing existing buildings and generating realistic retrofit solutions.
+Build a professional web application named **RetrofitIQ** for analyzing existing buildings and generating realistic retrofit solutions. Guide consultants through a complete workflow: Diagnostics → Analysis → Strategy → Cost Optimisation → Execution → Reporting.
 
-## Core Workflow
+## Core Workflow (MVP)
 **Building Input → Thermal Bridges → Risk Assessment → Scenarios → Work Plan → Client Report**
 
 ---
 
-## SESSION UPDATE (March 14, 2026) - Google Places & PDF Report
+## SESSION UPDATE (March 14, 2026) - MVP Simplification & AI Thermal Analysis
 
-### What Was Implemented:
+### Phase 1 - UI Simplification & Project Management ✅
 
-**1. Google Places Autocomplete Enhancement** ✅
-- Enhanced AddressAutocomplete component with UK-optimized search
-- Auto-fills: full address, postcode, city, country, latitude/longitude
-- Country restriction to UK with fallback to global search
-- Visual indicator showing "(powered by Google)" or "(using fallback search)"
-- Fallback to Open-Meteo geocoding if Google Places API unavailable
+**1. Simplified Dashboard UI**
+- Removed non-essential sections: Funding Marketplace, Intelligence Database, Digital Twin Status, Advanced Analysis
+- Focus on 6 core workflow modules only:
+  1. Building Input
+  2. Thermal Bridge Analysis
+  3. Risk Assessment
+  4. Retrofit Scenarios
+  5. Work Plan
+  6. Client Report
+- Clean MVP badge on header
 
-**2. Comprehensive PDF Report Generation** ✅
-- New endpoint: `/api/buildings/{building_id}/report/comprehensive-pdf`
-- Client-ready professional PDF report with sections:
-  - Cover page with key performance indicators
-  - Project/Building Information
-  - Building Diagnosis Summary (AI-powered)
-  - Thermal Defects Identified
-  - Blower Door / Airtightness Analysis
-  - Risk Analysis (condensation, mould, thermal bridges)
-  - Recommended Retrofit Plan (prioritized)
-  - Cost Estimates
-  - Expected Energy Improvement / Heat Loss Reduction
-  - Summary & Next Steps with disclaimer
+**2. Project Management**
+- Added 3-dot menu on each project card
+- **Open Project** - Navigate to building details
+- **Rename** - Dialog to change project name
+- **Delete** - Confirm and remove project
+- New PATCH endpoint: `/api/buildings/{id}` for updates
 
-**3. Bug Fixes (by Testing Agent)** ✅
-- Fixed Dashboard.jsx: `building.id` → `building.building_id`
-- Fixed BuildingInput.jsx: undefined array handling
-- Fixed ClientReportGenerator.jsx: localStorage key `token` → `bpd_token`
+**3. Dynamic Report Insight Preview**
+- Values now calculated from actual building data (not static)
+- Energy Reduction Potential: Based on current vs target energy intensity
+- Main Risk: From condensation/mould analysis with actual margins
+- Recommended Strategy: Based on U-values and ACH50
+- Payback Period: Calculated from energy savings and estimated costs
+- Shows "LIVE" badge to indicate dynamic calculation
+
+### Phase 2 - AI Thermal Image Analysis ✅
+
+**4. AI Thermal Image Analysis (GPT-5.2 Vision)**
+- New endpoint: `POST /api/thermal-image/ai-analyze`
+- Uses OpenAI GPT-5.2 vision via Emergent LLM Key
+- Detects:
+  - Thermal bridges (heat loss at junctions)
+  - Cold spots (insulation gaps)
+  - Air leakage patterns
+  - Insulation defects
+  - Temperature scale from image (if visible)
+
+**5. Technical Defect Analysis**
+Each defect includes:
+- Type (thermal_bridge, cold_spot, air_leakage, insulation_gap)
+- Location (window-wall junction, external corner, etc.)
+- Severity (low, medium, high, critical)
+- Temperature difference (if readable)
+- Probable cause (technical explanation)
+- Dew point / condensation risk
+- Recommended retrofit action
+- Confidence score (0-1)
+
+**6. Retrofit Sequencing Engine**
+Generates correct order of retrofit works:
+1. Airtightness improvements (must come first)
+2. Ventilation system installation
+3. Thermal bridge treatment
+4. Main insulation works
+5. Window replacement (if needed)
+6. Final commissioning
+
+**7. Blower Door Correlation**
+When ACH50 data is available:
+- Correlates thermal findings with airtightness test
+- Determines if defects are air leakage vs thermal bridges
+- Prioritizes recommendations accordingly
 
 ---
 
-## AI ENDPOINTS (All Working)
+## API ENDPOINTS
 
-### POST /api/analysis/diagnosis-summary
-Returns AI-powered building diagnostic:
-```json
-{
-  "main_heat_loss_causes": [
-    {"source": "Walls", "percentage": 51.2},
-    {"source": "Infiltration", "percentage": 13.3}
-  ],
-  "key_building_weaknesses": ["Uninsulated cavity walls..."],
-  "combined_interpretation": "This 1935 semi-detached...",
-  "recommended_strategy": "Prioritize fabric-first approach...",
-  "confidence_statement": "Medium confidence...",
-  "data_quality": "Medium"
-}
-```
+### Core Building APIs
+- `GET /api/buildings` - List user's buildings
+- `GET /api/buildings/{id}` - Get building details
+- `POST /api/buildings` - Create new building
+- `PATCH /api/buildings/{id}` - Update building (rename) ✅ NEW
+- `DELETE /api/buildings/{id}` - Delete building
 
-### POST /api/analysis/retrofit-priority
-Returns 6 prioritized retrofit recommendations with:
-- Priority level (critical/high/medium/low)
-- Measure description
-- Energy impact
-- Estimated cost range
-- Payback period
-- Explanation
+### AI Analysis APIs
+- `POST /api/thermal-image/ai-analyze` - AI thermal image analysis ✅ NEW
+- `POST /api/buildings/{id}/thermal-images/analyze` - Analyze all building's thermal images
+- `POST /api/analysis/diagnosis-summary` - AI building diagnosis
+- `POST /api/analysis/retrofit-priority` - AI retrofit prioritization
 
-### POST /api/analysis/thermal-image
-Analyzes thermal images for defects:
-- Heat loss areas
-- Thermal bridges
-- Insulation gaps
-- Air leakage indicators
-
-### GET /api/buildings/{building_id}/report/comprehensive-pdf
-Downloads comprehensive PDF report with all analysis sections
+### Report APIs
+- `GET /api/buildings/{id}/report/comprehensive-pdf` - Download PDF report
 
 ---
 
 ## TESTING STATUS
 
-### Test Report: iteration_16.json
-- **Backend**: 100% (13/13 tests passed)
-- **Frontend**: 100% (all features verified)
+### Test Report: iteration_17.json
+- **Backend**: 100% (11/11 tests passed)
+- **Frontend**: 100% (all features working)
 
 ### Verified Features:
-✅ Address autocomplete (Google Places with Open-Meteo fallback)
-✅ Address selection auto-fills city, country, postcode, coordinates
-✅ PDF Report downloads successfully with all sections
+✅ Simplified dashboard with 6 core modules
+✅ Hidden non-essential sections
+✅ Project rename/delete via 3-dot menu
+✅ Dynamic Report Insight Preview (LIVE values)
+✅ AI thermal image analysis with defect detection
+✅ Retrofit sequencing based on defects
 ✅ Login flow
-✅ Building workflow navigation (6 steps)
-✅ Currency display (£ for UK, lei for Romania)
-✅ Dashboard building links working
-
----
-
-## GOOGLE PLACES API NOTE
-
-**Current Status:** The API is returning `REQUEST_DENIED`. User confirmed they enabled it - may need additional configuration:
-
-1. Ensure "Places API" (not just "Maps JavaScript API") is enabled
-2. Verify billing is enabled on the project
-3. Check API key restrictions (HTTP referrers, IP addresses)
-4. The preview domain may need to be whitelisted
-
-**Workaround:** Open-Meteo geocoding fallback works automatically and provides UK-optimized location search.
+✅ Building CRUD operations
 
 ---
 
 ## UPCOMING TASKS
 
 ### P1 - High Priority
-- **AI Thermal Image Analysis**: Build backend logic to analyze uploaded thermal images via AI
-- **Retrofit Cost & Payback Analysis**: Detailed cost breakdown with ROI calculations
+- **Integrate Thermal Analysis into Building Input** - Connect image upload UI to AI analysis
+- **Update PDF Report** - Include AI thermal analysis results with defect images
+- **Climate-based Adaptation** - Use coordinates for location-aware recommendations
 
 ### P2 - Medium Priority
-- **Refactor Monolithic server.py**: Break into domain-specific routers
-- **Group Materials Library**: Enhance materials database UI with categories
+- **Cost & Payback Integration** - Connect retrofit scenarios to ROI calculations
+- **Refactor server.py** - Break into domain-specific routers
 
 ---
 
 ## CREDENTIALS
 - **Test Account**: test@retrofitiq.com / Test123!
-- **Google Places API**: User's API key (needs Places API enabled)
-- **Emergent LLM Key**: Used for AI-powered analysis
+- **Emergent LLM Key**: For AI-powered analysis (GPT-5.2 vision)
 
 ---
 
 ## KEY FILES
-- `/app/frontend/src/components/AddressAutocomplete.jsx` - Address search
-- `/app/frontend/src/pages/BuildingInput.jsx` - Building form
-- `/app/frontend/src/pages/ClientReportGenerator.jsx` - PDF report UI
-- `/app/backend/comprehensive_pdf_report.py` - PDF generation logic
-- `/app/backend/ai_retrofit_analysis.py` - AI analysis module
+- `/app/frontend/src/pages/Dashboard.jsx` - Simplified MVP dashboard
+- `/app/backend/ai_thermal_image_analysis.py` - AI thermal image analysis module
+- `/app/backend/comprehensive_pdf_report.py` - PDF generation
 - `/app/backend/server.py` - Main API endpoints
+
+---
+
+## ARCHITECTURE
+
+```
+Frontend (React)
+├── Dashboard.jsx - Simplified with project management
+├── BuildingInput.jsx - Building data entry + thermal images
+├── ClientReportGenerator.jsx - PDF report generation
+└── ... (other workflow pages)
+
+Backend (FastAPI)
+├── server.py - Main API routes
+├── ai_thermal_image_analysis.py - GPT-5.2 vision analysis
+├── ai_retrofit_analysis.py - Diagnosis & priority AI
+├── comprehensive_pdf_report.py - PDF generation
+└── ... (other modules)
+
+Database (MongoDB)
+├── users - User accounts
+├── buildings - Building data + analysis results
+└── ... (other collections)
+```
