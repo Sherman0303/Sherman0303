@@ -38,6 +38,7 @@ import GlobalLocation from "@/pages/GlobalLocation";
 import VentilationAdvisor from "@/pages/VentilationAdvisor";
 import OnSiteSurvey from "@/pages/OnSiteSurvey";
 import ClientReportGenerator from "@/pages/ClientReportGenerator";
+import { RegionalSettingsProvider } from "@/context/RegionalSettingsContext";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
