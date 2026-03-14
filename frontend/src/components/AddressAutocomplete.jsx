@@ -18,11 +18,12 @@ import { MapPin, Loader2, Search, X, Navigation } from 'lucide-react';
  */
 const AddressAutocomplete = ({ 
   onAddressSelect, 
-  placeholder = "Start typing an address or postcode...",
+  placeholder = "Start typing a UK address or postcode...",
   defaultValue = "",
   label = "Building Address",
   className = "",
-  googleApiKey = null
+  googleApiKey = null,
+  countryRestriction = "gb" // Default to UK
 }) => {
   const [inputValue, setInputValue] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState([]);
@@ -30,6 +31,7 @@ const AddressAutocomplete = ({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [useGoogleApi, setUseGoogleApi] = useState(false);
   const [googleLoaded, setGoogleLoaded] = useState(false);
+  const [apiStatus, setApiStatus] = useState('initializing'); // 'initializing', 'google', 'fallback'
   const inputRef = useRef(null);
   const debounceRef = useRef(null);
   const autocompleteService = useRef(null);
