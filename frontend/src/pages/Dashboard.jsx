@@ -571,11 +571,13 @@ const Dashboard = () => {
           <p className="text-sm text-muted-foreground mb-4">
             Detailed technical analysis tools for in-depth building assessments
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
             <ToolCard to="/wall-assembly" icon={Building2} iconColor="bg-blue-500/10 text-blue-500" 
               title="Wall Assembly" description="Layer-by-layer U-value" testId="wall-assembly-link" />
-            <ToolCard to="/moisture" icon={Droplets} iconColor="bg-cyan-500/10 text-cyan-500" 
-              title="Moisture Simulation" description="Condensation analysis" testId="moisture-link" />
+            <ToolCard to="/glaser-analysis" icon={Droplets} iconColor="bg-cyan-500/10 text-cyan-500" 
+              title="Glaser Analysis" description="Condensation risk" testId="glaser-analysis-link" />
+            <ToolCard to="/moisture" icon={Droplets} iconColor="bg-teal-500/10 text-teal-500" 
+              title="Moisture Simulation" description="Dynamic hygrothermal" testId="moisture-link" />
             <ToolCard to="/comfort" icon={Heart} iconColor="bg-rose-500/10 text-rose-500" 
               title="Comfort Simulator" description="Health & comfort impact" testId="comfort-link" />
             <ToolCard to="/cost-intelligence" icon={Calculator} iconColor="bg-emerald-500/10 text-emerald-500" 
