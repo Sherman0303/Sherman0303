@@ -8,7 +8,7 @@ Build a professional web application named **RetrofitIQ** for analyzing existing
 
 ---
 
-## SESSION UPDATE (March 14, 2026) - MVP Simplification & AI Thermal Analysis
+## SESSION UPDATE (March 14, 2026) - MVP Simplification & Address Lookup Fix
 
 ### Phase 1 - UI Simplification & Project Management ✅
 
@@ -37,6 +37,34 @@ Build a professional web application named **RetrofitIQ** for analyzing existing
 - Recommended Strategy: Based on U-values and ACH50
 - Payback Period: Calculated from energy savings and estimated costs
 - Shows "LIVE" badge to indicate dynamic calculation
+
+### Address Lookup & Climate Autofill - FIXED ✅
+
+**4. Multi-API Address Search**
+- **Primary**: postcodes.io for UK postcodes (E15 4DE, SW1A 1AA, etc.)
+- **Secondary**: Nominatim (OpenStreetMap) for full addresses
+- **Tertiary**: Open-Meteo for city/place names
+- Auto-extracts postcode from longer text (e.g., "65 Glenavon, E15 4DE")
+
+**5. Automatic Field Population**
+After selecting an address, the system auto-fills:
+- Full address
+- Postcode (📮)
+- City (🏙️)
+- Country (United Kingdom)
+- Coordinates (📍 lat, lon)
+
+**6. Climate Data Auto-Load**
+- New endpoint: `GET /api/climate/by-coordinates?latitude=X&longitude=Y`
+- Fetches heating degree days, temperature, humidity from Open-Meteo
+- Reverse geocodes to get city name
+- Toast notification: "Location set: E15 4DE, United Kingdom" + "Climate data loaded (2406 HDD)"
+
+**7. Visual Feedback**
+- Green border on input when location selected
+- "✓ Location selected" indicator
+- Green box showing full address with postcode, city, coordinates
+- Bottom bar shows "Climate: [City], GB"
 
 ### Phase 2 - AI Thermal Image Analysis ✅
 
