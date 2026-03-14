@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Building2, ArrowLeft, Save, Plus, Trash2, MapPin, 
-  Thermometer, Wind, Sun, Droplets, Home, Layers, Calculator, Target
+  Thermometer, Wind, Sun, Droplets, Home, Layers, Calculator, Target,
+  RefreshCw, AlertTriangle
 } from 'lucide-react';
 import { toast } from 'sonner';
 import AddressAutocomplete from '@/components/AddressAutocomplete';
