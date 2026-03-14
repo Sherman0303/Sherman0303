@@ -80,6 +80,18 @@ def calculate_heat_loss_breakdown(
     # Temperature difference (assume 20°C inside, 5°C design outside)
     delta_t = 15
     
+    # Ensure values are valid numbers
+    wall_area = float(wall_area) if wall_area else 200
+    window_area = float(window_area) if window_area else 18
+    roof_area = float(roof_area) if roof_area else 75
+    floor_area = float(floor_area) if floor_area else 75
+    volume = float(volume) if volume else 375
+    u_wall = float(u_wall) if u_wall else 1.5
+    u_window = float(u_window) if u_window else 2.8
+    u_roof = float(u_roof) if u_roof else 0.6
+    u_floor = float(u_floor) if u_floor else 0.8
+    ach50 = float(ach50) if ach50 else 10
+    
     # Calculate element heat losses (W)
     wall_loss = wall_area * u_wall * delta_t
     window_loss = window_area * u_window * delta_t
@@ -97,6 +109,10 @@ def calculate_heat_loss_breakdown(
     
     # Total heat loss
     total_loss = wall_loss + window_loss + roof_loss + floor_loss + infiltration_loss + thermal_bridge_loss
+    
+    # Ensure total_loss is not zero to avoid division errors
+    if total_loss <= 0:
+        total_loss = 1
     
     # Calculate percentages
     return HeatLossBreakdown(
