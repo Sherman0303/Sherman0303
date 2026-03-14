@@ -120,8 +120,8 @@ class ComprehensiveRetrofitPDF(FPDF):
         self.set_font('Helvetica', '', 10)
         self.set_text_color(50, 50, 50)
         self.set_x(10 + indent)
-        # Replace unsupported characters
-        safe_text = text.replace('•', '-').replace('–', '-').replace('—', '-')
+        # Sanitize text for PDF compatibility
+        safe_text = sanitize_text(text)
         self.multi_cell(190 - indent, 5, safe_text)
         
     def key_value_row(self, key: str, value: str, highlight: bool = False, warning: bool = False):
