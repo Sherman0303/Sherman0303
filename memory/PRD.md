@@ -136,6 +136,25 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## RECENTLY COMPLETED (Dec 2025)
 
+### Phase E.8: Site Inspection Mode (Mobile-Friendly) ✅
+- **Mobile-optimized UI** for on-site data collection
+- **Blower Door Test**: ACH50 input with instant airtightness rating
+- **Air Leakage Mapping**: 12 location types (windows, doors, skirting, loft hatch, etc.)
+- **Construction Survey**: Wall/Roof/Floor type identification with insulation detection
+- **Humidity Readings**: Room-by-room RH% with condensation/mould flags
+- **Data Quality Score**: Auto-calculated 0-100% based on completeness
+- **Calibration Ready Check**: Determines if enough data for digital twin
+- APIs:
+  - `POST /api/inspection/create` - Create new inspection
+  - `POST /api/inspection/blower-door` - Save airtightness results
+  - `POST /api/inspection/air-leakage` - Add leakage point
+  - `POST /api/inspection/construction` - Save construction data
+  - `POST /api/inspection/humidity` - Add humidity reading
+  - `POST /api/inspection/{id}/complete` - Complete and calculate quality
+  - `POST /api/inspection/{id}/calibrate` - Convert to calibration input
+- Frontend page: `/site-inspection/:buildingId`
+- Automatically feeds into Calibration Engine for measurement-driven modeling
+
 ### Phase E.7: Contractor Materials & Cost Database ✅
 - **149 Real UK Retrofit Materials** from major suppliers:
   - PIR/Phenolic boards (Kingspan, Celotex, Recticel)
