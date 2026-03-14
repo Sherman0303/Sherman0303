@@ -388,25 +388,78 @@ const BuildingInput = () => {
               <CardContent>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   <div className="space-y-2">
-                    <Label>Total Floor Area (m²)</Label>
+                    <Label>Total Floor Area ({displayUnits.area})</Label>
                     <Input
                       type="number"
                       value={formData.total_floor_area_m2}
-                      onChange={(e) => setFormData({ ...formData, total_floor_area_m2: parseFloat(e.target.value) || 0 })}
+                      onChange={(e) => {
+                        const area = parseFloat(e.target.value) || 0;
+                        const volume = calculateVolume(area, ceilingHeight, numFloors);
+                        setFormData({ 
+                          ...formData, 
+                          total_floor_area_m2: area,
+                          heated_volume_m3: parseFloat(volume) 
+                        });
+                      }}
                       data-testid="floor-area-input"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Heated Volume (m³)</Label>
+                    <Label>Average Ceiling Height ({displayUnits.length})</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={ceilingHeight}
+                      onChange={(e) => {
+                        const height = parseFloat(e.target.value) || 2.5;
+                        setCeilingHeight(height);
+                        const volume = calculateVolume(formData.total_floor_area_m2, height, numFloors);
+                        setFormData({ ...formData, heated_volume_m3: parseFloat(volume) });
+                      }}
+                      data-testid="ceiling-height-input"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Number of Floors</Label>
+                    <Select
+                      value={numFloors.toString()}
+                      onValueChange={(v) => {
+                        const floors = parseInt(v);
+                        setNumFloors(floors);
+                        const volume = calculateVolume(formData.total_floor_area_m2, ceilingHeight, floors);
+                        setFormData({ ...formData, heated_volume_m3: parseFloat(volume) });
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">1</SelectItem>
+                        <SelectItem value="2">2</SelectItem>
+                        <SelectItem value="3">3</SelectItem>
+                        <SelectItem value="4">4</SelectItem>
+                        <SelectItem value="5">5+</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="flex items-center gap-2">
+                      <Calculator className="w-4 h-4 text-primary" />
+                      Heated Volume ({displayUnits.volume})
+                    </Label>
                     <Input
                       type="number"
                       value={formData.heated_volume_m3}
                       onChange={(e) => setFormData({ ...formData, heated_volume_m3: parseFloat(e.target.value) || 0 })}
                       data-testid="volume-input"
+                      className="bg-primary/5 border-primary/20"
                     />
+                    <p className="text-xs text-muted-foreground">
+                      Auto-calculated from floor area × height × floors
+                    </p>
                   </div>
                   <div className="space-y-2">
-                    <Label>Wall Area (m²)</Label>
+                    <Label>Wall Area ({displayUnits.area})</Label>
                     <Input
                       type="number"
                       value={formData.wall_area_m2}
@@ -415,7 +468,7 @@ const BuildingInput = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Roof Area (m²)</Label>
+                    <Label>Roof Area ({displayUnits.area})</Label>
                     <Input
                       type="number"
                       value={formData.roof_area_m2}
