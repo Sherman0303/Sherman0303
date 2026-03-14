@@ -4397,6 +4397,47 @@ async def api_get_defect_types():
     return {"defect_types": get_defect_types_reference()}
 
 # =============================================================================
+# API ENDPOINTS - PERFORMANCE PATHWAYS
+# =============================================================================
+
+from performance_pathways import (
+    generate_performance_pathways,
+    get_pathway_details,
+    get_all_pathways_summary
+)
+
+class PerformancePathwayRequest(BaseModel):
+    total_floor_area_m2: float
+    wall_area_m2: Optional[float] = None
+    roof_area_m2: Optional[float] = None
+    heated_volume_m3: Optional[float] = None
+    year_built: Optional[int] = None
+    building_form: Optional[str] = None
+    estimated_u_wall: Optional[float] = None
+    estimated_u_roof: Optional[float] = None
+    estimated_u_floor: Optional[float] = None
+    estimated_u_window: Optional[float] = None
+    estimated_ach50: Optional[float] = None
+    airtightness_ach50: Optional[float] = None
+    heating_degree_days: Optional[int] = 2800
+
+@api_router.post("/performance-pathways/generate")
+async def api_generate_pathways(request: PerformancePathwayRequest):
+    """Generate all performance pathways for a building"""
+    building_data = request.model_dump()
+    return generate_performance_pathways(building_data)
+
+@api_router.get("/performance-pathways/summary")
+async def api_get_pathways_summary():
+    """Get summary of all available pathways"""
+    return {"pathways": get_all_pathways_summary()}
+
+@api_router.get("/performance-pathways/{pathway_level}")
+async def api_get_pathway_details(pathway_level: str):
+    """Get detailed information about a specific pathway"""
+    return get_pathway_details(pathway_level)
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
