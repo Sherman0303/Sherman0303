@@ -39,13 +39,16 @@ class TestContractorSystemsAPI:
         response = requests.get(f"{BASE_URL}/api/contractor/systems")
         assert response.status_code == 200, f"Contractor systems failed: {response.text}"
         data = response.json()
-        assert isinstance(data, list), "Response should be a list"
-        assert len(data) > 0, "Systems list should not be empty"
-        print(f"✓ Contractor systems returned {len(data)} systems")
+        # Response is {"count": N, "systems": [...]}
+        assert "systems" in data, "Response should have systems key"
+        systems = data["systems"]
+        assert isinstance(systems, list), "Systems should be a list"
+        assert len(systems) > 0, "Systems list should not be empty"
+        print(f"✓ Contractor systems returned {len(systems)} systems")
         
         # Check structure of first system
-        if data:
-            system = data[0]
+        if systems:
+            system = systems[0]
             assert "id" in system, "System should have id"
             assert "name" in system, "System should have name"
             print(f"  First system: {system.get('name', 'Unknown')}")
@@ -55,25 +58,31 @@ class TestContractorSystemsAPI:
         response = requests.get(f"{BASE_URL}/api/contractor/materials")
         assert response.status_code == 200, f"Contractor materials failed: {response.text}"
         data = response.json()
-        assert isinstance(data, list), "Response should be a list"
-        assert len(data) > 0, "Materials list should not be empty"
-        print(f"✓ Contractor materials returned {len(data)} materials")
+        # Response is {"count": N, "materials": [...]}
+        assert "materials" in data, "Response should have materials key"
+        materials = data["materials"]
+        assert isinstance(materials, list), "Materials should be a list"
+        assert len(materials) > 0, "Materials list should not be empty"
+        print(f"✓ Contractor materials returned {len(materials)} materials")
     
-    def test_contractor_categories_endpoint(self):
-        """Test GET /api/contractor/categories"""
-        response = requests.get(f"{BASE_URL}/api/contractor/categories")
-        assert response.status_code == 200, f"Contractor categories failed: {response.text}"
+    def test_contractor_labour_rates_endpoint(self):
+        """Test GET /api/contractor/labour-rates"""
+        response = requests.get(f"{BASE_URL}/api/contractor/labour-rates")
+        assert response.status_code == 200, f"Labour rates failed: {response.text}"
         data = response.json()
-        assert isinstance(data, list), "Response should be a list"
-        print(f"✓ Contractor categories returned {len(data)} categories")
+        assert "rates" in data or isinstance(data, list), "Response should have rates"
+        print(f"✓ Contractor labour rates returned successfully")
     
     def test_contractor_regions_endpoint(self):
         """Test GET /api/contractor/regions"""
         response = requests.get(f"{BASE_URL}/api/contractor/regions")
         assert response.status_code == 200, f"Contractor regions failed: {response.text}"
         data = response.json()
-        assert isinstance(data, list), "Response should be a list"
-        print(f"✓ Contractor regions returned {len(data)} regions")
+        # Response is {"regions": [...]}
+        assert "regions" in data, "Response should have regions key"
+        regions = data["regions"]
+        assert isinstance(regions, list), "Regions should be a list"
+        print(f"✓ Contractor regions returned {len(regions)} regions")
 
 
 class TestPDFGeneration:
