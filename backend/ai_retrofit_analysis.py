@@ -415,6 +415,9 @@ async def generate_ai_diagnosis_summary(
         """
         
         if not emergent_key:
+            emergent_key = os.environ.get('EMERGENT_LLM_KEY')
+        
+        if not emergent_key:
             # Generate rule-based summary without AI
             summary = {
                 "main_heat_loss_causes": [],
@@ -463,6 +466,8 @@ async def generate_ai_diagnosis_summary(
             return summary
         
         # Use AI for comprehensive analysis
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+        
         system_prompt = """You are an expert building physicist and retrofit consultant. 
         Analyze the building data and provide a comprehensive diagnostic summary.
         
@@ -475,18 +480,15 @@ async def generate_ai_diagnosis_summary(
         - data_quality: Assessment of available data (High/Medium/Low)
         """
         
-        messages = [
-            Message(role="system", content=system_prompt),
-            Message(role="user", content=context)
-        ]
+        chat = LlmChat(
+            api_key=emergent_key,
+            session_id=f"diagnosis_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
+            system_message=system_prompt
+        ).with_model("openai", "gpt-5.2")
         
-        response = await chat(
-            emergent_key,
-            Model.gpt_4o,
-            messages,
-            max_tokens=1500,
-            temperature=0.4
-        )
+        user_message = UserMessage(text=context)
+        
+        response = await chat.send_message(user_message)
         
         import json
         try:
