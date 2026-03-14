@@ -10,114 +10,85 @@ Build a professional web application named **RetrofitIQ** for analyzing existing
 
 ## IMPLEMENTED FEATURES (Session: March 14, 2026)
 
-### 1. Google Places Address Autocomplete ✅
-- API key integrated: `AIzaSyDi9p3eQk5TkWT5USxMcHM2A_upK9OleRo`
-- UK addresses prioritized (componentRestrictions: 'gb')
-- Auto-fills: full address, city, postcode, country, coordinates
+### 1. Archetype Selection with Persistence ✅ (FIXED)
+- **6 UK building presets:** Victorian, Edwardian, 1930s Semi, Post-War, Modern, Timber Frame
+- Selection now **visually persists** with blue highlight and badge
+- Toast notification confirms selection
+- Auto-populates: year_built, building_form, wall_type, glazing_type, wall_layers
+
+### 2. Wall Construction Presets with Persistence ✅ (FIXED)
+- **8 UK wall types:** Solid Brick (225mm/335mm), Cavity (uninsulated/insulated), Brick+Block, Timber Frame, EWI, IWI
+- Selection now **visually persists** with amber highlight and badge
+- Layers load correctly with realistic thermal conductivity values
+
+### 3. Blower Door Test Section ✅ (NEW)
+- Dedicated section in Systems tab
+- **Inputs:**
+  - ACH50 Value (with validation ≥0)
+  - Test Date
+  - Notes (Optional)
+- "Measured" badge appears when value entered
+- Typical values hint displayed
+
+### 4. Heat Flux Measurement Toggle ✅ (NEW)
+- Toggle checkbox to enable/disable
+- **When enabled, shows:**
+  - Measured U-value (W/m²K)
+  - Location
+  - Notes
+- Fields hide when disabled
+
+### 5. Thermal Image Upload ✅ (FIXED)
+- Drag & drop upload area
+- Accepts multiple images
+- Each image stored with:
+  - Preview thumbnail
+  - AI analysis results (defects, severity, recommendations)
+  - Remove button
+- AI analysis detects: heat loss areas, thermal bridges, insulation gaps
+
+### 6. Save & Analyse Button ✅ (FIXED)
+- Now enables when minimum data is provided:
+  - Building name
+  - Year built (has default)
+  - Floor area (has default)
+- Tooltip shows requirements when disabled
+
+### 7. Google Places Address Autocomplete ✅
+- API key: `AIzaSyDi9p3eQk5TkWT5USxMcHM2A_upK9OleRo`
+- UK addresses prioritized
+- Auto-fills: address, city, postcode, country, coordinates
 - Open-Meteo fallback available
 
-### 2. Measurement-Based Analysis Mode ✅ (FIXED)
-- **Now selectable without requiring measurements first**
-- Users can select mode, then add measurement data
-- Shows "Add measurements below" prompt when selected without data
-- Accuracy indicator updates dynamically (75-85% Medium-High)
-
-### 3. Building Archetype Quick-Select ✅
-- **6 UK building presets:**
-  - Victorian Solid Wall House (1890)
-  - Edwardian Terrace (1910)
-  - 1930s Semi-Detached (1935)
-  - Post-War Cavity Wall House (1955)
-  - Modern Insulated House (2010)
-  - Timber Frame House (2015)
-- One-click loads: year_built, building_form, wall_type, glazing_type, wall_layers
-
-### 4. Wall Construction Presets ✅
-- **8 UK wall construction types:**
-  - Solid Brick Wall (225mm) - Victorian/Edwardian 9-inch
-  - Solid Brick Wall (335mm) - 1.5 brick thick
-  - Cavity Wall (Uninsulated) - Traditional
-  - Cavity Wall (Insulated) - Blown insulation
-  - Brick + Block Cavity Wall - Modern with PIR
-  - Timber Frame Wall - Modern construction
-  - External Wall Insulation (EWI) - Retrofit
-  - Internal Wall Insulation (IWI) - Retrofit
-- Each preset loads realistic UK layers with thermal conductivity values
-
-### 5. Thermal Imaging Upload Section ✅
-- Dedicated section on Systems tab
-- Drag-drop thermal image upload
-- Heat flux sensor data inputs (U-value, location)
-- Co-heating test results (HTC, duration)
-
-### 6. ACH50 Validation ✅ (FIXED)
-- Input blocks negative values (min="0")
-- Placeholder shows "≥0" requirement
-- Typical values hint displayed
-- Auto-enables measurement mode when data entered
-
-### 7. Retrofit Priority Analysis Page ✅ (NEW)
-- **Route:** `/retrofit-priority-analysis`
-- **Features:**
-  - Building data input form
-  - Measured data (optional) section
-  - Heat Loss Breakdown pie chart
-  - AI Building Diagnostic Summary
-  - Prioritized Retrofit Recommendations (6 items)
-- **Heat Loss Breakdown:**
-  - Walls %
-  - Windows %
-  - Roof %
-  - Floor %
-  - Infiltration %
-  - Thermal Bridges %
-  - Total Heat Loss (W)
-
-### 8. AI-Powered Analysis Backend ✅ (NEW)
-- **New module:** `/app/backend/ai_retrofit_analysis.py`
-- **API Endpoints:**
-  - `POST /api/analysis/heat-loss-breakdown`
-  - `POST /api/analysis/retrofit-priority`
-  - `POST /api/analysis/diagnosis-summary`
-  - `POST /api/analysis/thermal-image`
-- **Features:**
-  - Heat loss calculation by element
-  - Prioritized retrofit recommendations
-  - AI diagnosis summary (rule-based fallback)
-  - Thermal image defect detection (placeholder for AI vision)
-
-### 9. Materials Database Enhanced ✅
-- **149 UK retrofit materials** with real pricing
-- Search functionality
-- Category filter (11 categories)
-- Supplier links: Jewson, Travis Perkins, Insulation Superstore
-- Category filter bug fixed
+### 8. Retrofit Priority Analysis ✅
+- Page: `/retrofit-priority-analysis`
+- **Heat Loss Breakdown** pie chart (Walls, Windows, Roof, Floor, Infiltration, Thermal Bridges)
+- **AI Diagnostic Summary** (rule-based fallback when AI unavailable)
+- **6 Prioritized Recommendations** with:
+  - Priority level (Critical/High/Medium/Low)
+  - Measure description
+  - Energy impact
+  - Estimated cost
+  - Payback period
+  - Explanation
 
 ---
 
 ## TESTING STATUS
 
-### Test Report: iteration_12.json
-- **Backend**: 92% (12/13 tests, 1 minor bug fixed)
-- **Frontend**: 100% (All UI features verified)
-
-### Verified Features
-✅ Google Places address autocomplete (UK priority)
-✅ Measurement-Based mode now selectable
-✅ Building archetype presets load correctly
-✅ Wall construction presets with realistic layers
-✅ Thermal imaging upload section visible
-✅ ACH50 blocks negative values
-✅ Retrofit Priority Analysis page works
-✅ Heat loss breakdown API returns correct data
-✅ Materials search/filter/supplier links work
-✅ 6-step workflow navigation functional
+### Test Report: iteration_13.json
+- **Frontend**: 100% (8/8 features verified)
+- All archetype/wall preset persistence working
+- Blower Door section visible with all inputs
+- Heat Flux toggle functioning correctly
+- Thermal image upload accepting files
+- Save & Analyse button enabling properly
 
 ---
 
-## API ENDPOINTS
+## KEY API ENDPOINTS
 
-### Analysis (NEW)
+### Analysis (AI-Powered)
 - `POST /api/analysis/heat-loss-breakdown` - Calculate heat loss by element
 - `POST /api/analysis/retrofit-priority` - Get prioritized recommendations
 - `POST /api/analysis/diagnosis-summary` - AI diagnostic summary
@@ -127,39 +98,33 @@ Build a professional web application named **RetrofitIQ** for analyzing existing
 - `GET /api/contractor/materials` - 149 materials
 - `GET /api/contractor/materials?category=<category>` - Filter by category
 - `GET /api/contractor/systems` - 19 retrofit systems
-- `GET /api/contractor/regions` - 9 UK regions
-
-### Building Archetypes
-- `GET /api/archetypes/options` - Age bands, wall types, glazing
-- `POST /api/archetypes/estimate-parameters` - U-value estimation
 
 ---
 
-## TECHNICAL ARCHITECTURE
+## FRONTEND COMPONENT STRUCTURE
 
-### Backend Files
-```
-/app/backend/
-├── ai_retrofit_analysis.py     # NEW - AI analysis engine
-├── contractor_database.py      # 149 materials, 19 systems
-├── building_archetypes.py      # UK building archetypes
-├── server.py                   # Main API (5000+ lines)
-└── ...
-```
+### BuildingInput.jsx States
+```javascript
+// Preset selection persistence
+const [selectedArchetype, setSelectedArchetype] = useState(null);
+const [selectedWallPreset, setSelectedWallPreset] = useState(null);
 
-### Frontend Files
-```
-/app/frontend/src/
-├── pages/
-│   ├── BuildingInput.jsx           # Enhanced with archetype/wall presets
-│   ├── RetrofitPriorityAnalysis.jsx # NEW - Priority analysis page
-│   ├── ContractorEstimate.jsx      # Enhanced with search/filter
-│   └── ...
-├── components/
-│   ├── AnalysisModeSelector.jsx    # FIXED - Mode always selectable
-│   ├── AddressAutocomplete.jsx     # Google Places UK-optimized
-│   └── ...
-└── ...
+// Thermal image storage
+formData.thermal_images: []
+formData.thermal_analysis_results: []
+
+// Blower door data
+formData.airtightness_ach50: null
+formData.blower_door_test_date: ''
+formData.blower_door_notes: ''
+
+// Heat flux toggle
+formData.enable_heat_flux: false
+formData.heat_flux_u_value: null
+formData.heat_flux_location: ''
+
+// Analysis validation
+const canAnalyze = formData.name && formData.year_built && formData.total_floor_area_m2 > 0;
 ```
 
 ---
@@ -174,15 +139,14 @@ Build a professional web application named **RetrofitIQ** for analyzing existing
 ## REMAINING WORK
 
 ### P1
-- Create dedicated frontend page for AI retrofit recommendations
-- Enhance thermal image AI analysis with actual image processing
+- PDF Report Generation with thermal diagnostics
+- ROI/Payback analysis in report
 
 ### P2
 - Refactor server.py (5000+ lines)
-- Improve AI diagnosis to use GPT-4 Vision for thermal images
-- Add more building archetypes
+- Enhanced AI thermal image analysis with GPT-4 Vision
 
 ---
 
 ## LAST UPDATED
-March 14, 2026 - Comprehensive feature implementation including Retrofit Priority Analysis, measurement mode fix, archetype presets, and materials database enhancements
+March 14, 2026 - Comprehensive UI fixes: archetype/wall preset persistence, blower door section, heat flux toggle, thermal image upload with AI analysis
