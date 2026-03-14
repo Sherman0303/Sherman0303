@@ -120,7 +120,7 @@ const ClientReportGenerator = () => {
   const loadBuildingData = async (buildingId) => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('bpd_token');
       const res = await axios.get(`${API}/buildings/${buildingId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
