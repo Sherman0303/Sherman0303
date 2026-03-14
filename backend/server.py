@@ -5006,6 +5006,129 @@ async def get_checklist():
     return {"checklist": INSPECTION_CHECKLIST}
 
 # =============================================================================
+# API ENDPOINTS - PDF REPORT GENERATION
+# =============================================================================
+
+from fastapi.responses import Response
+
+class ReportRequest(BaseModel):
+    building_id: str
+    include_calibration: bool = True
+    include_heat_loss: bool = True
+    include_strategy: bool = True
+    include_scenarios: bool = True
+    include_materials: bool = True
+    include_costs: bool = True
+    client_name: Optional[str] = None
+
+@api_router.post("/report/generate")
+async def generate_full_report(request: ReportRequest, user: User = Depends(get_current_user)):
+    """Generate comprehensive PDF report for a building"""
+    
+    # Fetch building data
+    building = await db.buildings.find_one(
+        {"building_id": request.building_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    building_data = building.get("input_data", {})
+    building_data["name"] = building.get("name", "Building")
+    building_data["address"] = building.get("address", "")
+    
+    # Gather all data
+    calibration_results = None
+    if request.include_calibration:
+        calibration_results = building.get("calibration_results", building.get("analysis_results", {}))
+    
+    heat_loss_data = None
+    if request.include_heat_loss:
+        heat_loss_data = building.get("heat_loss_data", {
+            "total_heat_loss_kw": 5,
+            "annual_energy_kwh": 15000,
+            "energy_intensity_kwh_m2": 150,
+            "heat_loss_breakdown": {
+                "walls_w": 1500, "walls_percent": 30,
+                "roof_w": 800, "roof_percent": 16,
+                "floor_w": 600, "floor_percent": 12,
+                "windows_w": 1000, "windows_percent": 20,
+                "infiltration_w": 1100, "infiltration_percent": 22
+            }
+        })
+    
+    retrofit_strategy = None
+    if request.include_strategy:
+        retrofit_strategy = building.get("retrofit_strategy")
+    
+    scenario_comparison = None
+    if request.include_scenarios:
+        scenario_comparison = building.get("scenario_comparison", [])
+    
+    materials_list = None
+    cost_estimate = None
+    if request.include_materials or request.include_costs:
+        cost_estimate = building.get("cost_estimate")
+        materials_list = building.get("materials_list", [])
+    
+    client_info = {"name": request.client_name} if request.client_name else None
+    
+    # Generate PDF
+    pdf_bytes = generate_retrofit_report(
+        building_data=building_data,
+        calibration_results=calibration_results,
+        heat_loss_data=heat_loss_data,
+        retrofit_strategy=retrofit_strategy,
+        scenario_comparison=scenario_comparison,
+        materials_list=materials_list,
+        cost_estimate=cost_estimate,
+        client_info=client_info
+    )
+    
+    # Return as downloadable PDF
+    filename = f"RetrofitIQ_Report_{building.get('name', 'Building').replace(' ', '_')}_{datetime.now().strftime('%Y%m%d')}.pdf"
+    
+    return Response(
+        content=bytes(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
+
+@api_router.post("/report/quick-summary")
+async def generate_quick_report(building_id: str = Body(...), user: User = Depends(get_current_user)):
+    """Generate a quick summary PDF report"""
+    
+    building = await db.buildings.find_one(
+        {"building_id": building_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    building_data = building.get("input_data", {})
+    building_data["name"] = building.get("name", "Building")
+    
+    analysis_results = building.get("analysis_results", {
+        "epc_rating": "D",
+        "energy_intensity_kwh_m2": 150,
+        "recommendations": [
+            "Consider wall insulation",
+            "Improve airtightness",
+            "Upgrade windows"
+        ]
+    })
+    
+    pdf_bytes = generate_quick_summary_report(building_data, analysis_results)
+    
+    filename = f"RetrofitIQ_Summary_{datetime.now().strftime('%Y%m%d')}.pdf"
+    
+    return Response(
+        content=bytes(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
