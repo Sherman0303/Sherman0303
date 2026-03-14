@@ -4713,6 +4713,75 @@ async def get_templates():
     return {"templates": get_scenario_templates()}
 
 # =============================================================================
+# API ENDPOINTS - CONTRACTOR MATERIALS DATABASE
+# =============================================================================
+
+@api_router.get("/contractor/materials")
+async def get_contractor_materials(category: Optional[str] = None):
+    """Get all materials or filter by category"""
+    if category:
+        return {"materials": get_materials_by_category(category), "category": category}
+    return {"materials": get_all_materials(), "count": len(get_all_materials())}
+
+@api_router.get("/contractor/materials/categories")
+async def get_material_categories():
+    """Get available material categories"""
+    return {"categories": get_available_categories()}
+
+@api_router.get("/contractor/systems")
+async def get_contractor_systems(category: Optional[str] = None):
+    """Get all system assemblies or filter by category"""
+    if category:
+        return {"systems": get_systems_by_category(category), "category": category}
+    return {"systems": get_all_system_assemblies(), "count": len(get_all_system_assemblies())}
+
+@api_router.get("/contractor/labour-rates")
+async def get_contractor_labour_rates():
+    """Get labour rates by region and work type"""
+    return {"labour_rates": get_labour_rates_dict()}
+
+@api_router.get("/contractor/regions")
+async def get_regions():
+    """Get available regions for labour rates"""
+    return {"regions": get_available_regions()}
+
+class SystemCostRequest(BaseModel):
+    system_id: str
+    area_m2: float
+    region: str = "midlands"
+
+@api_router.post("/contractor/calculate-system")
+async def calculate_single_system(request: SystemCostRequest):
+    """Calculate detailed cost for a single system assembly"""
+    result = calculate_system_cost(request.system_id, request.area_m2, request.region)
+    if "error" in result:
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+class FullEstimateRequest(BaseModel):
+    systems: List[Dict[str, Any]]  # [{"system_id": "...", "area_m2": ...}]
+    region: str = "midlands"
+    contingency_percent: float = 10.0
+
+@api_router.post("/contractor/estimate")
+async def calculate_retrofit_estimate(request: FullEstimateRequest):
+    """Calculate full retrofit cost estimate with multiple systems"""
+    return calculate_full_retrofit_estimate(
+        request.systems,
+        request.region,
+        request.contingency_percent
+    )
+
+@api_router.get("/contractor/system/{system_id}")
+async def get_system_details(system_id: str):
+    """Get details of a specific system assembly"""
+    systems = get_all_system_assemblies()
+    for s in systems:
+        if s["id"] == system_id:
+            return s
+    raise HTTPException(status_code=404, detail=f"System {system_id} not found")
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
