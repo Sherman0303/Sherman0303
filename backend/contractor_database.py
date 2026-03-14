@@ -853,6 +853,26 @@ def get_materials_by_category(category: str) -> List[Dict[str, Any]]:
     return [asdict(m) for m in MATERIALS_DATABASE if m.category == category]
 
 
+def get_materials_with_supplier_links() -> List[Dict[str, Any]]:
+    """Get all materials with generated supplier links"""
+    materials = []
+    for m in MATERIALS_DATABASE:
+        mat_dict = asdict(m)
+        mat_dict["supplier_links"] = generate_supplier_links(m.product_name, m.manufacturer)
+        materials.append(mat_dict)
+    return materials
+
+
+def get_material_with_links(material_id: str) -> Optional[Dict[str, Any]]:
+    """Get a single material with supplier links"""
+    for m in MATERIALS_DATABASE:
+        if m.id == material_id:
+            mat_dict = asdict(m)
+            mat_dict["supplier_links"] = generate_supplier_links(m.product_name, m.manufacturer)
+            return mat_dict
+    return None
+
+
 def get_all_system_assemblies() -> List[Dict[str, Any]]:
     """Get all system assemblies as dictionaries"""
     return [asdict(s) for s in SYSTEM_ASSEMBLIES]
@@ -876,3 +896,16 @@ def get_available_regions() -> List[str]:
 def get_available_categories() -> List[str]:
     """Get list of available material categories"""
     return [c.value for c in MaterialCategory]
+
+
+def get_supplier_list() -> List[Dict[str, str]]:
+    """Get list of supported suppliers"""
+    return [
+        {"id": "jewson", "name": "Jewson", "url": "https://www.jewson.co.uk"},
+        {"id": "travis_perkins", "name": "Travis Perkins", "url": "https://www.travisperkins.co.uk"},
+        {"id": "ccf", "name": "CCF", "url": "https://www.ccfltd.co.uk"},
+        {"id": "screwfix", "name": "Screwfix", "url": "https://www.screwfix.com"},
+        {"id": "toolstation", "name": "Toolstation", "url": "https://www.toolstation.com"},
+        {"id": "insulation_superstore", "name": "Insulation Superstore", "url": "https://www.insulationsuperstore.co.uk"},
+        {"id": "builderdepot", "name": "Builder Depot", "url": "https://www.builderdepot.co.uk"}
+    ]
