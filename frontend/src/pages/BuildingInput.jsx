@@ -89,6 +89,184 @@ const BuildingInput = () => {
   const [archetypeEstimate, setArchetypeEstimate] = useState(null);
   const [loadingArchetype, setLoadingArchetype] = useState(false);
   
+  // Wall construction presets with realistic UK layers
+  const WALL_CONSTRUCTION_PRESETS = {
+    solid_brick_225: {
+      name: "Solid Brick Wall (225mm)",
+      description: "Victorian/Edwardian 9-inch solid brick",
+      layers: [
+        { material: 'External Render', thickness_mm: 20, thermal_conductivity: 1.0 },
+        { material: 'Solid Brick', thickness_mm: 215, thermal_conductivity: 0.77 },
+        { material: 'Lime Plaster', thickness_mm: 15, thermal_conductivity: 0.8 }
+      ]
+    },
+    solid_brick_335: {
+      name: "Solid Brick Wall (335mm)",
+      description: "1.5 brick thick solid wall",
+      layers: [
+        { material: 'External Render', thickness_mm: 20, thermal_conductivity: 1.0 },
+        { material: 'Solid Brick', thickness_mm: 325, thermal_conductivity: 0.77 },
+        { material: 'Lime Plaster', thickness_mm: 15, thermal_conductivity: 0.8 }
+      ]
+    },
+    cavity_uninsulated: {
+      name: "Cavity Wall (Uninsulated)",
+      description: "Traditional cavity wall without insulation",
+      layers: [
+        { material: 'Brick Outer Leaf', thickness_mm: 102, thermal_conductivity: 0.77 },
+        { material: 'Air Cavity', thickness_mm: 50, thermal_conductivity: 0.18 },
+        { material: 'Block Inner Leaf', thickness_mm: 100, thermal_conductivity: 1.0 },
+        { material: 'Gypsum Plaster', thickness_mm: 13, thermal_conductivity: 0.5 }
+      ]
+    },
+    cavity_insulated: {
+      name: "Cavity Wall (Insulated)",
+      description: "Cavity wall with blown insulation",
+      layers: [
+        { material: 'Brick Outer Leaf', thickness_mm: 102, thermal_conductivity: 0.77 },
+        { material: 'Mineral Wool Cavity Fill', thickness_mm: 50, thermal_conductivity: 0.038 },
+        { material: 'Block Inner Leaf', thickness_mm: 100, thermal_conductivity: 1.0 },
+        { material: 'Gypsum Plaster', thickness_mm: 13, thermal_conductivity: 0.5 }
+      ]
+    },
+    brick_block_cavity: {
+      name: "Brick + Block Cavity Wall",
+      description: "Modern brick/block cavity with partial fill",
+      layers: [
+        { material: 'Brick Outer Leaf', thickness_mm: 102, thermal_conductivity: 0.77 },
+        { material: 'PIR Insulation', thickness_mm: 50, thermal_conductivity: 0.022 },
+        { material: 'Residual Cavity', thickness_mm: 25, thermal_conductivity: 0.18 },
+        { material: 'Concrete Block', thickness_mm: 100, thermal_conductivity: 0.19 },
+        { material: 'Gypsum Plasterboard', thickness_mm: 12.5, thermal_conductivity: 0.21 }
+      ]
+    },
+    timber_frame: {
+      name: "Timber Frame Wall",
+      description: "Modern timber frame construction",
+      layers: [
+        { material: 'Brick Cladding', thickness_mm: 102, thermal_conductivity: 0.77 },
+        { material: 'Ventilated Cavity', thickness_mm: 25, thermal_conductivity: 0.18 },
+        { material: 'Breather Membrane', thickness_mm: 1, thermal_conductivity: 0.5 },
+        { material: 'OSB Sheathing', thickness_mm: 11, thermal_conductivity: 0.13 },
+        { material: 'Timber Frame + Mineral Wool', thickness_mm: 140, thermal_conductivity: 0.038 },
+        { material: 'Vapour Control Layer', thickness_mm: 1, thermal_conductivity: 0.5 },
+        { material: 'Service Void + Insulation', thickness_mm: 25, thermal_conductivity: 0.038 },
+        { material: 'Plasterboard', thickness_mm: 12.5, thermal_conductivity: 0.21 }
+      ]
+    },
+    ewi_system: {
+      name: "External Wall Insulation (EWI)",
+      description: "Solid wall with external insulation retrofit",
+      layers: [
+        { material: 'Silicone Render', thickness_mm: 8, thermal_conductivity: 0.8 },
+        { material: 'EPS Insulation', thickness_mm: 100, thermal_conductivity: 0.032 },
+        { material: 'Adhesive Layer', thickness_mm: 5, thermal_conductivity: 0.8 },
+        { material: 'Solid Brick', thickness_mm: 215, thermal_conductivity: 0.77 },
+        { material: 'Gypsum Plaster', thickness_mm: 15, thermal_conductivity: 0.5 }
+      ]
+    },
+    iwi_system: {
+      name: "Internal Wall Insulation (IWI)",
+      description: "Solid wall with internal insulation retrofit",
+      layers: [
+        { material: 'External Render', thickness_mm: 20, thermal_conductivity: 1.0 },
+        { material: 'Solid Brick', thickness_mm: 215, thermal_conductivity: 0.77 },
+        { material: 'PIR Insulation Board', thickness_mm: 50, thermal_conductivity: 0.022 },
+        { material: 'Vapour Control Layer', thickness_mm: 1, thermal_conductivity: 0.5 },
+        { material: 'Plasterboard', thickness_mm: 12.5, thermal_conductivity: 0.21 }
+      ]
+    }
+  };
+  
+  // Building archetype presets for quick selection
+  const BUILDING_ARCHETYPE_PRESETS = {
+    victorian_solid: {
+      name: "Victorian Solid Wall House",
+      year_built: 1890,
+      building_form: 'mid_terrace',
+      wall_type: 'solid_brick_225',
+      glazing_type: 'single',
+      description: "Pre-1900 solid brick terraced house"
+    },
+    edwardian_terrace: {
+      name: "Edwardian Terrace",
+      year_built: 1910,
+      building_form: 'mid_terrace',
+      wall_type: 'solid_brick_225',
+      glazing_type: 'double_old',
+      description: "1900-1920 terraced house, often with bay windows"
+    },
+    semi_1930s: {
+      name: "1930s Semi-Detached",
+      year_built: 1935,
+      building_form: 'semi_detached',
+      wall_type: 'cavity_uninsulated',
+      glazing_type: 'double_old',
+      description: "Inter-war cavity wall semi with characteristic style"
+    },
+    postwar_cavity: {
+      name: "Post-War Cavity Wall House",
+      year_built: 1955,
+      building_form: 'semi_detached',
+      wall_type: 'cavity_uninsulated',
+      glazing_type: 'double_old',
+      description: "1945-1965 standard cavity wall construction"
+    },
+    modern_insulated: {
+      name: "Modern Insulated House",
+      year_built: 2010,
+      building_form: 'detached',
+      wall_type: 'cavity_full',
+      glazing_type: 'double_modern',
+      description: "Post-2000 house built to Building Regs Part L"
+    },
+    timber_frame_new: {
+      name: "Timber Frame House",
+      year_built: 2015,
+      building_form: 'detached',
+      wall_type: 'timber_frame',
+      glazing_type: 'triple',
+      description: "Modern timber frame construction"
+    }
+  };
+  
+  // Apply archetype preset
+  const applyArchetypePreset = (presetId) => {
+    const preset = BUILDING_ARCHETYPE_PRESETS[presetId];
+    if (preset) {
+      setFormData(prev => ({
+        ...prev,
+        year_built: preset.year_built,
+        building_form: preset.building_form,
+        wall_type: preset.wall_type,
+        glazing_type: preset.glazing_type
+      }));
+      
+      // Apply wall construction layers if available
+      const wallPreset = WALL_CONSTRUCTION_PRESETS[preset.wall_type];
+      if (wallPreset) {
+        setFormData(prev => ({
+          ...prev,
+          wall_layers: [...wallPreset.layers]
+        }));
+      }
+      
+      toast.success(`Applied ${preset.name} preset`);
+    }
+  };
+  
+  // Apply wall construction preset
+  const applyWallPreset = (presetId) => {
+    const preset = WALL_CONSTRUCTION_PRESETS[presetId];
+    if (preset) {
+      setFormData(prev => ({
+        ...prev,
+        wall_layers: [...preset.layers]
+      }));
+      toast.success(`Applied ${preset.name} wall construction`);
+    }
+  };
+  
   // Google Places API Key - will be loaded from environment or provided by user
   const googleApiKey = process.env.REACT_APP_GOOGLE_PLACES_API_KEY || null;
 
