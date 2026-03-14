@@ -3,46 +3,113 @@
 ## Original Problem Statement
 Build a professional web application named **RetrofitIQ** for analyzing existing buildings and generating realistic retrofit solutions based on building physics calculations, real-world measurements, and AI-driven advice.
 
-## Completed Features
+## Platform Transformation Vision
+Transform RetrofitIQ from a collection of analysis tools into a **complete retrofit intelligence workflow system** that guides consultants from building diagnosis through final client report and retrofit strategy.
 
-### Authentication
-- ✅ JWT-based custom authentication
-- ✅ Emergent-managed Google OAuth 2.0
+---
 
-### Core Analysis Engines (Phase 1-3)
-- ✅ Quick Building Diagnostic Engine
-- ✅ Detailed Building Analysis (heat loss, U-values, condensation)
-- ✅ Wall Assembly Builder with materials database
-- ✅ Measurement Calibration Engine (blower door tests)
-- ✅ AI Retrofit Advisor (OpenAI GPT-5.2)
-- ✅ Thermal Image Upload and Analysis
-- ✅ Construction Detail Generator
-- ✅ PDF Report Export
-- ✅ Comfort, Health & Moisture Simulators
-- ✅ Retrofit Cost Intelligence Engine
-- ✅ Embodied Carbon Calculator
-- ✅ Digital Twin for scenario simulation
-- ✅ Retrofit Solutions Marketplace
+## Phase A: Dashboard Restructure ✅ COMPLETED (March 2026)
 
-### Phase 4 - Global & Survey (Completed)
-- ✅ Global Location Engine (204 countries)
-- ✅ On-Site Survey Mode (mobile-first UI)
-- ✅ Client Report Generator
-- ✅ Airtightness & Ventilation Advisor
+### Implemented Features:
 
-### Usability Improvements (Completed)
-- ✅ Automatic currency by country
-- ✅ Automatic volume calculation
-- ✅ Address autocomplete with map display
-- ✅ Regional unit system (metric/imperial)
+**1. New Dashboard Layout**
+- Renamed to "Retrofit Intelligence Dashboard"
+- Organized into 4 clear sections instead of a single grid
 
-### Phase 5 - Technical Modules (Completed March 2026)
-- ✅ Thermal Bridge / Psi-Value Junction Engine
-- ✅ Building Risk & Failure Prediction Module
-- ✅ Retrofit Measure Library + Smart Recommendations
-- ✅ Retrofit Scenario Comparison Engine (6 scenarios)
-- ✅ Retrofit Work Plan Engine (contractor implementation guide)
-- ✅ Dashboard unified grid layout (22 tools, no gaps)
+**2. Core Retrofit Workflow Section (6 main tools)**
+- Quick Diagnostic
+- Thermal Bridge Analysis
+- Risk Assessment
+- Scenario Comparison
+- Retrofit Work Plan
+- Client Report
+
+**3. Advanced Analysis Section (5 tools)**
+- Wall Assembly Builder
+- Moisture Simulation
+- Comfort Simulator
+- Cost Intelligence
+- Construction Details
+
+**4. Field Inspection Tools Section (3 tools)**
+- On-Site Survey
+- Thermal Analysis
+- Calibration Engine
+
+**5. Funding & Marketplace Section (2 tools)**
+- Grant Checker
+- Solutions Marketplace
+
+**6. Secondary Tools Menu (dropdown)**
+- Digital Twin
+- Embodied Carbon
+- Global Location
+- Retrofit Optimizer
+- Retrofit Roadmap
+- Ventilation Advisor
+
+**7. "Start New Retrofit Analysis" Button**
+- Prominent CTA at top of dashboard
+- Guides users into the workflow
+
+**8. Visual Workflow Progress Bar**
+- 6-step workflow: Building Input → Thermal Bridges → Risk Assessment → Scenarios → Work Plan → Client Report
+- Shows current step and completion status
+- Step tracking based on building analysis state
+
+---
+
+## Phase B: Intelligence Layer (UPCOMING)
+
+### To Implement:
+
+**1. AI Retrofit Strategy Engine**
+- Auto-generate recommended strategies based on building analysis
+- Outputs:
+  - Optimal insulation strategy
+  - Thermal bridge mitigation approach
+  - Airtightness improvements
+  - Ventilation strategy
+  - Estimated energy savings
+  - Cost and payback summary
+- Uses OpenAI GPT-5.2 (Emergent LLM Key)
+
+**2. Scenario Optimization**
+- Suggest best retrofit strategy
+- Compare by cost, savings, and payback period
+- Highlight recommended option
+
+**3. Retrofit Roadmap Generator**
+- Generate phased retrofit plan (Phase 1, 2, 3...)
+- Example phases:
+  - Phase 1: Airtightness improvements
+  - Phase 2: Wall insulation
+  - Phase 3: Ventilation improvements
+
+---
+
+## Phase C: Reports & Project Management (FUTURE)
+
+### To Implement:
+
+**1. Enhanced Client Report Generator**
+- Professional PDF including:
+  - Building summary
+  - Thermal bridge risks
+  - Condensation and mould risk analysis
+  - Retrofit measures
+  - Scenario comparison
+  - Cost estimates
+  - Payback period
+  - Retrofit work plan
+  - Priority recommendations
+
+**2. Project & Client Management**
+- Structure: Projects → Buildings → Analyses → Reports
+- Save projects and manage clients
+- Generate multiple reports per project
+
+---
 
 ## Architecture
 
@@ -50,83 +117,34 @@ Build a professional web application named **RetrofitIQ** for analyzing existing
 /app/
 ├── backend/
 │   ├── server.py                  # Main API (3900+ lines)
+│   ├── retrofit_work_plan.py      # Work plan generation
 │   ├── thermal_bridge_engine.py   # Psi-value calculations
 │   ├── risk_prediction.py         # Risk assessment
 │   ├── retrofit_measures.py       # Measure library
 │   ├── scenario_comparison.py     # Scenario engine
-│   ├── retrofit_work_plan.py      # Work plan generation (NEW)
-│   ├── regional_settings.py       # Currency/units
-│   └── ... (other modules)
+│   └── regional_settings.py       # Currency/units
 ├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── AddressAutocomplete.jsx
-│   │   │   ├── MapDisplay.jsx
-│   │   │   └── ui/
-│   │   ├── context/
-│   │   │   └── RegionalSettingsContext.jsx
-│   │   └── pages/
-│   │       ├── ThermalBridgeAnalysis.jsx
-│   │       ├── RiskAssessment.jsx
-│   │       ├── ScenarioComparison.jsx
-│   │       ├── RetrofitWorkPlan.jsx
-│   │       ├── Dashboard.jsx (unified grid)
-│   │       └── ... (all pages)
+│   └── src/
+│       └── pages/
+│           ├── Dashboard.jsx      # NEW: Restructured dashboard
+│           ├── ThermalBridgeAnalysis.jsx
+│           ├── RiskAssessment.jsx
+│           ├── ScenarioComparison.jsx
+│           ├── RetrofitWorkPlan.jsx
+│           └── ClientReportGenerator.jsx
 ```
 
-## API Endpoints (Phase 5)
-
-### Thermal Bridge Analysis
-- `GET /api/thermal-bridge/junction-types` - List 14 junction types
-- `GET /api/thermal-bridge/psi-presets` - Psi-value database
-- `POST /api/thermal-bridge/analyze-junction` - Single junction analysis
-- `POST /api/thermal-bridge/analyze-building` - Full building analysis
-
-### Risk Assessment
-- `GET /api/risk/categories` - 8 risk categories
-- `POST /api/risk/comprehensive-assessment` - Full risk assessment
-
-### Retrofit Measures
-- `GET /api/measures/all` - Full measure library (13+ measures)
-- `GET /api/measures/categories` - 10 categories
-- `POST /api/measures/recommend` - Smart recommendations
-- `POST /api/measures/calculate-impact` - Impact calculation
-
-### Scenario Comparison
-- `GET /api/scenarios/presets` - 6 preset scenarios
-- `POST /api/scenarios/compare` - Multi-scenario comparison
-- `POST /api/scenarios/create` - Custom scenario
-
-### Work Plan (NEW)
-- `GET /api/work-plan/templates` - 3 work plan templates
-- `GET /api/work-plan/phases` - 10 work phases
-- `POST /api/work-plan/generate` - Generate complete work plan
-- `GET /api/work-plan/checklist/{measure_type}` - Contractor checklist
-
-## In Progress / Future
-
-### P1 - Technical Debt
-- 🔄 Refactor server.py (3900+ lines) into modular routers
-
-### P2 - Additional Features
-- 🔄 Airtightness Strategy & Leakage Map
-- 🔄 FLIR + Blower Door Diagnostic Integration
-- 🔄 Phased Retrofit Planner (3-10 year roadmap)
-
-### P3 - Client Management
-- 🔄 Project Management & Portfolio Module
-- 🔄 Real Building Calibration Engine
+## Test Credentials
+- **Email:** test@retrofitiq.com
+- **Password:** Test123!
 
 ## Technical Stack
 - **Backend:** FastAPI, Python, MongoDB
 - **Frontend:** React, Tailwind CSS, Shadcn/UI, Recharts
 - **Auth:** JWT, Google OAuth 2.0
 - **AI:** OpenAI GPT-5.2 (Emergent LLM Key)
-- **Maps:** OpenStreetMap, Open-Meteo geocoding
 
-## Test Credentials
-- **Email:** test@retrofitiq.com
-- **Password:** Test123!
+---
 
 ## Last Updated
-March 14, 2026 - Phase 5 Advanced Technical Modules Complete
+March 14, 2026 - Phase A Dashboard Restructure Complete
