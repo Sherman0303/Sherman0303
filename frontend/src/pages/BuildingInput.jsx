@@ -44,12 +44,23 @@ const BuildingInput = () => {
     latitude: null,
     longitude: null,
     building_type: 'residential',
+    building_form: 'detached',
+    wall_type: '',
+    glazing_type: '',
     year_built: 1970,
     total_floor_area_m2: 150,
     heated_volume_m3: 375,
     wall_area_m2: 200,
     roof_area_m2: 75,
     floor_area_m2: 75,
+    // Archetype estimated values
+    estimated_u_wall: null,
+    estimated_u_roof: null,
+    estimated_u_floor: null,
+    estimated_u_window: null,
+    estimated_ach50: null,
+    estimated_epc: null,
+    archetype_applied: false,
     wall_layers: [
       { material: 'Brick', thickness_mm: 100, thermal_conductivity: 0.77 },
       { material: 'Air Gap', thickness_mm: 50, thermal_conductivity: 0.18 },
@@ -73,8 +84,86 @@ const BuildingInput = () => {
     analysis_mode: 'estimated'
   });
   
+  // Archetype options from API
+  const [archetypeOptions, setArchetypeOptions] = useState(null);
+  const [archetypeEstimate, setArchetypeEstimate] = useState(null);
+  const [loadingArchetype, setLoadingArchetype] = useState(false);
+  
   // Google Places API Key - will be loaded from environment or provided by user
   const googleApiKey = process.env.REACT_APP_GOOGLE_PLACES_API_KEY || null;
+
+  // Fetch archetype options on mount
+  useEffect(() => {
+    fetchArchetypeOptions();
+  }, []);
+
+  const fetchArchetypeOptions = async () => {
+    try {
+      const response = await axios.get(`${API}/archetypes/options`);
+      setArchetypeOptions(response.data);
+    } catch (error) {
+      console.error('Failed to load archetype options:', error);
+    }
+  };
+
+  // Fetch archetype estimate when relevant fields change
+  const fetchArchetypeEstimate = async () => {
+    if (!formData.year_built || formData.year_built < 1800) return;
+    
+    setLoadingArchetype(true);
+    try {
+      const response = await axios.post(`${API}/archetypes/estimate-parameters`, {
+        year_built: formData.year_built,
+        wall_type: formData.wall_type || null,
+        glazing_type: formData.glazing_type || null,
+        building_form: formData.building_form || 'detached',
+        floor_area_m2: formData.total_floor_area_m2,
+        country_code: formData.country_code || formData.country || 'GB',
+        city: formData.city || null,
+        num_floors: numFloors
+      });
+      
+      setArchetypeEstimate(response.data);
+      
+      // Auto-apply archetype estimates if in estimated mode and no measurements
+      if (analysisMode === 'estimated' && !hasMeasurements) {
+        applyArchetypeEstimates(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch archetype estimate:', error);
+    } finally {
+      setLoadingArchetype(false);
+    }
+  };
+
+  const applyArchetypeEstimates = (estimate) => {
+    if (!estimate) return;
+    
+    const { estimated_u_values, estimated_infiltration, estimated_geometry, estimated_performance } = estimate;
+    
+    setFormData(prev => ({
+      ...prev,
+      estimated_u_wall: estimated_u_values.wall,
+      estimated_u_roof: estimated_u_values.roof,
+      estimated_u_floor: estimated_u_values.floor,
+      estimated_u_window: estimated_u_values.windows,
+      estimated_ach50: estimated_infiltration.ach50,
+      estimated_epc: estimated_performance.estimated_epc,
+      // Update geometry if not manually set
+      wall_area_m2: prev.wall_area_m2 || estimated_geometry.wall_area_m2,
+      roof_area_m2: prev.roof_area_m2 || estimated_geometry.roof_area_m2,
+      heated_volume_m3: prev.heated_volume_m3 || estimated_geometry.heated_volume_m3,
+      // Update windows with estimated U-values
+      windows: prev.windows.map(w => ({
+        ...w,
+        u_value: estimated_u_values.windows,
+        g_value: estimated_u_values.window_g_value || w.g_value
+      })),
+      archetype_applied: true
+    }));
+    
+    toast.success('Building parameters estimated from archetype data');
+  };
 
   useEffect(() => {
     fetchCountries();
