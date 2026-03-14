@@ -203,7 +203,7 @@ const CostOptimisation = () => {
                     />
                   </div>
                   <div>
-                    <Label>Energy Price (€/kWh)</Label>
+                    <Label>Energy Price ({currency?.symbol || '£'}/kWh)</Label>
                     <Input
                       type="number"
                       step="0.01"
