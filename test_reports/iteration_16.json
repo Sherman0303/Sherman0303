@@ -1,0 +1,67 @@
+{
+  "summary": "Iteration 16 - Tested address autocomplete, PDF report generation, login flow, building workflow navigation, and currency display. Fixed critical bugs in Dashboard (building.id vs building_id), BuildingInput (undefined array handling), and ClientReportGenerator (wrong localStorage key for token).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Address Autocomplete", "issues": ["Google Places API shows REQUEST_DENIED - fallback to Open-Meteo is working correctly with UK-optimized results"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration_16.py",
+    "/app/test_reports/pytest/pytest_iteration_16.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "FIXED: Dashboard.jsx was using building.id instead of building.building_id - caused 'undefined' in building links",
+    "FIXED: BuildingInput.jsx fetchBuilding() didn't merge with default values - caused 'Cannot read properties of undefined (reading length)' error",
+    "FIXED: ClientReportGenerator.jsx was using localStorage.getItem('token') instead of 'bpd_token' - caused buildings not loading"
+  ],
+  "updated_files": [
+    "/app/frontend/src/pages/Dashboard.jsx",
+    "/app/frontend/src/pages/BuildingInput.jsx",
+    "/app/frontend/src/pages/ClientReportGenerator.jsx"
+  ],
+  "success_rate": {
+    "backend": "100% (13/13 tests passed)",
+    "frontend": "100% (all features working)"
+  },
+  "test_credentials": {
+    "email": "test@retrofitiq.com",
+    "password": "Test123!"
+  },
+  "seed_data_creation": "None - used existing buildings in database",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All requested features are working: 1) Address autocomplete with Google Places fallback to Open-Meteo (UK-optimized), 2) PDF report generation with comprehensive sections, 3) Login flow, 4) Building workflow navigation, 5) Currency display (£ for UK, lei for Romania). Fixed 3 critical bugs during testing.",
+  "features_tested": {
+    "address_autocomplete": {
+      "status": "WORKING",
+      "notes": "Google Places API shows REQUEST_DENIED but fallback to Open-Meteo works correctly. Typing 'Manchester' shows 10 UK-optimized results. Address selection works."
+    },
+    "pdf_report_generation": {
+      "status": "WORKING",
+      "notes": "Comprehensive PDF report downloads successfully with all sections: Executive Summary, Building Description, Thermal Analysis, Heat Loss Breakdown, Condensation Risk, Retrofit Recommendations, Cost Estimates, Energy Savings Projection, EPC Rating Comparison, Recommended Next Steps, Disclaimer"
+    },
+    "login_flow": {
+      "status": "WORKING",
+      "notes": "Login with test@retrofitiq.com / Test123! works correctly, redirects to dashboard"
+    },
+    "building_workflow_navigation": {
+      "status": "WORKING",
+      "notes": "Step 6 of 6 workflow visible, Back: Work Plan button present, Complete & Return to Dashboard button present"
+    },
+    "currency_display": {
+      "status": "WORKING",
+      "notes": "UK buildings show £ (GBP), Romania buildings show lei (RON)"
+    },
+    "dashboard_building_links": {
+      "status": "FIXED",
+      "notes": "Was showing /building/undefined, now correctly shows /building/bld_xxxxx"
+    }
+  }
+}
