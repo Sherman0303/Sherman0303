@@ -5137,6 +5137,119 @@ async def generate_quick_report(building_id: str = Body(...), user: User = Depen
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
+# =============================================================================
+# API ENDPOINTS - AI RETROFIT ANALYSIS
+# =============================================================================
+from ai_retrofit_analysis import (
+    calculate_heat_loss_breakdown,
+    generate_retrofit_priority_plan,
+    analyze_thermal_image_with_ai,
+    generate_ai_diagnosis_summary,
+    get_heat_loss_breakdown_dict,
+    get_recommendations_dict,
+    get_thermal_defects_dict
+)
+
+class HeatLossRequest(BaseModel):
+    building_data: Dict[str, Any]
+    measured_data: Optional[Dict[str, Any]] = None
+
+class RetrofitPriorityRequest(BaseModel):
+    building_data: Dict[str, Any]
+    measured_data: Optional[Dict[str, Any]] = None
+    thermal_defects: Optional[List[Dict[str, Any]]] = None
+
+class ThermalImageAnalysisRequest(BaseModel):
+    image_base64: str
+    building_context: Dict[str, Any]
+
+class DiagnosisSummaryRequest(BaseModel):
+    building_data: Dict[str, Any]
+    measured_data: Optional[Dict[str, Any]] = None
+    thermal_defects: Optional[List[Dict[str, Any]]] = None
+
+@api_router.post("/analysis/heat-loss-breakdown")
+async def api_heat_loss_breakdown(request: HeatLossRequest):
+    """Calculate heat loss breakdown by building element"""
+    try:
+        breakdown = calculate_heat_loss_breakdown(
+            request.building_data,
+            request.measured_data
+        )
+        return {
+            "success": True,
+            "breakdown": get_heat_loss_breakdown_dict(breakdown)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/analysis/retrofit-priority")
+async def api_retrofit_priority(request: RetrofitPriorityRequest):
+    """Generate prioritized retrofit recommendations"""
+    try:
+        recommendations = generate_retrofit_priority_plan(
+            request.building_data,
+            request.measured_data,
+            request.thermal_defects
+        )
+        return {
+            "success": True,
+            "recommendations": get_recommendations_dict(recommendations),
+            "count": len(recommendations)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/analysis/thermal-image")
+async def api_analyze_thermal_image(request: ThermalImageAnalysisRequest):
+    """AI analysis of thermal images to detect defects"""
+    try:
+        defects = await analyze_thermal_image_with_ai(
+            request.image_base64,
+            request.building_context
+        )
+        return {
+            "success": True,
+            "defects": get_thermal_defects_dict(defects),
+            "count": len(defects)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/analysis/diagnosis-summary")
+async def api_diagnosis_summary(request: DiagnosisSummaryRequest):
+    """Generate AI-powered building diagnostic summary"""
+    try:
+        # First calculate heat loss breakdown
+        breakdown = calculate_heat_loss_breakdown(
+            request.building_data,
+            request.measured_data
+        )
+        
+        # Convert thermal defects if provided
+        thermal_defects = None
+        if request.thermal_defects:
+            from ai_retrofit_analysis import ThermalDefect
+            thermal_defects = [
+                ThermalDefect(**d) for d in request.thermal_defects
+            ]
+        
+        # Generate AI summary
+        summary = await generate_ai_diagnosis_summary(
+            request.building_data,
+            request.measured_data,
+            thermal_defects,
+            breakdown
+        )
+        
+        return {
+            "success": True,
+            "summary": summary,
+            "heat_loss_breakdown": get_heat_loss_breakdown_dict(breakdown)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @api_router.get("/")
 async def root():
     return {"message": "RetrofitIQ API", "version": "2.0.0"}
