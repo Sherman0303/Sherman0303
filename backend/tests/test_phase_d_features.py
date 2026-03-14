@@ -272,7 +272,7 @@ class TestAuthenticationAndBuildings:
             json={"email": "test@retrofitiq.com", "password": "Test123!"}
         )
         if response.status_code == 200:
-            return response.json().get("access_token")
+            return response.json().get("token")
         pytest.skip("Authentication failed")
     
     def test_login_with_test_credentials(self):
@@ -284,7 +284,7 @@ class TestAuthenticationAndBuildings:
         
         assert response.status_code == 200, f"Login failed: {response.text}"
         data = response.json()
-        assert "access_token" in data, "Should return access_token"
+        assert "token" in data, "Should return token"
         
         print(f"✓ Login successful")
     
