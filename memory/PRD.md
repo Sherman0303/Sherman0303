@@ -136,6 +136,40 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## RECENTLY COMPLETED (Dec 2025)
 
+### Phase E.5: Retrofit Intelligence Database ✅
+- Stores anonymized project data automatically (no PII)
+- Technical data: archetype, climate zone, construction period, measures, outcomes
+- Pattern matching for similar buildings
+- Platform statistics dashboard
+- APIs:
+  - `POST /api/intelligence/record` - Store anonymized project data
+  - `GET /api/intelligence/statistics` - Platform-wide stats
+  - `POST /api/intelligence/find-similar` - Find similar projects
+  - `POST /api/intelligence/recommendations` - Pattern-based recommendations
+  - `GET /api/intelligence/archetypes` - List archetypes in database
+- Frontend page: `/retrofit-intelligence`
+
+### Phase E.6: Retrofit Simulation & Cost Optimisation Engine ✅
+- Multi-scenario simulation with 6 predefined templates:
+  - Quick Wins, Standard Retrofit, Deep Retrofit, Net Zero Pathway, Fabric First, Heating Focus
+- Custom package builder with 17 measures
+- Financial calculations:
+  - Investment cost estimation
+  - Annual energy/cost savings
+  - Payback period
+  - NPV (20-year at 3.5% discount)
+  - ROI percentage
+- Post-retrofit EPC prediction
+- Risk level assessment (low/medium/high)
+- Buildability score
+- APIs:
+  - `POST /api/cost-optimisation/simulate` - Simulate predefined scenario
+  - `POST /api/cost-optimisation/simulate-custom` - Simulate custom package
+  - `POST /api/cost-optimisation/compare` - Compare multiple scenarios
+  - `GET /api/cost-optimisation/measures` - Available measures
+  - `GET /api/cost-optimisation/templates` - Scenario templates
+- Frontend page: `/cost-optimisation`
+
 ### Phase E.2: Measured-Performance Calibration Engine ✅
 - Full calibration using blower door, thermal observations, measured U-values
 - Adjusts infiltration, heat loss, and calculates condensation risks
