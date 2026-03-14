@@ -274,21 +274,43 @@ const AddressAutocomplete = ({
             return component?.short_name || '';
           };
 
-          callback({
+          // Extract all address components for UK addresses
+          const streetNumber = findComponent(['street_number']);
+          const route = findComponent(['route']);
+          const locality = findComponent(['locality', 'postal_town']);
+          const adminArea2 = findComponent(['administrative_area_level_2']); // County
+          const adminArea1 = findComponent(['administrative_area_level_1']); // Region
+          const country = findComponent(['country']);
+          const countryCode = findComponentShort(['country']);
+          const postcode = findComponent(['postal_code']);
+          
+          // Determine best city value (postal_town is most reliable for UK)
+          const city = locality || adminArea2 || adminArea1 || '';
+          
+          // Build street address
+          const streetAddress = [streetNumber, route].filter(Boolean).join(' ');
+
+          const addressDetails = {
             address: place.formatted_address,
-            streetNumber: findComponent(['street_number']),
-            street: findComponent(['route']),
-            city: findComponent(['locality', 'postal_town', 'administrative_area_level_2']),
-            region: findComponent(['administrative_area_level_1']),
-            country: findComponent(['country']),
-            countryCode: findComponentShort(['country']),
-            postcode: findComponent(['postal_code']),
+            streetNumber: streetNumber,
+            street: route,
+            streetAddress: streetAddress,
+            city: city,
+            region: adminArea1,
+            county: adminArea2,
+            country: country,
+            countryCode: countryCode,
+            postcode: postcode,
             coordinates: {
               latitude: place.geometry?.location?.lat(),
               longitude: place.geometry?.location?.lng()
             }
-          });
+          };
+          
+          console.log('Google Place Details extracted:', addressDetails);
+          callback(addressDetails);
         } else {
+          console.error('Google Place Details failed:', status);
           callback(null);
         }
       }
