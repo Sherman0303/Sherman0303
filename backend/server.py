@@ -104,7 +104,8 @@ from contractor_database import (
     get_all_materials, get_materials_by_category, get_material_by_id,
     get_all_system_assemblies, get_systems_by_category,
     get_labour_rates_dict, get_available_regions, get_available_categories,
-    calculate_system_cost, calculate_full_retrofit_estimate
+    calculate_system_cost, calculate_full_retrofit_estimate,
+    get_materials_with_supplier_links, get_material_with_links, get_supplier_list
 )
 from site_inspection import (
     create_inspection, SiteInspection, BlowerDoorResult, ThermalImage,
