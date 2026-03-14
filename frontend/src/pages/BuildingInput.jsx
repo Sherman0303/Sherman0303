@@ -617,7 +617,13 @@ const BuildingInput = () => {
               </span>
             </div>
           </div>
-          <Button onClick={handleSubmit} disabled={loading} className="gap-2" data-testid="save-building-btn">
+          <Button 
+            onClick={handleSubmit} 
+            disabled={loading || !canAnalyze} 
+            className="gap-2" 
+            data-testid="save-building-btn"
+            title={!canAnalyze ? "Fill in building name, year built, and floor area to enable" : ""}
+          >
             <Save className="w-4 h-4" />
             {loading ? 'Saving...' : 'Save & Analyse'}
           </Button>
