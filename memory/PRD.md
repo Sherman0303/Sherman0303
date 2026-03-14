@@ -145,6 +145,33 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## RECENTLY COMPLETED (Dec 2025)
 
+### Phase D.7: Building Archetype Integration ✅
+- Connected archetype engine to Building Input form
+- Auto-populates U-values, infiltration, EPC when age/type selected
+- Shows "Estimated from archetype" panel with:
+  - Wall, Roof, Floor, Window U-values
+  - Estimated ACH50 and EPC rating
+- Building form selector (detached, semi-detached, terrace, flat, bungalow)
+- Wall construction type selector
+- Glazing type selector
+
+### Phase E.1: Performance Pathway Engine ✅
+- 4 performance pathways: Standard, Deep Retrofit, High Performance, EnerPHit
+- For each pathway calculates:
+  - Target heating demand (kWh/m²a)
+  - Target ACH50
+  - Required U-values
+  - Energy savings (kWh and %)
+  - Investment range
+  - Simple payback years
+  - Typical measures required
+- Visual comparison chart (bar chart)
+- EnerPHit targets inspired by Passive House principles (≤25 kWh/m²a, ≤1.0 ACH50)
+- APIs:
+  - `POST /api/performance-pathways/generate`
+  - `GET /api/performance-pathways/summary`
+  - `GET /api/performance-pathways/{level}`
+
 ### Phase D.3: Work Package Generator ✅
 - Contractor-ready work packages from retrofit strategies
 - 15 retrofit measures with UK/EU cost ranges
