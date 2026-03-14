@@ -72,7 +72,8 @@ async def analyze_thermal_image(
     """
     
     try:
-        from emergentintegrations.llm.chat import LlmChat
+        from emergentintegrations.llm.chat import LlmChat, UserMessage, FileContent
+        import uuid
         
         # Build context for the AI
         context_info = ""
@@ -147,17 +148,34 @@ Respond in the following JSON format:
     "blower_door_correlation": "explanation if ACH50 provided" or null
 }}"""
 
-        # Call the AI with the image
+        # Create the LLM client with a unique session ID
+        session_id = str(uuid.uuid4())
+        system_message = "You are an expert building thermographer and retrofit consultant. Analyze thermal images to identify building defects and provide actionable retrofit recommendations."
+        
         client = LlmChat(
             api_key=EMERGENT_LLM_KEY,
-            model="gpt-5.2"
+            session_id=session_id,
+            system_message=system_message
         )
         
-        # Add the image to the conversation
-        response = await client.send_image_message_async(
-            user_prompt=prompt,
-            images=[f"data:image/{image_format};base64,{image_data}"]
+        # Set the model to GPT-5.2 for vision capabilities
+        client = client.with_model("gpt-5.2")
+        
+        # Create the image content
+        mime_type = f"image/{image_format}"
+        file_content = FileContent(
+            content_type=mime_type,
+            file_content_base64=image_data
         )
+        
+        # Create the user message with the image
+        user_message = UserMessage(
+            text=prompt,
+            file_contents=[file_content]
+        )
+        
+        # Send the message and get response
+        response = client.send_message(user_message)
         
         # Parse the JSON response
         import json
