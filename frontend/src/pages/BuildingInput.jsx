@@ -911,17 +911,30 @@ const BuildingInput = () => {
                   {/* Address Autocomplete with Google Places API */}
                   <AddressAutocomplete
                     label="Search Address"
-                    placeholder="Start typing street, city, or postcode..."
+                    placeholder="Start typing a UK street address or postcode..."
                     googleApiKey={googleApiKey}
+                    countryRestriction="gb"
                     onAddressSelect={(addressData) => {
                       if (addressData) {
+                        console.log('Address selected:', addressData);
+                        
+                        // Map country code to our country list
+                        let countryCode = addressData.countryCode || 'GB';
+                        let countryName = addressData.country || 'United Kingdom';
+                        
+                        // Normalize country code for UK
+                        if (countryCode === 'GB' || countryName === 'United Kingdom') {
+                          countryCode = 'GB';
+                          countryName = 'United Kingdom';
+                        }
+                        
                         // Update formData with all address components
                         setFormData(prev => ({
                           ...prev,
-                          address: addressData.address || prev.address,
-                          name: prev.name || addressData.address || '',
-                          country: addressData.country || prev.country,
-                          country_code: addressData.countryCode || prev.country_code,
+                          address: addressData.address || addressData.streetAddress || prev.address,
+                          name: prev.name || addressData.streetAddress || addressData.address?.split(',')[0] || '',
+                          country: countryCode, // Use country code for the select
+                          country_code: countryCode,
                           city: addressData.city || prev.city,
                           postcode: addressData.postcode || prev.postcode,
                           latitude: addressData.coordinates?.latitude || prev.latitude,
@@ -929,16 +942,19 @@ const BuildingInput = () => {
                         }));
                         
                         // Update regional settings
-                        if (addressData.country) {
-                          setCountry(addressData.country);
+                        if (countryName) {
+                          setCountry(countryName);
                         }
                         
-                        // Store coordinates for map display
+                        // Store coordinates for map display and climate data
                         if (addressData.coordinates) {
                           setCoordinates({
                             latitude: addressData.coordinates.latitude,
                             longitude: addressData.coordinates.longitude
                           });
+                          
+                          // Trigger toast for successful address capture
+                          toast.success(`Address captured: ${addressData.city || ''}, ${addressData.postcode || ''}`);
                         }
                       }
                     }}
