@@ -180,10 +180,10 @@ Respond in the following JSON format:
         # Create the image content using ImageContent class
         image_content = ImageContent(image_base64=image_data)
         
-        # Create the user message with the image
+        # Create the user message with the image via file_contents
         user_message = UserMessage(
             text=prompt,
-            images=[image_content]
+            file_contents=[image_content]
         )
         
         # Send the message and get response
