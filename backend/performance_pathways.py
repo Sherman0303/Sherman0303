@@ -164,18 +164,18 @@ def calculate_current_performance(building_data: Dict[str, Any]) -> Dict[str, An
     """Calculate current building performance metrics"""
     
     floor_area = building_data.get("total_floor_area_m2", 100)
-    wall_area = building_data.get("wall_area_m2", 150)
-    roof_area = building_data.get("roof_area_m2", 50)
+    wall_area = building_data.get("wall_area_m2") or floor_area * 1.5  # Estimate if missing
+    roof_area = building_data.get("roof_area_m2") or floor_area * 0.5
     window_area = floor_area * 0.15  # Typical
     
     # Get current U-values
-    u_wall = building_data.get("estimated_u_wall", 1.5)
-    u_roof = building_data.get("estimated_u_roof", 1.0)
-    u_floor = building_data.get("estimated_u_floor", 0.8)
-    u_window = building_data.get("estimated_u_window", 2.8)
+    u_wall = building_data.get("estimated_u_wall") or 1.5
+    u_roof = building_data.get("estimated_u_roof") or 1.0
+    u_floor = building_data.get("estimated_u_floor") or 0.8
+    u_window = building_data.get("estimated_u_window") or 2.8
     
     # Get current airtightness
-    ach50 = building_data.get("airtightness_ach50") or building_data.get("estimated_ach50", 12)
+    ach50 = building_data.get("airtightness_ach50") or building_data.get("estimated_ach50") or 12
     
     # Calculate fabric heat loss
     fabric_loss = (
