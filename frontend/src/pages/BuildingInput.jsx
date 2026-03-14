@@ -750,6 +750,29 @@ const BuildingInput = () => {
 
           {/* Systems Tab */}
           <TabsContent value="systems">
+            {/* Measurement Data Status */}
+            <Card className="bg-card border-border mb-6">
+              <CardHeader className="pb-3">
+                <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
+                  <Target className="w-5 h-5 text-primary" />
+                  Measurement Data Available
+                </CardTitle>
+                <CardDescription>
+                  {analysisMode === 'measurement_based' 
+                    ? 'Your analysis will be calibrated using the measurement data below'
+                    : 'Add measurement data to enable higher accuracy analysis'
+                  }
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <MeasurementDataStatus
+                  blowerDoorValue={formData.airtightness_ach50}
+                  hasThermalImaging={formData.has_thermal_imaging}
+                  hasSiteInspection={formData.has_site_inspection}
+                />
+              </CardContent>
+            </Card>
+            
             <div className="grid lg:grid-cols-2 gap-6">
               <Card className="bg-card border-border">
                 <CardHeader>
@@ -757,7 +780,7 @@ const BuildingInput = () => {
                     <Wind className="w-5 h-5 text-primary" />
                     Airtightness
                   </CardTitle>
-                  <CardDescription>Blower door test results</CardDescription>
+                  <CardDescription>Blower door test results (if available)</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
@@ -765,13 +788,50 @@ const BuildingInput = () => {
                     <Input
                       type="number"
                       step="0.1"
-                      value={formData.airtightness_ach50}
-                      onChange={(e) => setFormData({ ...formData, airtightness_ach50: parseFloat(e.target.value) || 0 })}
+                      value={formData.airtightness_ach50 || ''}
+                      onChange={(e) => {
+                        const value = e.target.value ? parseFloat(e.target.value) : null;
+                        setFormData({ 
+                          ...formData, 
+                          airtightness_ach50: value,
+                          blower_door_measured: value !== null && value > 0
+                        });
+                      }}
+                      placeholder="Enter measured ACH50 value"
                       data-testid="airtightness-input"
                     />
                     <p className="text-xs text-muted-foreground">
                       Typical: 10-15 (old), 5-10 (modern), 1-3 (new build), &lt;0.6 (Passive House)
                     </p>
+                  </div>
+                  
+                  {/* Additional Measurement Checkboxes */}
+                  <div className="space-y-3 pt-4 border-t border-border">
+                    <Label className="text-sm">Additional Measurements</Label>
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        id="thermal-imaging"
+                        checked={formData.has_thermal_imaging}
+                        onChange={(e) => setFormData({ ...formData, has_thermal_imaging: e.target.checked })}
+                        className="w-4 h-4 rounded border-border"
+                      />
+                      <label htmlFor="thermal-imaging" className="text-sm">
+                        Thermal imaging survey completed
+                      </label>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        id="site-inspection"
+                        checked={formData.has_site_inspection}
+                        onChange={(e) => setFormData({ ...formData, has_site_inspection: e.target.checked })}
+                        className="w-4 h-4 rounded border-border"
+                      />
+                      <label htmlFor="site-inspection" className="text-sm">
+                        Site inspection completed
+                      </label>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
