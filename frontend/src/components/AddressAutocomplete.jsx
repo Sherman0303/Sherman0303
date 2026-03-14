@@ -2,55 +2,52 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { MapPin, Loader2, Search, X, Navigation, CheckCircle2, AlertCircle } from 'lucide-react';
+import { MapPin, Loader2, Search, X, Navigation, CheckCircle2, AlertCircle, Globe } from 'lucide-react';
 
 /**
- * Enhanced AddressAutocomplete Component with UK Postcode Support
+ * Global AddressAutocomplete Component
  * 
  * Search hierarchy:
- * 1. Google Places API (if available)
- * 2. postcodes.io for UK postcodes
- * 3. Open-Meteo for city/place names
- * 4. Nominatim for general address search
+ * 1. Nominatim (OpenStreetMap) for global addresses - PRIMARY
+ * 2. Open-Meteo for global city/place names
+ * 3. postcodes.io for UK postcodes (fast fallback)
  */
 const AddressAutocomplete = ({ 
   onAddressSelect, 
-  placeholder = "Enter UK address, postcode, or city...",
+  placeholder = "Enter address, city, or postcode...",
   defaultValue = "",
   label = "Building Address",
   className = "",
   googleApiKey = null,
-  countryRestriction = "gb"
+  countryRestriction = null // null = global, "gb" = UK only
 }) => {
   const [inputValue, setInputValue] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState(null);
-  const [apiStatus, setApiStatus] = useState('ready'); // 'ready', 'searching', 'error'
-  const [searchMethod, setSearchMethod] = useState(''); // shows which API found results
+  const [apiStatus, setApiStatus] = useState('ready');
+  const [searchMethod, setSearchMethod] = useState('');
   const inputRef = useRef(null);
   const debounceRef = useRef(null);
   const suggestionsRef = useRef(null);
 
   // Detect UK postcode pattern
   const isUKPostcode = (text) => {
-    // UK postcode patterns: E15, E15 4DE, SW1A 1AA, etc.
     const postcodePattern = /^[A-Z]{1,2}[0-9][0-9A-Z]?\s*[0-9]?[A-Z]{0,2}$/i;
     return postcodePattern.test(text.trim());
   };
 
-  // Extract postcode from text
-  const extractPostcode = (text) => {
+  // Extract UK postcode from text
+  const extractUKPostcode = (text) => {
     const postcodePattern = /([A-Z]{1,2}[0-9][0-9A-Z]?\s*[0-9][A-Z]{2})/i;
     const match = text.match(postcodePattern);
     return match ? match[1].toUpperCase() : null;
   };
 
-  // Search UK postcodes using postcodes.io (free, reliable)
+  // Search UK postcodes using postcodes.io (for UK-specific fast lookup)
   const searchUKPostcodes = async (query) => {
     try {
-      // Clean the query - extract just the postcode part
       const cleanQuery = query.replace(/[^A-Za-z0-9\s]/g, '').trim();
       
       // Try autocomplete first
@@ -61,9 +58,8 @@ const AddressAutocomplete = ({
       if (autocompleteResponse.ok) {
         const data = await autocompleteResponse.json();
         if (data.result && data.result.length > 0) {
-          // Fetch details for each postcode
           const results = await Promise.all(
-            data.result.slice(0, 8).map(async (postcode) => {
+            data.result.slice(0, 5).map(async (postcode) => {
               try {
                 const detailsResponse = await fetch(
                   `https://api.postcodes.io/postcodes/${encodeURIComponent(postcode)}`
@@ -75,7 +71,7 @@ const AddressAutocomplete = ({
                       id: postcode,
                       name: postcode,
                       fullAddress: `${postcode}, ${details.result.admin_ward || ''}, ${details.result.admin_district || ''}`.replace(/, ,/g, ','),
-                      secondary: `${details.result.admin_district || ''}, ${details.result.region || ''}`,
+                      secondary: `${details.result.admin_district || ''}, ${details.result.region || ''}, UK`,
                       city: details.result.admin_district || details.result.admin_ward || '',
                       region: details.result.region || '',
                       country: 'United Kingdom',
@@ -97,7 +93,7 @@ const AddressAutocomplete = ({
         }
       }
       
-      // Try direct lookup if autocomplete fails
+      // Try direct lookup
       const directResponse = await fetch(
         `https://api.postcodes.io/postcodes/${encodeURIComponent(cleanQuery)}`
       );
@@ -109,7 +105,7 @@ const AddressAutocomplete = ({
             id: data.result.postcode,
             name: data.result.postcode,
             fullAddress: `${data.result.postcode}, ${data.result.admin_ward || ''}, ${data.result.admin_district || ''}`.replace(/, ,/g, ','),
-            secondary: `${data.result.admin_district || ''}, ${data.result.region || ''}`,
+            secondary: `${data.result.admin_district || ''}, ${data.result.region || ''}, UK`,
             city: data.result.admin_district || data.result.admin_ward || '',
             region: data.result.region || '',
             country: 'United Kingdom',
@@ -129,44 +125,50 @@ const AddressAutocomplete = ({
     }
   };
 
-  // Search using Nominatim (OpenStreetMap) for addresses
-  const searchWithNominatim = async (query) => {
+  // Search using Nominatim (OpenStreetMap) for GLOBAL addresses
+  const searchWithNominatim = async (query, countryCode = null) => {
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?` + 
+      let url = `https://nominatim.openstreetmap.org/search?` + 
         `q=${encodeURIComponent(query)}&` +
         `format=json&` +
         `addressdetails=1&` +
-        `countrycodes=gb&` +
-        `limit=8`,
-        {
-          headers: {
-            'Accept': 'application/json',
-            'User-Agent': 'RetrofitIQ Building Analysis'
-          }
+        `limit=10`;
+      
+      // Only add country restriction if explicitly set
+      if (countryCode) {
+        url += `&countrycodes=${countryCode}`;
+      }
+      
+      const response = await fetch(url, {
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'RetrofitIQ Building Analysis'
         }
-      );
+      });
       
       if (response.ok) {
         const data = await response.json();
         return data.map(item => {
           const addr = item.address || {};
-          const city = addr.city || addr.town || addr.village || addr.suburb || addr.county || '';
+          const city = addr.city || addr.town || addr.village || addr.municipality || addr.suburb || addr.county || addr.state || '';
           const postcode = addr.postcode || '';
+          const country = addr.country || '';
+          const countryCode = addr.country_code?.toUpperCase() || '';
           
           return {
             id: item.place_id,
             name: item.display_name.split(',')[0],
             fullAddress: item.display_name,
-            secondary: [city, postcode].filter(Boolean).join(', '),
+            secondary: [city, country].filter(Boolean).join(', '),
             city: city,
-            region: addr.county || addr.state || '',
-            country: addr.country || 'United Kingdom',
-            countryCode: addr.country_code?.toUpperCase() || 'GB',
+            region: addr.county || addr.state || addr.region || '',
+            country: country,
+            countryCode: countryCode,
             postcode: postcode,
             latitude: parseFloat(item.lat),
             longitude: parseFloat(item.lon),
-            source: 'nominatim'
+            source: 'nominatim',
+            type: item.type || 'place'
           };
         });
       }
@@ -177,25 +179,16 @@ const AddressAutocomplete = ({
     }
   };
 
-  // Search using Open-Meteo for cities/places
+  // Search using Open-Meteo for GLOBAL cities/places
   const searchWithOpenMeteo = async (query) => {
     try {
-      const searchQuery = query.includes('UK') || query.includes('United Kingdom') 
-        ? query 
-        : `${query} United Kingdom`;
-      
       const response = await fetch(
-        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchQuery)}&count=10&language=en&format=json`
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=10&language=en&format=json`
       );
       
       if (response.ok) {
         const data = await response.json();
         let results = data.results || [];
-        
-        // Filter and sort UK results first
-        results = results
-          .filter(r => r.country_code?.toUpperCase() === 'GB' || r.country === 'United Kingdom')
-          .slice(0, 8);
         
         return results.map(result => ({
           id: `${result.latitude}-${result.longitude}`,
@@ -204,12 +197,13 @@ const AddressAutocomplete = ({
           secondary: [result.admin1, result.country].filter(Boolean).join(', '),
           city: result.name,
           region: result.admin1 || '',
-          country: result.country || 'United Kingdom',
-          countryCode: 'GB',
+          country: result.country || '',
+          countryCode: result.country_code?.toUpperCase() || '',
           postcode: result.postcodes?.[0] || '',
           latitude: result.latitude,
           longitude: result.longitude,
-          source: 'openmeteo'
+          source: 'openmeteo',
+          population: result.population || 0
         }));
       }
       return [];
@@ -219,7 +213,7 @@ const AddressAutocomplete = ({
     }
   };
 
-  // Combined search function with multiple fallbacks
+  // Combined GLOBAL search function with multiple fallbacks
   const searchLocations = useCallback(async (query) => {
     if (!query || query.length < 2) {
       setSuggestions([]);
@@ -234,46 +228,72 @@ const AddressAutocomplete = ({
     let results = [];
     
     try {
-      // Check if query looks like a UK postcode
-      const hasPostcode = isUKPostcode(query) || extractPostcode(query);
+      // Check if query looks like a UK postcode (fast path)
+      const hasUKPostcode = isUKPostcode(query) || extractUKPostcode(query);
       
-      if (hasPostcode) {
-        // Priority 1: UK Postcode search via postcodes.io
-        console.log('Searching UK postcodes for:', query);
-        results = await searchUKPostcodes(query);
-        if (results.length > 0) {
-          setSearchMethod('postcodes.io');
-        }
+      // Start parallel searches for speed
+      const searchPromises = [];
+      
+      // Always search Nominatim (global addresses) - PRIMARY
+      searchPromises.push(
+        searchWithNominatim(query, countryRestriction).then(r => ({ source: 'nominatim', results: r }))
+      );
+      
+      // Always search Open-Meteo (global cities)
+      searchPromises.push(
+        searchWithOpenMeteo(query).then(r => ({ source: 'openmeteo', results: r }))
+      );
+      
+      // If looks like UK postcode, also search postcodes.io
+      if (hasUKPostcode) {
+        searchPromises.push(
+          searchUKPostcodes(query).then(r => ({ source: 'postcodes.io', results: r }))
+        );
       }
       
-      // Priority 2: Full address search via Nominatim
-      if (results.length === 0 && query.length >= 3) {
-        console.log('Searching Nominatim for:', query);
-        results = await searchWithNominatim(query);
-        if (results.length > 0) {
-          setSearchMethod('nominatim');
-        }
-      }
+      // Wait for all searches
+      const searchResults = await Promise.all(searchPromises);
       
-      // Priority 3: City/place search via Open-Meteo
-      if (results.length === 0 && query.length >= 3) {
-        console.log('Searching Open-Meteo for:', query);
-        results = await searchWithOpenMeteo(query);
-        if (results.length > 0) {
-          setSearchMethod('openmeteo');
-        }
-      }
+      // Combine and deduplicate results
+      const allResults = [];
+      const seenLocations = new Set();
       
-      // If still no results, try postcode extraction from longer text
-      if (results.length === 0) {
-        const extractedPostcode = extractPostcode(query);
-        if (extractedPostcode && extractedPostcode !== query) {
-          console.log('Trying extracted postcode:', extractedPostcode);
-          results = await searchUKPostcodes(extractedPostcode);
-          if (results.length > 0) {
-            setSearchMethod('postcodes.io (extracted)');
+      // Priority order: postcodes.io (if UK postcode), then Nominatim, then Open-Meteo
+      for (const { source, results: sourceResults } of searchResults) {
+        for (const result of sourceResults) {
+          // Create unique key based on coordinates (rounded to avoid duplicates)
+          const locationKey = `${result.latitude?.toFixed(3)}_${result.longitude?.toFixed(3)}`;
+          
+          if (!seenLocations.has(locationKey)) {
+            seenLocations.add(locationKey);
+            allResults.push(result);
           }
         }
+      }
+      
+      // Sort results: exact matches first, then by relevance
+      allResults.sort((a, b) => {
+        // Exact name match gets priority
+        const aExact = a.name?.toLowerCase() === query.toLowerCase() ? 1 : 0;
+        const bExact = b.name?.toLowerCase() === query.toLowerCase() ? 1 : 0;
+        if (aExact !== bExact) return bExact - aExact;
+        
+        // Postcodes.io results get priority for postcode queries
+        if (hasUKPostcode) {
+          if (a.source === 'postcodes.io' && b.source !== 'postcodes.io') return -1;
+          if (b.source === 'postcodes.io' && a.source !== 'postcodes.io') return 1;
+        }
+        
+        // Then sort by population (for cities)
+        return (b.population || 0) - (a.population || 0);
+      });
+      
+      results = allResults.slice(0, 10);
+      
+      // Determine which source provided results
+      if (results.length > 0) {
+        const sources = [...new Set(results.map(r => r.source))];
+        setSearchMethod(sources.join(', '));
       }
       
       setSuggestions(results);
@@ -291,7 +311,7 @@ const AddressAutocomplete = ({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [countryRestriction]);
 
   // Debounced search
   const handleInputChange = (e) => {
@@ -299,12 +319,10 @@ const AddressAutocomplete = ({
     setInputValue(value);
     setSelectedLocation(null);
     
-    // Clear previous debounce
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
     }
     
-    // Debounce the search
     debounceRef.current = setTimeout(() => {
       searchLocations(value);
     }, 300);
@@ -317,7 +335,6 @@ const AddressAutocomplete = ({
     setSuggestions([]);
     setShowSuggestions(false);
     
-    // Call the callback with all address data
     if (onAddressSelect) {
       onAddressSelect({
         address: suggestion.fullAddress || suggestion.name,
@@ -360,6 +377,16 @@ const AddressAutocomplete = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Get country flag emoji
+  const getCountryFlag = (countryCode) => {
+    if (!countryCode || countryCode.length !== 2) return '🌍';
+    const codePoints = countryCode
+      .toUpperCase()
+      .split('')
+      .map(char => 127397 + char.charCodeAt(0));
+    return String.fromCodePoint(...codePoints);
+  };
+
   return (
     <div className={`relative ${className}`}>
       {label && (
@@ -385,7 +412,7 @@ const AddressAutocomplete = ({
           ) : selectedLocation ? (
             <CheckCircle2 className="w-4 h-4 text-green-500" />
           ) : (
-            <Search className="w-4 h-4" />
+            <Globe className="w-4 h-4" />
           )}
         </div>
         
@@ -421,11 +448,14 @@ const AddressAutocomplete = ({
                 {selectedLocation.fullAddress || selectedLocation.name}
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-green-700">
-                {selectedLocation.postcode && (
-                  <span>📮 {selectedLocation.postcode}</span>
+                {selectedLocation.country && (
+                  <span>{getCountryFlag(selectedLocation.countryCode)} {selectedLocation.country}</span>
                 )}
                 {selectedLocation.city && (
                   <span>🏙️ {selectedLocation.city}</span>
+                )}
+                {selectedLocation.postcode && (
+                  <span>📮 {selectedLocation.postcode}</span>
                 )}
                 {selectedLocation.latitude && selectedLocation.longitude && (
                   <span>📍 {selectedLocation.latitude.toFixed(4)}, {selectedLocation.longitude.toFixed(4)}</span>
@@ -449,18 +479,25 @@ const AddressAutocomplete = ({
               onClick={() => handleSuggestionClick(suggestion)}
               className="w-full px-4 py-3 text-left hover:bg-muted/50 flex items-start gap-3 border-b border-border last:border-0 transition-colors"
             >
-              <MapPin className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+              <div className="flex-shrink-0 mt-0.5">
+                <span className="text-lg">{getCountryFlag(suggestion.countryCode)}</span>
+              </div>
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-sm truncate">{suggestion.name}</p>
                 <p className="text-xs text-muted-foreground truncate">{suggestion.secondary || suggestion.fullAddress}</p>
-                {suggestion.postcode && suggestion.postcode !== suggestion.name && (
-                  <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary rounded">
-                    {suggestion.postcode}
+                <div className="flex items-center gap-2 mt-1">
+                  {suggestion.postcode && suggestion.postcode !== suggestion.name && (
+                    <span className="text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary rounded">
+                      {suggestion.postcode}
+                    </span>
+                  )}
+                  <span className="text-[10px] text-muted-foreground">
+                    via {suggestion.source}
                   </span>
-                )}
+                </div>
               </div>
               {suggestion.latitude && suggestion.longitude && (
-                <div className="text-[10px] text-muted-foreground text-right">
+                <div className="text-[10px] text-muted-foreground text-right flex-shrink-0">
                   <Navigation className="w-3 h-3 inline-block mr-1" />
                   {suggestion.latitude.toFixed(2)}, {suggestion.longitude.toFixed(2)}
                 </div>
@@ -471,11 +508,11 @@ const AddressAutocomplete = ({
       )}
       
       {/* No results message */}
-      {!loading && inputValue.length >= 3 && suggestions.length === 0 && showSuggestions === false && apiStatus === 'error' && (
+      {!loading && inputValue.length >= 3 && suggestions.length === 0 && apiStatus === 'error' && (
         <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
           <div className="flex items-center gap-2 text-amber-700 text-sm">
             <AlertCircle className="w-4 h-4" />
-            <span>No locations found. Try entering a UK postcode (e.g., SW1A 1AA) or city name.</span>
+            <span>No locations found. Try a different search term or city name.</span>
           </div>
         </div>
       )}
@@ -483,7 +520,7 @@ const AddressAutocomplete = ({
       {/* Help text */}
       {!selectedLocation && !loading && inputValue.length === 0 && (
         <p className="mt-1.5 text-xs text-muted-foreground">
-          Enter a UK postcode (e.g., E15 4DE), street address, or city name
+          🌍 Search any city, address, or postcode worldwide
         </p>
       )}
     </div>
