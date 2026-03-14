@@ -8,106 +8,107 @@ Transform RetrofitIQ from a collection of analysis tools into a **complete retro
 
 ---
 
-## Phase A: Dashboard Restructure ✅ COMPLETED (March 2026)
+## Phase A: Dashboard Restructure ✅ COMPLETED
 
 ### Implemented Features:
 
-**1. New Dashboard Layout**
-- Renamed to "Retrofit Intelligence Dashboard"
-- Organized into 4 clear sections instead of a single grid
+**1. Enhanced Workflow Progress Bar**
+- 6-step workflow visualization
+- Progress indicator: "X / 6 steps completed"
+- Percentage complete display
+- Clickable steps when unlocked
+- Steps auto-unlock after previous step completion
 
-**2. Core Retrofit Workflow Section (6 main tools)**
-- Quick Diagnostic
-- Thermal Bridge Analysis
-- Risk Assessment
-- Scenario Comparison
-- Retrofit Work Plan
-- Client Report
+**2. Building Performance Score**
+- Dynamic score display (0-100)
+- Circular progress gauge
+- Color-coded scoring (green/yellow/orange/red)
+- Score trend indicator
 
-**3. Advanced Analysis Section (5 tools)**
-- Wall Assembly Builder
-- Moisture Simulation
-- Comfort Simulator
-- Cost Intelligence
-- Construction Details
+**3. Report Insight Preview Panel**
+- Energy Reduction percentage
+- Main Building Risk
+- Recommended Strategy
+- Payback Period
 
-**4. Field Inspection Tools Section (3 tools)**
-- On-Site Survey
-- Thermal Analysis
-- Calibration Engine
+**4. Emphasized Core Workflow Section**
+- Gradient background highlighting
+- "START HERE" badge
+- Visual distinction from other sections
 
-**5. Funding & Marketplace Section (2 tools)**
-- Grant Checker
-- Solutions Marketplace
+**5. Organized Tool Sections**
+- Core Retrofit Workflow (6 main tools)
+- Advanced Analysis (5 tools)
+- Field Inspection Tools (3 tools - ordered: Survey → Analysis → Calibration)
+- Funding & Marketplace (2 tools)
 
-**6. Secondary Tools Menu (dropdown)**
-- Digital Twin
-- Embodied Carbon
-- Global Location
-- Retrofit Optimizer
-- Retrofit Roadmap
-- Ventilation Advisor
-
-**7. "Start New Retrofit Analysis" Button**
-- Prominent CTA at top of dashboard
-- Guides users into the workflow
-
-**8. Visual Workflow Progress Bar**
-- 6-step workflow: Building Input → Thermal Bridges → Risk Assessment → Scenarios → Work Plan → Client Report
-- Shows current step and completion status
-- Step tracking based on building analysis state
+**6. Secondary Tools Dropdown**
+- Digital Twin, Embodied Carbon, Global Location, Retrofit Optimizer, etc.
 
 ---
 
-## Phase B: Intelligence Layer (UPCOMING)
+## Phase B: Intelligence Layer ✅ IN PROGRESS
 
-### To Implement:
+### Implemented:
 
-**1. AI Retrofit Strategy Engine**
-- Auto-generate recommended strategies based on building analysis
-- Outputs:
-  - Optimal insulation strategy
-  - Thermal bridge mitigation approach
-  - Airtightness improvements
-  - Ventilation strategy
-  - Estimated energy savings
-  - Cost and payback summary
-- Uses OpenAI GPT-5.2 (Emergent LLM Key)
+**1. AI Retrofit Strategy Engine** (`ai_strategy_engine.py`)
+- GPT-5.2 integration via Emergent LLM Key
+- Generates comprehensive retrofit strategies
+- Fallback rule-based engine when AI unavailable
+- API: `POST /api/ai-strategy/generate`
 
-**2. Scenario Optimization**
-- Suggest best retrofit strategy
-- Compare by cost, savings, and payback period
-- Highlight recommended option
+**2. Scenario Optimization Engine**
+- Multi-scenario comparison and ranking
+- Optimization criteria: cost, savings, payback, balanced
+- Recommendation with rationale
+- API: `POST /api/ai-strategy/optimize`
 
-**3. Retrofit Roadmap Generator**
-- Generate phased retrofit plan (Phase 1, 2, 3...)
-- Example phases:
-  - Phase 1: Airtightness improvements
-  - Phase 2: Wall insulation
-  - Phase 3: Ventilation improvements
+**3. Phased Roadmap Generator**
+- Multi-year retrofit roadmap
+- Phase breakdown with milestones
+- Budget distribution
+- API: `POST /api/ai-strategy/roadmap`
+
+### Strategy Output Includes:
+- Executive summary
+- Target performance (EPC, U-value, airtightness)
+- Insulation strategy (walls, roof, floor)
+- Thermal bridge mitigation
+- Airtightness improvements
+- Ventilation strategy
+- Windows and doors specification
+- Energy savings estimation
+- Cost estimates and payback
+- Comfort improvements
+- Implementation phases
+- Risks and considerations
 
 ---
 
-## Phase C: Reports & Project Management (FUTURE)
+## Phase C: Reports & Project Management (UPCOMING)
 
 ### To Implement:
 
 **1. Enhanced Client Report Generator**
-- Professional PDF including:
-  - Building summary
-  - Thermal bridge risks
-  - Condensation and mould risk analysis
-  - Retrofit measures
-  - Scenario comparison
-  - Cost estimates
-  - Payback period
-  - Retrofit work plan
-  - Priority recommendations
+- Professional PDF with all analysis sections
 
 **2. Project & Client Management**
 - Structure: Projects → Buildings → Analyses → Reports
-- Save projects and manage clients
-- Generate multiple reports per project
+
+---
+
+## API Endpoints
+
+### AI Strategy Engine (NEW)
+- `POST /api/ai-strategy/generate` - Generate AI retrofit strategy
+- `POST /api/ai-strategy/optimize` - Find optimal scenario
+- `POST /api/ai-strategy/roadmap` - Generate phased roadmap
+
+### Core Workflow APIs
+- `POST /api/thermal-bridge/analyze-building`
+- `POST /api/risk/comprehensive-assessment`
+- `POST /api/scenarios/compare`
+- `POST /api/work-plan/generate`
 
 ---
 
@@ -116,22 +117,17 @@ Transform RetrofitIQ from a collection of analysis tools into a **complete retro
 ```
 /app/
 ├── backend/
-│   ├── server.py                  # Main API (3900+ lines)
-│   ├── retrofit_work_plan.py      # Work plan generation
-│   ├── thermal_bridge_engine.py   # Psi-value calculations
-│   ├── risk_prediction.py         # Risk assessment
-│   ├── retrofit_measures.py       # Measure library
-│   ├── scenario_comparison.py     # Scenario engine
-│   └── regional_settings.py       # Currency/units
+│   ├── server.py
+│   ├── ai_strategy_engine.py      # NEW: AI Strategy Engine
+│   ├── retrofit_work_plan.py
+│   ├── thermal_bridge_engine.py
+│   ├── risk_prediction.py
+│   ├── scenario_comparison.py
+│   └── retrofit_measures.py
 ├── frontend/
 │   └── src/
 │       └── pages/
-│           ├── Dashboard.jsx      # NEW: Restructured dashboard
-│           ├── ThermalBridgeAnalysis.jsx
-│           ├── RiskAssessment.jsx
-│           ├── ScenarioComparison.jsx
-│           ├── RetrofitWorkPlan.jsx
-│           └── ClientReportGenerator.jsx
+│           └── Dashboard.jsx       # ENHANCED: Workflow system
 ```
 
 ## Test Credentials
@@ -140,11 +136,10 @@ Transform RetrofitIQ from a collection of analysis tools into a **complete retro
 
 ## Technical Stack
 - **Backend:** FastAPI, Python, MongoDB
-- **Frontend:** React, Tailwind CSS, Shadcn/UI, Recharts
-- **Auth:** JWT, Google OAuth 2.0
+- **Frontend:** React, Tailwind CSS, Shadcn/UI
 - **AI:** OpenAI GPT-5.2 (Emergent LLM Key)
 
 ---
 
 ## Last Updated
-March 14, 2026 - Phase A Dashboard Restructure Complete
+March 14, 2026 - Phase A Complete, Phase B In Progress
