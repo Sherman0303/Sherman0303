@@ -166,6 +166,17 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 - Frontend page: `/retrofit-sequencing`
 - Example sequence: Survey → Structural → External Works → Windows → Internal Insulation → Airtightness → Ventilation → Heating → Finishes → Commissioning
 
+### Phase E.4: Digital Twin Dashboard Summary ✅
+- New "Digital Twin Status" section on Dashboard
+- Shows calibration status for each building (Estimated vs Calibrated)
+- Confidence level indicator (45-95% based on data completeness)
+- Visual badges for measurement data availability:
+  - Blower Door test
+  - Thermal imaging
+  - Heat Flux sensor
+  - Site inspection
+- Color-coded confidence: Green (≥75%), Amber (55-75%), Red (<55%)
+
 ### Phase D.7: Building Archetype Integration ✅
 - Connected archetype engine to Building Input form
 - Auto-populates U-values, infiltration, EPC when age/type selected
