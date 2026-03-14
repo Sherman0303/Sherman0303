@@ -177,17 +177,13 @@ Respond in the following JSON format:
         # Set the model to GPT-5.2 for vision capabilities
         client = client.with_model("openai", "gpt-5.2")
         
-        # Create the image content
-        mime_type = f"image/{image_format}"
-        file_content = FileContent(
-            content_type=mime_type,
-            file_content_base64=image_data
-        )
+        # Create the image content using ImageContent class
+        image_content = ImageContent(image_base64=image_data)
         
         # Create the user message with the image
         user_message = UserMessage(
             text=prompt,
-            file_contents=[file_content]
+            images=[image_content]
         )
         
         # Send the message and get response
