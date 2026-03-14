@@ -630,6 +630,8 @@ const Dashboard = () => {
               title="Priority Scoring" description="Cost-benefit ranking" testId="priority-scoring-link" />
             <ToolCard to="/retrofit-sequencing" icon={ListOrdered} iconColor="bg-indigo-500/10 text-indigo-500" 
               title="Sequencing Engine" description="Safe work order planning" testId="sequencing-link" />
+            <ToolCard to="/retrofit-intelligence" icon={Database} iconColor="bg-cyan-500/10 text-cyan-500" 
+              title="Intelligence Database" description="Pattern-based insights" testId="intelligence-link" />
           </div>
         </div>
 
