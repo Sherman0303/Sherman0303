@@ -115,6 +115,7 @@ from site_inspection import (
     AIR_LEAKAGE_LOCATIONS, CONSTRUCTION_OPTIONS, THERMAL_DEFECT_TYPES, INSPECTION_CHECKLIST
 )
 from pdf_report_generator import generate_retrofit_report, generate_quick_summary_report
+from comprehensive_pdf_report import generate_comprehensive_report
 from retrofit_decision_ai import (
     generate_retrofit_recommendation, identify_archetype,
     ARCHETYPE_PATTERNS, MEASURE_DESCRIPTIONS
