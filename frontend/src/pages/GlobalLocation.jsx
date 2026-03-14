@@ -9,46 +9,76 @@ import { ArrowLeft, Globe, Thermometer, Euro, FileText, MapPin } from 'lucide-re
 import axios from 'axios';
 import { API } from '@/App';
 import { toast } from 'sonner';
+import AddressAutocomplete from '@/components/AddressAutocomplete';
 
 const GlobalLocation = () => {
   const [loading, setLoading] = useState(false);
-  const [countries, setCountries] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState('');
   const [city, setCity] = useState('');
+  const [coordinates, setCoordinates] = useState(null);
   const [result, setResult] = useState(null);
-
-  useEffect(() => {
-    loadCountries();
-  }, []);
-
-  const loadCountries = async () => {
-    try {
-      const res = await axios.get(`${API}/global/countries`);
-      setCountries(res.data.countries || []);
-    } catch (e) {
-      console.error('Failed to load countries');
-    }
-  };
 
   const analyzeLocation = async () => {
     if (!selectedCountry || !city) {
-      toast.error('Please enter country and city');
+      toast.error('Please select a location using the search');
       return;
     }
     
     setLoading(true);
     try {
-      const res = await axios.post(`${API}/global/analyze-location`, {
-        country: selectedCountry,
-        city: city
-      });
-      setResult(res.data);
+      // If we have coordinates, use them for more accurate climate data
+      if (coordinates) {
+        const climateRes = await axios.get(`${API}/climate/by-coordinates`, {
+          params: {
+            latitude: coordinates.latitude,
+            longitude: coordinates.longitude
+          }
+        });
+        
+        // Also get the global analysis
+        const analysisRes = await axios.post(`${API}/global/analyze-location`, {
+          country: selectedCountry,
+          city: city,
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude
+        });
+        
+        setResult({
+          ...analysisRes.data,
+          climate: climateRes.data,
+          location: {
+            city: city,
+            country: selectedCountry,
+            coordinates: coordinates
+          }
+        });
+      } else {
+        const res = await axios.post(`${API}/global/analyze-location`, {
+          country: selectedCountry,
+          city: city
+        });
+        setResult(res.data);
+      }
       toast.success('Location analyzed');
     } catch (error) {
       toast.error('Analysis failed');
       console.error(error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAddressSelect = (addressData) => {
+    if (addressData) {
+      setSelectedCountry(addressData.country || '');
+      setCity(addressData.city || '');
+      if (addressData.coordinates) {
+        setCoordinates(addressData.coordinates);
+      }
+    } else {
+      setSelectedCountry('');
+      setCity('');
+      setCoordinates(null);
     }
   };
 
@@ -98,31 +128,25 @@ const GlobalLocation = () => {
               <CardTitle>Enter Location</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label>Country</Label>
-                <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                  <SelectTrigger data-testid="country-select">
-                    <SelectValue placeholder="Select country" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-64">
-                    {countries.map(c => (
-                      <SelectItem key={c} value={c}>{c}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              {/* Global Address Autocomplete */}
+              <AddressAutocomplete
+                label="Search Location"
+                placeholder="Enter city, address, or postcode (worldwide)..."
+                onAddressSelect={handleAddressSelect}
+              />
+              
+              {/* Show selected location details */}
+              {selectedCountry && city && (
+                <div className="p-3 bg-muted/50 rounded-lg text-sm">
+                  <p><strong>Country:</strong> {selectedCountry}</p>
+                  <p><strong>City:</strong> {city}</p>
+                  {coordinates && (
+                    <p><strong>Coordinates:</strong> {coordinates.latitude.toFixed(4)}, {coordinates.longitude.toFixed(4)}</p>
+                  )}
+                </div>
+              )}
 
-              <div className="space-y-2">
-                <Label>City</Label>
-                <Input
-                  value={city}
-                  onChange={e => setCity(e.target.value)}
-                  placeholder="Enter city name"
-                  data-testid="city-input"
-                />
-              </div>
-
-              <Button onClick={analyzeLocation} className="w-full" disabled={loading} data-testid="analyze-btn">
+              <Button onClick={analyzeLocation} className="w-full" disabled={loading || !city} data-testid="analyze-btn">
                 {loading ? 'Analyzing...' : 'Analyze Location'}
               </Button>
 
