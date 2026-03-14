@@ -113,6 +113,7 @@ from site_inspection import (
     get_inspection_summary, get_airtightness_rating, estimate_u_value_from_construction,
     AIR_LEAKAGE_LOCATIONS, CONSTRUCTION_OPTIONS, THERMAL_DEFECT_TYPES, INSPECTION_CHECKLIST
 )
+from pdf_report_generator import generate_retrofit_report, generate_quick_summary_report
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
