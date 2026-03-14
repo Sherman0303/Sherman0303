@@ -319,9 +319,19 @@ def determine_retrofit_sequence(
         ]
     })
     
-    # Calculate total duration
-    total_weeks_min = sum(int(p['duration'].split('-')[0]) for p in sequence_phases)
-    total_weeks_max = sum(int(p['duration'].split('-')[1].split()[0]) for p in sequence_phases)
+    # Calculate total duration - parse duration strings like "1-2 weeks" or "1 week"
+    def parse_duration(duration_str):
+        """Parse duration string and return (min_weeks, max_weeks)"""
+        import re
+        nums = re.findall(r'\d+', duration_str)
+        if len(nums) >= 2:
+            return int(nums[0]), int(nums[1])
+        elif len(nums) == 1:
+            return int(nums[0]), int(nums[0])
+        return 1, 1
+    
+    total_weeks_min = sum(parse_duration(p['duration'])[0] for p in sequence_phases)
+    total_weeks_max = sum(parse_duration(p['duration'])[1] for p in sequence_phases)
     
     return {
         "sequence_id": f"SEQ-{datetime.now().strftime('%Y%m%d%H%M')}",
