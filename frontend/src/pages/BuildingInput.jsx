@@ -523,6 +523,36 @@ const BuildingInput = () => {
 
           {/* Basic Info Tab */}
           <TabsContent value="basic">
+            {/* Quick Start - Building Archetype Selection */}
+            <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/30 mb-6">
+              <CardHeader className="pb-3">
+                <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
+                  <Home className="w-5 h-5 text-primary" />
+                  Quick Start - Select Building Archetype
+                </CardTitle>
+                <CardDescription>Choose a typical UK building type to auto-populate realistic default values</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {Object.entries(BUILDING_ARCHETYPE_PRESETS).map(([id, preset]) => (
+                    <Button
+                      key={id}
+                      variant="outline"
+                      className="h-auto py-3 flex flex-col items-start text-left hover:bg-primary/10 hover:border-primary/50"
+                      onClick={() => applyArchetypePreset(id)}
+                      data-testid={`archetype-${id}`}
+                    >
+                      <span className="font-semibold text-sm">{preset.name}</span>
+                      <span className="text-xs text-muted-foreground mt-1">{preset.description}</span>
+                    </Button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground mt-3">
+                  Selecting an archetype will populate typical values. You can still edit all fields after selection.
+                </p>
+              </CardContent>
+            </Card>
+
             {/* Analysis Mode Selector - Top Priority */}
             <Card className="bg-card border-border mb-6">
               <CardHeader className="pb-3">
