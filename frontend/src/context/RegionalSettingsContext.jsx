@@ -96,9 +96,9 @@ export const useRegionalSettings = () => {
 };
 
 export const RegionalSettingsProvider = ({ children }) => {
-  const [country, setCountry] = useState('');
+  const [country, setCountry] = useState('United Kingdom');
   const [currency, setCurrency] = useState(DEFAULT_CURRENCY);
-  const [unitSystem, setUnitSystem] = useState('metric'); // 'metric', 'imperial', 'mixed'
+  const [unitSystem, setUnitSystem] = useState('mixed'); // 'metric', 'imperial', 'mixed' - UK uses mixed
   const [manualOverride, setManualOverride] = useState(false);
 
   // Update currency when country changes (unless manually overridden)
