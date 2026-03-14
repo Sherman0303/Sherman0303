@@ -83,7 +83,7 @@ async def analyze_thermal_image(
     """
     
     try:
-        from emergentintegrations.llm.chat import LlmChat, UserMessage, FileContent
+        from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
         import uuid
         
         # Build context for the AI
