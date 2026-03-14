@@ -12,8 +12,10 @@ import {
 import axios from 'axios';
 import { API } from '@/App';
 import { toast } from 'sonner';
+import { useRegionalSettings } from '@/context/RegionalSettingsContext';
 
 const CostOptimisation = () => {
+  const { currency, formatCurrency: formatRegionalCurrency } = useRegionalSettings();
   const [loading, setLoading] = useState(false);
   const [templates, setTemplates] = useState([]);
   const [measures, setMeasures] = useState([]);
@@ -25,8 +27,15 @@ const CostOptimisation = () => {
     baseline_energy_kwh_m2: 200,
     year_built: 1970,
     energy_price_kwh: 0.15,
-    currency: 'EUR'
+    currency: 'GBP'
   });
+  
+  // Update currency when regional settings change
+  useEffect(() => {
+    if (currency?.code) {
+      setBuildingData(prev => ({ ...prev, currency: currency.code }));
+    }
+  }, [currency]);
   
   const [selectedScenarios, setSelectedScenarios] = useState(['quick_wins', 'standard_retrofit', 'deep_retrofit']);
   const [selectedMeasures, setSelectedMeasures] = useState([]);
