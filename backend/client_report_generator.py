@@ -276,7 +276,7 @@ def generate_client_report(
         pdf.set_font('Helvetica', '', 10)
         for element, value in u_targets.items():
             pdf.set_x(15)
-            pdf.cell(0, 5, f"• {element.title()}: {value} W/m²K", ln=True)
+            pdf.cell(0, 5, f"- {element.title()}: {value} W/m2K", ln=True)
     
     # Key measures
     pdf.ln(5)
