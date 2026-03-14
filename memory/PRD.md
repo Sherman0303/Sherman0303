@@ -8,24 +8,35 @@ Build a professional web application named **RetrofitIQ** for analyzing existing
 
 ---
 
-## SESSION UPDATE (March 14, 2026) - AI & Address Search Fixes
+## SESSION UPDATE (March 14, 2026) - Google Places & PDF Report
 
-### Issues Fixed:
+### What Was Implemented:
 
-**1. Address Search** ✅
-- **Problem:** "No addresses found" when typing addresses
-- **Root Cause:** Google Places API returns REQUEST_DENIED (API key authorization issue)
-- **Solution:** Added Open-Meteo geocoding fallback that automatically activates
-- **Status:** Working - typing "Manchester" shows 8 location suggestions
+**1. Google Places Autocomplete Enhancement** ✅
+- Enhanced AddressAutocomplete component with UK-optimized search
+- Auto-fills: full address, postcode, city, country, latitude/longitude
+- Country restriction to UK with fallback to global search
+- Visual indicator showing "(powered by Google)" or "(using fallback search)"
+- Fallback to Open-Meteo geocoding if Google Places API unavailable
 
-**2. AI Recommendations Error** ✅
-- **Problem:** `'LlmChat' object has no attribute 'with_timeout'`
-- **Root Cause:** Incorrect API usage in emergentintegrations library
-- **Solution:** 
-  - Removed `.with_timeout()` method call
-  - Fixed `LlmChat` initialization to use correct API
-  - Updated both `server.py` and `ai_retrofit_analysis.py`
-- **Status:** Working - AI returns comprehensive analysis
+**2. Comprehensive PDF Report Generation** ✅
+- New endpoint: `/api/buildings/{building_id}/report/comprehensive-pdf`
+- Client-ready professional PDF report with sections:
+  - Cover page with key performance indicators
+  - Project/Building Information
+  - Building Diagnosis Summary (AI-powered)
+  - Thermal Defects Identified
+  - Blower Door / Airtightness Analysis
+  - Risk Analysis (condensation, mould, thermal bridges)
+  - Recommended Retrofit Plan (prioritized)
+  - Cost Estimates
+  - Expected Energy Improvement / Heat Loss Reduction
+  - Summary & Next Steps with disclaimer
+
+**3. Bug Fixes (by Testing Agent)** ✅
+- Fixed Dashboard.jsx: `building.id` → `building.building_id`
+- Fixed BuildingInput.jsx: undefined array handling
+- Fixed ClientReportGenerator.jsx: localStorage key `token` → `bpd_token`
 
 ---
 
@@ -63,43 +74,64 @@ Analyzes thermal images for defects:
 - Insulation gaps
 - Air leakage indicators
 
+### GET /api/buildings/{building_id}/report/comprehensive-pdf
+Downloads comprehensive PDF report with all analysis sections
+
 ---
 
 ## TESTING STATUS
 
-### Test Report: iteration_15.json
-- **Backend**: 100% (9/9 tests passed)
+### Test Report: iteration_16.json
+- **Backend**: 100% (13/13 tests passed)
 - **Frontend**: 100% (all features verified)
 
-### Verified:
-✅ Address search with Open-Meteo fallback
-✅ AI diagnosis summary returns comprehensive analysis
-✅ AI retrofit priority returns 6 recommendations
-✅ AI thermal image analysis works
-✅ 6-step workflow navigation
-✅ Authentication
+### Verified Features:
+✅ Address autocomplete (Google Places with Open-Meteo fallback)
+✅ Address selection auto-fills city, country, postcode, coordinates
+✅ PDF Report downloads successfully with all sections
+✅ Login flow
+✅ Building workflow navigation (6 steps)
+✅ Currency display (£ for UK, lei for Romania)
+✅ Dashboard building links working
 
 ---
 
 ## GOOGLE PLACES API NOTE
 
-The Google Places API key (`AIzaSyDi9p3eQk5TkWT5USxMcHM2A_upK9OleRo`) returns `REQUEST_DENIED`. To enable:
+**Current Status:** The API is returning `REQUEST_DENIED`. User confirmed they enabled it - may need additional configuration:
 
-1. Go to Google Cloud Console
-2. Enable "Places API" (not just Maps JavaScript API)
-3. Ensure billing is enabled on the project
-4. Regenerate API key with Places API access
+1. Ensure "Places API" (not just "Maps JavaScript API") is enabled
+2. Verify billing is enabled on the project
+3. Check API key restrictions (HTTP referrers, IP addresses)
+4. The preview domain may need to be whitelisted
 
-**Workaround:** Open-Meteo geocoding fallback works automatically and provides location search functionality.
+**Workaround:** Open-Meteo geocoding fallback works automatically and provides UK-optimized location search.
+
+---
+
+## UPCOMING TASKS
+
+### P1 - High Priority
+- **AI Thermal Image Analysis**: Build backend logic to analyze uploaded thermal images via AI
+- **Retrofit Cost & Payback Analysis**: Detailed cost breakdown with ROI calculations
+
+### P2 - Medium Priority
+- **Refactor Monolithic server.py**: Break into domain-specific routers
+- **Group Materials Library**: Enhance materials database UI with categories
 
 ---
 
 ## CREDENTIALS
 - **Test Account**: test@retrofitiq.com / Test123!
-- **Google Places API**: AIzaSyDi9p3eQk5TkWT5USxMcHM2A_upK9OleRo (needs Places API enabled)
-- **Emergent LLM Key**: sk-emergent-eB4EdEa1d95E26e46B
+- **Google Places API**: User's API key (needs Places API enabled)
+- **Emergent LLM Key**: Used for AI-powered analysis
 
 ---
 
-## LAST UPDATED
-March 14, 2026 - AI integration fix (LlmChat API), Address search fallback
+## KEY FILES
+- `/app/frontend/src/components/AddressAutocomplete.jsx` - Address search
+- `/app/frontend/src/pages/BuildingInput.jsx` - Building form
+- `/app/frontend/src/pages/ClientReportGenerator.jsx` - PDF report UI
+- `/app/backend/comprehensive_pdf_report.py` - PDF generation logic
+- `/app/backend/ai_retrofit_analysis.py` - AI analysis module
+- `/app/backend/server.py` - Main API endpoints
