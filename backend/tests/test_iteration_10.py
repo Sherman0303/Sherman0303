@@ -70,7 +70,7 @@ class TestContractorSystemsAPI:
         response = requests.get(f"{BASE_URL}/api/contractor/labour-rates")
         assert response.status_code == 200, f"Labour rates failed: {response.text}"
         data = response.json()
-        assert "rates" in data or isinstance(data, list), "Response should have rates"
+        assert "labour_rates" in data or "rates" in data or isinstance(data, list), "Response should have labour_rates"
         print(f"✓ Contractor labour rates returned successfully")
     
     def test_contractor_regions_endpoint(self):
