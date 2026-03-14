@@ -10,8 +10,19 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
-# Emergent LLM Key for AI vision analysis
-EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
+
+def get_emergent_key():
+    """Get the Emergent LLM key at runtime"""
+    key = os.environ.get('EMERGENT_LLM_KEY')
+    if not key:
+        # Try loading from .env file if not in environment
+        try:
+            from dotenv import load_dotenv
+            load_dotenv()
+            key = os.environ.get('EMERGENT_LLM_KEY')
+        except:
+            pass
+    return key
 
 
 @dataclass
