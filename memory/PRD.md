@@ -1,129 +1,118 @@
 # RetrofitIQ - Product Requirements Document
 
-## Project Overview
-RetrofitIQ is a professional web application for analyzing existing buildings and generating realistic retrofit solutions based on building physics calculations, real-world measurements, and AI-driven advice.
+## Original Problem Statement
+Build a professional web application named **RetrofitIQ** for analyzing existing buildings and generating realistic retrofit solutions based on building physics calculations, real-world measurements, and AI-driven advice.
 
-**Status: READY FOR DEPLOYMENT** ✅
+## Core Features (Completed)
 
-## Tech Stack
-- **Frontend:** React, JavaScript, Tailwind CSS, Shadcn/UI, Recharts
-- **Backend:** FastAPI, Python, MongoDB (via motor)
-- **Authentication:** JWT + Google OAuth 2.0 (Emergent-managed)
-- **Integrations:** OpenAI GPT-5.2 (AI Advisor), Open-Meteo API (global climate data), FPDF2 (PDF reports)
+### Authentication
+- ✅ JWT-based custom authentication
+- ✅ Emergent-managed Google OAuth 2.0
 
----
+### Building Analysis Engines
+- ✅ Quick Building Diagnostic Engine
+- ✅ Detailed Building Analysis (heat loss, U-values, condensation)
+- ✅ Wall Assembly Builder with materials database
+- ✅ Measurement Calibration Engine (blower door tests)
+- ✅ AI Retrofit Advisor (OpenAI GPT-5.2)
+- ✅ Thermal Image Upload and Analysis
+- ✅ Construction Detail Generator
+- ✅ Retrofit Scenario Comparison & Roadmap Planner
+- ✅ PDF Report Export (quick & detailed)
+- ✅ Retrofit Grant/Regulation Checker
+- ✅ Comfort, Health & Moisture Simulators
+- ✅ Retrofit Cost Intelligence Engine
+- ✅ Embodied Carbon Calculator
+- ✅ Digital Twin for scenario simulation
+- ✅ Dynamic Retrofit Optimisation Engine
+- ✅ Retrofit Solutions Marketplace
 
-## Implementation Status (All Complete)
+### Phase 4 Modules (Completed - March 2026)
+- ✅ Global Location Engine (204 countries worldwide)
+- ✅ On-Site Survey Mode (mobile-first inspection UI)
+- ✅ Client Report Generator (professional PDF reports)
+- ✅ Airtightness & Ventilation Advisor
 
-### ✅ Core Infrastructure
-- JWT Authentication with registration/login
-- Google OAuth 2.0 social login
-- MongoDB database
-- Project/Building CRUD operations
+### Usability Improvements (Completed - March 2026)
+- ✅ Automatic currency selection by country
+- ✅ Automatic volume calculation (floor area × height × floors)
+- ✅ Address autocomplete with geocoding
+- ✅ Unit system adaptation (metric/imperial)
+- ✅ Regional settings API
 
-### ✅ Analysis Tools
-- Quick Building Diagnostic Engine
-- Wall Assembly Builder with U-value calculator
-- Construction Details Generator
-- Thermal Image Upload & Analysis
-- Measurement Calibration Engine
+## Technical Stack
+- **Backend:** FastAPI, Python, MongoDB (motor)
+- **Frontend:** React, Tailwind CSS, Shadcn/UI
+- **Auth:** JWT, Google OAuth 2.0
+- **AI:** OpenAI GPT-5.2 (via Emergent LLM Key)
+- **APIs:** Open-Meteo (climate/geocoding), ExchangeRate-API
+- **PDF:** fpdf2
 
-### ✅ Simulation & Planning
-- Retrofit Roadmap Generator
-- Building Digital Twin (scenario comparison)
-- Dynamic Retrofit Optimizer
-- Comfort & Health Impact Simulator
-- Condensation/Moisture Simulation
+## Architecture
 
-### ✅ Cost & Environmental
-- Cost Intelligence Engine (global pricing)
-- Embodied Carbon Calculator
-- Retrofit Grant & Regulation Checker
+```
+/app/
+├── backend/
+│   ├── server.py           # Main API (needs refactoring)
+│   ├── regional_settings.py # NEW: Currency, units, conversions
+│   ├── thermal_analysis.py
+│   ├── global_location.py
+│   ├── survey_mode.py
+│   ├── report_generator.py
+│   ├── ventilation_advisor.py
+│   └── ... (other modules)
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── AddressAutocomplete.jsx  # NEW
+│   │   │   └── ui/
+│   │   ├── context/
+│   │   │   └── RegionalSettingsContext.jsx  # NEW
+│   │   └── pages/
+│   │       ├── OnSiteSurvey.jsx          # NEW
+│   │       ├── ClientReportGenerator.jsx  # NEW
+│   │       └── ... (all pages)
+```
 
-### ✅ Global Support
-- Global Location Engine (109 countries)
-- Climate data via Open-Meteo API
-- Regional cost indexes and regulations
-- Climate-adjusted performance targets
+## API Endpoints
 
-### ✅ Professional Tools
-- Solutions Marketplace (20+ products)
-- Airtightness & Ventilation Advisor
-- Professional Client Report Generator (PDF)
-- On-Site Survey Mode (backend ready)
+### Regional Settings (NEW)
+- `GET /api/regional/currency/{country}` - Get currency info
+- `GET /api/regional/settings/{country}` - Full regional settings
+- `GET /api/regional/currencies` - List all currencies
+- `POST /api/regional/calculate-volume` - Volume calculation
+- `POST /api/regional/convert` - Unit conversions
 
----
+### Global Location
+- `GET /api/global/countries` - 204 countries
+- `POST /api/global/analyze-location` - Location + climate data
 
-## Available Modules (17 Total)
+## Prioritized Backlog
 
-| Module | Route | Description |
-|--------|-------|-------------|
-| Quick Diagnostic | `/quick-diagnostic` | Instant building assessment |
-| Wall Assembly | `/wall-assembly` | U-value calculator |
-| Construction Details | `/construction-details` | Thermal bridge solutions |
-| Grant Checker | `/grants` | Government funding |
-| Comfort Simulator | `/comfort` | Health impact analysis |
-| Moisture Simulation | `/moisture` | Condensation risk |
-| Thermal Analysis | `/thermal-analysis` | Thermal image defects |
-| Calibration Engine | `/calibration` | Real measurement calibration |
-| Retrofit Roadmap | `/retrofit-roadmap` | Phased upgrade planning |
-| Cost Intelligence | `/cost-intelligence` | Global cost estimates |
-| Solutions Marketplace | `/solutions` | Professional products |
-| Digital Twin | `/digital-twin` | Building simulation |
-| Retrofit Optimizer | `/optimizer` | Optimal strategy finder |
-| Embodied Carbon | `/embodied-carbon` | Material carbon analysis |
-| Global Location | `/global-location` | Worldwide climate data |
-| Ventilation Advisor | `/ventilation` | Airtightness & MVHR |
+### P0 - Next Sprint (Technical Modules)
+1. Thermal Bridge / Psi-Value Junction Engine
+2. Airtightness Strategy & Leakage Map
+3. Retrofit Scenario Comparison Engine
+4. FLIR + Blower Door Diagnostic Integration
+5. Retrofit Work Plan Engine
 
----
+### P1 - Technical Debt
+1. Refactor server.py into routers/ structure
+2. Move Pydantic models to models/ directory
 
-## Deployment Checklist ✅
+### P2 - UI Enhancements
+1. Result Overview Cards (Performance Score, EPC, risks)
+2. Structured Workflow Navigation (Survey → Analysis → Planning → Reporting)
+3. Dedicated Project Page with tabs
 
-- [x] All environment variables in .env files
-- [x] No hardcoded credentials or URLs
-- [x] CORS configured for production
-- [x] MongoDB connection via environment variable
-- [x] Dependencies in requirements.txt
-- [x] Frontend build configuration correct
-- [x] Supervisor configuration valid
-- [x] All 35+ backend tests passing
-- [x] All frontend pages functional
-
----
+### P3 - Future
+1. Enhanced Materials Database (real data)
+2. Economic Retrofit Simulator
+3. Portfolio Cost Dashboard
 
 ## Test Credentials
-- Email: test@retrofitiq.com
-- Password: Test123!
+- **Email:** test@retrofitiq.com
+- **Password:** Test123!
 
----
-
-## Future Enhancements (Post-Deployment)
-
-### Phase 5 - Professional Workflow
-- [ ] On-Site Survey Mode (frontend UI)
-- [ ] Client Report Generator (frontend UI)
-- [ ] Multi-user project collaboration
-
-### Phase 6 - Advanced Features
-- [ ] Thermal image visual highlighting (OpenCV)
-- [ ] 3D building viewer
-- [ ] BIM/IFC file import
-
-### Phase 7 - Passive House
-- [ ] Passive House compliance checker
-- [ ] EnerPHit retrofit pathway
-- [ ] PHPP export compatibility
-
----
-
-## Change Log
-
-### December 2025 (Current Session)
-- Implemented Global Location Engine (109 countries, Open-Meteo integration)
-- Implemented Ventilation Advisor (blower door analysis, MVHR recommendations)
-- Implemented On-Site Survey Mode (backend)
-- Implemented Client Report Generator (PDF reports)
-- Added Cost Intelligence, Digital Twin, Optimizer, Embodied Carbon
-- Added Solutions Marketplace with 20+ products
-- All modules tested and verified
-- Deployment preparation completed - READY FOR PRODUCTION
+## Last Updated
+March 14, 2026
