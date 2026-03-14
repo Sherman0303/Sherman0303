@@ -100,6 +100,12 @@ from cost_optimisation import (
     get_available_measures as get_cost_measures,
     get_scenario_templates
 )
+from contractor_database import (
+    get_all_materials, get_materials_by_category, get_material_by_id,
+    get_all_system_assemblies, get_systems_by_category,
+    get_labour_rates_dict, get_available_regions, get_available_categories,
+    calculate_system_cost, calculate_full_retrofit_estimate
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
