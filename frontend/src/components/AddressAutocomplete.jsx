@@ -394,8 +394,11 @@ const AddressAutocomplete = ({
       {label && (
         <Label className="mb-2 block">
           {label}
-          {useGoogleApi && googleLoaded && (
-            <span className="ml-2 text-xs text-muted-foreground">(powered by Google)</span>
+          {apiStatus === 'google' && (
+            <span className="ml-2 text-xs text-green-600 font-medium">(powered by Google)</span>
+          )}
+          {apiStatus === 'fallback' && (
+            <span className="ml-2 text-xs text-amber-600">(using fallback search)</span>
           )}
         </Label>
       )}
