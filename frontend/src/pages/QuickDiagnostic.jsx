@@ -5,10 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Building2, ArrowLeft, Zap, Home, AlertTriangle, TrendingUp, ChevronRight, FileDown } from 'lucide-react';
+import { Building2, ArrowLeft, Zap, Home, AlertTriangle, TrendingUp, ChevronRight, FileDown, MapPin } from 'lucide-react';
 import axios from 'axios';
 import { API } from '@/App';
 import { toast } from 'sonner';
+import AddressAutocomplete from '@/components/AddressAutocomplete';
 
 const WALL_TYPES = [
   { id: 'solid_brick', name: 'Solid Brick Wall', description: '225mm+ solid masonry' },
@@ -37,13 +38,20 @@ const COUNTRIES = [
   { code: 'NL', name: 'Netherlands' }
 ];
 
+// Google Places API key from environment
+const googleApiKey = process.env.REACT_APP_GOOGLE_PLACES_API_KEY || null;
+
 const QuickDiagnostic = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [coordinates, setCoordinates] = useState({ latitude: null, longitude: null });
   const [formData, setFormData] = useState({
     city: '',
     country: 'GB',
+    postcode: '',
+    latitude: null,
+    longitude: null,
     building_type: '',
     year_built: '',
     floor_area_m2: '',
