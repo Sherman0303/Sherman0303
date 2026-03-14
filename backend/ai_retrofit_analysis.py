@@ -363,9 +363,7 @@ async def generate_ai_diagnosis_summary(
     Generate AI-powered diagnostic summary combining all available data.
     """
     try:
-        from emergentintegrations.llm.chat import chat, Message, Model
-        
-        emergent_key = os.environ.get('EMERGENT_MODEL_API_KEY')
+        emergent_key = os.environ.get('EMERGENT_MODEL_API_KEY') or os.environ.get('EMERGENT_LLM_KEY')
         
         # Build context
         context = f"""
