@@ -48,6 +48,7 @@ import RetrofitPriorityScoring from "@/pages/RetrofitPriorityScoring";
 import ThermalDefectMapping from "@/pages/ThermalDefectMapping";
 import PerformancePathways from "@/pages/PerformancePathways";
 import RetrofitSequencing from "@/pages/RetrofitSequencing";
+import RetrofitIntelligence from "@/pages/RetrofitIntelligence";
 import { RegionalSettingsProvider } from "@/context/RegionalSettingsContext";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
