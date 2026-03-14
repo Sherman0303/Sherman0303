@@ -6,6 +6,59 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime, timezone
 import io
 import base64
+import re
+
+
+def sanitize_text(text: str) -> str:
+    """Remove or replace characters not supported by Helvetica font"""
+    if not text:
+        return ""
+    
+    # Replace common problematic characters
+    replacements = {
+        '•': '-',
+        '–': '-',
+        '—': '-',
+        '■': '|',
+        '□': '|',
+        '▪': '|',
+        '▫': '|',
+        '≈': '~',
+        '≤': '<=',
+        '≥': '>=',
+        '°': 'deg',
+        '±': '+/-',
+        '²': '2',
+        '³': '3',
+        '×': 'x',
+        '÷': '/',
+        '→': '->',
+        '←': '<-',
+        '↑': '^',
+        '↓': 'v',
+        '∆': 'delta',
+        '∞': 'inf',
+        '€': 'EUR',
+        '£': 'GBP',
+        ''': "'",
+        ''': "'",
+        '"': '"',
+        '"': '"',
+        '…': '...',
+        '\u2018': "'",
+        '\u2019': "'",
+        '\u201c': '"',
+        '\u201d': '"',
+    }
+    
+    for char, replacement in replacements.items():
+        text = text.replace(char, replacement)
+    
+    # Remove any remaining non-ASCII characters
+    text = text.encode('ascii', 'replace').decode('ascii')
+    text = text.replace('?', '')  # Remove replacement characters
+    
+    return text
 
 
 class ComprehensiveRetrofitPDF(FPDF):
