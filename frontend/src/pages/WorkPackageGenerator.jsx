@@ -11,9 +11,10 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { 
   ArrowLeft, Hammer, Package, Calculator, Clock, Users, 
-  AlertTriangle, Download, Plus, Trash2, FileText, Building2
+  AlertTriangle, Download, Plus, Trash2, FileText, Building2, MapPin
 } from 'lucide-react';
 import { toast } from 'sonner';
+import AddressAutocomplete from '@/components/AddressAutocomplete';
 
 const AVAILABLE_MEASURES = [
   { id: 'external_wall_insulation_eps', name: 'External Wall Insulation (EPS)', unit: 'm²' },
@@ -37,6 +38,13 @@ const WorkPackageGenerator = () => {
   const { token } = useAuth();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [locationData, setLocationData] = useState({
+    address: '',
+    city: '',
+    country: '',
+    postcode: '',
+    coordinates: { latitude: null, longitude: null }
+  });
   
   // Building data
   const [buildingData, setBuildingData] = useState({
@@ -48,6 +56,31 @@ const WorkPackageGenerator = () => {
     year_built: 1970,
     windows: Array(8).fill({ orientation: 'N', area_m2: 1.5 })
   });
+  
+  // Handle address selection from AddressAutocomplete
+  const handleAddressSelect = (addressData) => {
+    if (addressData) {
+      setLocationData({
+        address: addressData.address || '',
+        city: addressData.city || '',
+        country: addressData.country || '',
+        postcode: addressData.postcode || '',
+        coordinates: addressData.coordinates || { latitude: null, longitude: null }
+      });
+      setBuildingData(prev => ({
+        ...prev,
+        address: addressData.address || ''
+      }));
+    } else {
+      setLocationData({
+        address: '',
+        city: '',
+        country: '',
+        postcode: '',
+        coordinates: { latitude: null, longitude: null }
+      });
+    }
+  };
   
   // Selected measures
   const [selectedMeasures, setSelectedMeasures] = useState([]);
@@ -159,15 +192,31 @@ const WorkPackageGenerator = () => {
               </CardHeader>
               <CardContent>
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Address</Label>
-                    <Input
-                      value={buildingData.address}
-                      onChange={(e) => setBuildingData({ ...buildingData, address: e.target.value })}
-                      placeholder="Building address"
-                      data-testid="building-address"
+                  <div className="md:col-span-2 space-y-2">
+                    <AddressAutocomplete
+                      label="Building Address"
+                      placeholder="Start typing address, city or postcode..."
+                      onAddressSelect={handleAddressSelect}
+                      data-testid="building-address-autocomplete"
                     />
                   </div>
+                  
+                  {/* Show captured location details */}
+                  {locationData.coordinates.latitude && locationData.coordinates.longitude && (
+                    <div className="md:col-span-2 p-3 bg-green-500/10 rounded-lg border border-green-500/20 text-sm">
+                      <div className="flex items-center gap-2 text-green-500 mb-1">
+                        <MapPin className="w-4 h-4" />
+                        <span className="font-medium">Location Captured</span>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-muted-foreground">
+                        <span>Address: {locationData.address || '-'}</span>
+                        <span>City: {locationData.city || '-'}</span>
+                        <span>Country: {locationData.country || '-'}</span>
+                        <span>Postcode: {locationData.postcode || '-'}</span>
+                      </div>
+                    </div>
+                  )}
+                  
                   <div className="space-y-2">
                     <Label>Year Built</Label>
                     <Input
