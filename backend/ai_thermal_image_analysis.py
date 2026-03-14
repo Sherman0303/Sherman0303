@@ -175,7 +175,7 @@ Respond in the following JSON format:
         )
         
         # Send the message and get response
-        response = client.send_message(user_message)
+        response = await client.send_message(user_message)
         
         # Parse the JSON response
         import json
