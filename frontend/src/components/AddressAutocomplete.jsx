@@ -75,7 +75,8 @@ const AddressAutocomplete = ({
       {
         input: query,
         sessionToken: sessionToken.current,
-        types: ['address', 'geocode']
+        types: ['address', 'geocode'],
+        componentRestrictions: { country: 'gb' } // Prioritize UK addresses
       },
       (predictions, status) => {
         setLoading(false);
@@ -91,7 +92,29 @@ const AddressAutocomplete = ({
           }));
           setSuggestions(formatted);
         } else {
-          setSuggestions([]);
+          // Try without country restriction if no UK results
+          autocompleteService.current.getPlacePredictions(
+            {
+              input: query,
+              sessionToken: sessionToken.current,
+              types: ['address', 'geocode']
+            },
+            (fallbackPredictions, fallbackStatus) => {
+              if (fallbackStatus === window.google.maps.places.PlacesServiceStatus.OK && fallbackPredictions) {
+                const formatted = fallbackPredictions.map(prediction => ({
+                  id: prediction.place_id,
+                  placeId: prediction.place_id,
+                  name: prediction.structured_formatting?.main_text || prediction.description.split(',')[0],
+                  fullAddress: prediction.description,
+                  secondary: prediction.structured_formatting?.secondary_text || '',
+                  source: 'google'
+                }));
+                setSuggestions(formatted);
+              } else {
+                setSuggestions([]);
+              }
+            }
+          );
         }
       }
     );
