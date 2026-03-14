@@ -158,34 +158,86 @@ REGIONAL_REGULATIONS = {
 }
 
 
+# Country name aliases for better geocoding matching
+COUNTRY_ALIASES = {
+    "UK": "United Kingdom",
+    "USA": "United States",
+    "UAE": "United Arab Emirates",
+    "Czech Republic": "Czechia",
+    "Czechia": "Czech Republic",
+    "South Korea": "Korea",
+    "North Korea": "Korea",
+}
+
 async def geocode_location(city: str, country: str) -> Dict[str, Any]:
     """Get coordinates for a city using Open-Meteo geocoding API"""
+    # Normalize country name for matching
+    country_normalized = country.strip()
+    country_aliases = [country_normalized]
+    
+    # Add aliases for country name matching
+    if country_normalized in COUNTRY_ALIASES:
+        country_aliases.append(COUNTRY_ALIASES[country_normalized])
+    # Reverse lookup
+    for alias, full_name in COUNTRY_ALIASES.items():
+        if full_name.lower() == country_normalized.lower():
+            country_aliases.append(alias)
+    
     try:
         async with httpx.AsyncClient(timeout=10) as client:
+            # First try: search with city name and country combined
+            search_query = f"{city}"
             response = await client.get(
                 "https://geocoding-api.open-meteo.com/v1/search",
-                params={"name": city, "count": 5, "language": "en", "format": "json"}
+                params={"name": search_query, "count": 10, "language": "en", "format": "json"}
             )
             
             if response.status_code == 200:
                 data = response.json()
                 results = data.get("results", [])
                 
-                # Try to find matching country
+                # Try to find matching country (check all aliases)
                 for result in results:
-                    if result.get("country", "").lower() == country.lower():
+                    result_country = result.get("country", "").lower()
+                    for alias in country_aliases:
+                        if alias.lower() == result_country or alias.lower() in result_country:
+                            return {
+                                "found": True,
+                                "latitude": result["latitude"],
+                                "longitude": result["longitude"],
+                                "name": result.get("name"),
+                                "country": result.get("country"),
+                                "admin1": result.get("admin1"),  # State/region
+                                "timezone": result.get("timezone"),
+                                "population": result.get("population", 0)
+                            }
+                
+                # Second try: search with "city, country" format
+                search_query_full = f"{city}, {country}"
+                response2 = await client.get(
+                    "https://geocoding-api.open-meteo.com/v1/search",
+                    params={"name": search_query_full, "count": 5, "language": "en", "format": "json"}
+                )
+                
+                if response2.status_code == 200:
+                    data2 = response2.json()
+                    results2 = data2.get("results", [])
+                    
+                    if results2:
+                        # Return first result from combined search
+                        result = results2[0]
                         return {
                             "found": True,
                             "latitude": result["latitude"],
                             "longitude": result["longitude"],
                             "name": result.get("name"),
                             "country": result.get("country"),
-                            "admin1": result.get("admin1"),  # State/region
+                            "admin1": result.get("admin1"),
                             "timezone": result.get("timezone"),
                             "population": result.get("population", 0)
                         }
                 
-                # If no country match, return first result
+                # Fallback: Return first result from original search but flag it
                 if results:
                     result = results[0]
                     return {
@@ -196,7 +248,8 @@ async def geocode_location(city: str, country: str) -> Dict[str, Any]:
                         "country": result.get("country"),
                         "admin1": result.get("admin1"),
                         "timezone": result.get("timezone"),
-                        "population": result.get("population", 0)
+                        "population": result.get("population", 0),
+                        "country_mismatch": True  # Flag that country might not match
                     }
     except Exception as e:
         print(f"Geocoding error: {e}")
