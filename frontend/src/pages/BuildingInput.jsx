@@ -10,11 +10,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Building2, ArrowLeft, Save, Plus, Trash2, MapPin, 
-  Thermometer, Wind, Sun, Droplets, Home, Layers, Calculator
+  Thermometer, Wind, Sun, Droplets, Home, Layers, Calculator, Target
 } from 'lucide-react';
 import { toast } from 'sonner';
 import AddressAutocomplete from '@/components/AddressAutocomplete';
 import MapDisplay from '@/components/MapDisplay';
+import AnalysisModeSelector, { AccuracyLevelDisplay, MeasurementDataStatus } from '@/components/AnalysisModeSelector';
 import { useRegionalSettings } from '@/context/RegionalSettingsContext';
 
 const BuildingInput = () => {
@@ -29,10 +30,14 @@ const BuildingInput = () => {
   const [ceilingHeight, setCeilingHeight] = useState(2.5);
   const [numFloors, setNumFloors] = useState(2);
   const [coordinates, setCoordinates] = useState({ latitude: null, longitude: null });
+  const [analysisMode, setAnalysisMode] = useState('estimated');
+  const [hasMeasurements, setHasMeasurements] = useState(false);
   const displayUnits = getDisplayUnits();
 
   const [formData, setFormData] = useState({
     name: '',
+    address: '',
+    postcode: '',
     country: '',
     city: '',
     building_type: 'residential',
@@ -54,11 +59,13 @@ const BuildingInput = () => {
       { orientation: 'E', area_m2: 3, u_value: 2.8, g_value: 0.6, frame_type: 'Timber' },
       { orientation: 'W', area_m2: 3, u_value: 2.8, g_value: 0.6, frame_type: 'Timber' }
     ],
-    airtightness_ach50: 10,
+    airtightness_ach50: null,
+    blower_door_measured: false,
     heat_flux_u_value: null,
     indoor_temp_setpoint: 20,
     ventilation_type: 'natural',
-    ventilation_rate: 0.5
+    ventilation_rate: 0.5,
+    analysis_mode: 'estimated'
   });
 
   useEffect(() => {
