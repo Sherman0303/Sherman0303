@@ -4604,6 +4604,109 @@ async def get_intelligence_archetypes():
     return {"archetypes": archetypes, "total": sum(archetypes.values())}
 
 # =============================================================================
+# API ENDPOINTS - COST OPTIMISATION ENGINE
+# =============================================================================
+
+class SimulationRequest(BaseModel):
+    scenario_template: str
+    floor_area_m2: float = 100
+    wall_area_m2: Optional[float] = None
+    window_area_m2: Optional[float] = None
+    roof_area_m2: Optional[float] = None
+    baseline_energy_kwh_m2: float = 200
+    year_built: int = 1970
+    energy_price_kwh: float = 0.15
+    currency: str = "EUR"
+
+@api_router.post("/cost-optimisation/simulate")
+async def simulate_scenario(request: SimulationRequest):
+    """Simulate a predefined retrofit scenario"""
+    building_data = {
+        "floor_area_m2": request.floor_area_m2,
+        "wall_area_m2": request.wall_area_m2,
+        "window_area_m2": request.window_area_m2,
+        "roof_area_m2": request.roof_area_m2,
+        "baseline_energy_kwh_m2": request.baseline_energy_kwh_m2,
+        "year_built": request.year_built
+    }
+    return simulate_retrofit_scenario(
+        request.scenario_template,
+        building_data,
+        request.energy_price_kwh,
+        request.currency
+    )
+
+class CustomSimulationRequest(BaseModel):
+    measures: List[str]
+    scenario_name: str = "Custom Scenario"
+    floor_area_m2: float = 100
+    wall_area_m2: Optional[float] = None
+    window_area_m2: Optional[float] = None
+    roof_area_m2: Optional[float] = None
+    baseline_energy_kwh_m2: float = 200
+    year_built: int = 1970
+    energy_price_kwh: float = 0.15
+    currency: str = "EUR"
+
+@api_router.post("/cost-optimisation/simulate-custom")
+async def simulate_custom(request: CustomSimulationRequest):
+    """Simulate a custom combination of measures"""
+    building_data = {
+        "floor_area_m2": request.floor_area_m2,
+        "wall_area_m2": request.wall_area_m2,
+        "window_area_m2": request.window_area_m2,
+        "roof_area_m2": request.roof_area_m2,
+        "baseline_energy_kwh_m2": request.baseline_energy_kwh_m2,
+        "year_built": request.year_built
+    }
+    return simulate_custom_scenario(
+        request.measures,
+        building_data,
+        request.scenario_name,
+        request.energy_price_kwh,
+        request.currency
+    )
+
+class CompareRequest(BaseModel):
+    scenarios: Optional[List[str]] = None
+    floor_area_m2: float = 100
+    wall_area_m2: Optional[float] = None
+    window_area_m2: Optional[float] = None
+    roof_area_m2: Optional[float] = None
+    baseline_energy_kwh_m2: float = 200
+    year_built: int = 1970
+    energy_price_kwh: float = 0.15
+    currency: str = "EUR"
+
+@api_router.post("/cost-optimisation/compare")
+async def compare_scenarios_api(request: CompareRequest):
+    """Compare multiple retrofit scenarios"""
+    building_data = {
+        "floor_area_m2": request.floor_area_m2,
+        "wall_area_m2": request.wall_area_m2,
+        "window_area_m2": request.window_area_m2,
+        "roof_area_m2": request.roof_area_m2,
+        "baseline_energy_kwh_m2": request.baseline_energy_kwh_m2,
+        "year_built": request.year_built
+    }
+    return compare_cost_scenarios(
+        building_data,
+        request.scenarios,
+        request.energy_price_kwh,
+        request.currency
+    )
+
+@api_router.get("/cost-optimisation/measures")
+async def get_measures():
+    """Get all available retrofit measures with costs"""
+    return {"measures": get_cost_measures()}
+
+@api_router.get("/cost-optimisation/templates")
+async def get_templates():
+    """Get predefined scenario templates"""
+    return {"templates": get_scenario_templates()}
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
