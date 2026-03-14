@@ -159,12 +159,17 @@ Respond in the following JSON format:
     "blower_door_correlation": "explanation if ACH50 provided" or null
 }}"""
 
+        # Get the API key
+        api_key = get_emergent_key()
+        if not api_key:
+            raise ValueError("EMERGENT_LLM_KEY not found in environment")
+        
         # Create the LLM client with a unique session ID
         session_id = str(uuid.uuid4())
         system_message = "You are an expert building thermographer and retrofit consultant. Analyze thermal images to identify building defects and provide actionable retrofit recommendations."
         
         client = LlmChat(
-            api_key=EMERGENT_LLM_KEY,
+            api_key=api_key,
             session_id=session_id,
             system_message=system_message
         )
