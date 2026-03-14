@@ -652,6 +652,83 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {/* Digital Twin Summary */}
+        {buildings.length > 0 && (
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-1 h-6 bg-indigo-500 rounded-full"></div>
+              <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
+                Digital Twin Status
+              </h2>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              Calibration quality of your building models
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {buildings.slice(0, 8).map((building) => {
+                const inputData = building.input_data || {};
+                const calibration = building.calibration || {};
+                const hasBlowerDoor = inputData.airtightness_ach50 > 0 || inputData.blower_door_measured;
+                const hasThermalImaging = inputData.has_thermal_imaging;
+                const hasHeatFlux = inputData.heat_flux_u_value > 0;
+                const hasSiteInspection = inputData.has_site_inspection;
+                const analysisMode = inputData.analysis_mode || 'estimated';
+                
+                // Calculate confidence level based on available data
+                let confidence = 45;
+                let measurementCount = 0;
+                if (hasBlowerDoor) { confidence += 20; measurementCount++; }
+                if (hasThermalImaging) { confidence += 10; measurementCount++; }
+                if (hasHeatFlux) { confidence += 15; measurementCount++; }
+                if (hasSiteInspection) { confidence += 5; measurementCount++; }
+                confidence = Math.min(confidence, 95);
+                
+                const isCalibrated = analysisMode === 'measurement_based' || measurementCount > 0;
+                const confidenceColor = confidence >= 75 ? 'text-emerald-500' : confidence >= 55 ? 'text-amber-500' : 'text-red-500';
+                const statusColor = isCalibrated ? 'bg-emerald-500' : 'bg-amber-500';
+                
+                return (
+                  <Card key={building.id} className="bg-card border-border hover:border-primary/30 transition-colors">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-sm truncate">{building.name || 'Unnamed'}</h4>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className={`w-2 h-2 rounded-full ${statusColor}`}></span>
+                            <span className="text-xs text-muted-foreground">
+                              {isCalibrated ? 'Calibrated' : 'Estimated'}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className={`text-lg font-bold ${confidenceColor}`}>{confidence}%</div>
+                          <div className="text-[10px] text-muted-foreground">confidence</div>
+                        </div>
+                      </div>
+                      
+                      {/* Measurement indicators */}
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <div className={`px-1.5 py-0.5 rounded text-[10px] ${hasBlowerDoor ? 'bg-emerald-500/20 text-emerald-500' : 'bg-muted text-muted-foreground'}`}>
+                          Blower Door
+                        </div>
+                        <div className={`px-1.5 py-0.5 rounded text-[10px] ${hasThermalImaging ? 'bg-emerald-500/20 text-emerald-500' : 'bg-muted text-muted-foreground'}`}>
+                          Thermal
+                        </div>
+                        <div className={`px-1.5 py-0.5 rounded text-[10px] ${hasHeatFlux ? 'bg-emerald-500/20 text-emerald-500' : 'bg-muted text-muted-foreground'}`}>
+                          Heat Flux
+                        </div>
+                        <div className={`px-1.5 py-0.5 rounded text-[10px] ${hasSiteInspection ? 'bg-emerald-500/20 text-emerald-500' : 'bg-muted text-muted-foreground'}`}>
+                          Inspected
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Buildings List */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
