@@ -331,7 +331,7 @@ def generate_client_report(
             pdf.set_font('Helvetica', '', 9)
             for work in phase.get('works', []):
                 pdf.set_x(15)
-                pdf.cell(0, 5, f"• {work}", ln=True)
+                pdf.cell(0, 5, f"- {work}", ln=True)
             pdf.ln(3)
     
     # Warnings
