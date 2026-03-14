@@ -57,7 +57,7 @@ class RetrofitReportPDF(FPDF):
         self.set_font('Helvetica', '', 10)
         self.set_text_color(40, 40, 40)
         self.set_x(indent)
-        self.cell(5, 6, chr(149), ln=False)  # Bullet character
+        self.cell(5, 6, '-', ln=False)  # Use dash instead of bullet
         self.multi_cell(0, 6, text)
         
     def key_value(self, key: str, value: str, bold_key: bool = True):
