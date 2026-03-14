@@ -93,19 +93,36 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## UPCOMING FEATURES
 
-### Priority 1: Site Inspection Mode
+### Priority 1: Glaser Method Condensation Analysis
+- Condensation accumulation calculations for wall assemblies
+- Drying potential analysis
+- Temperature/vapor pressure profiles through wall layers
+- API: `POST /api/glaser/analyze`
+
+### Priority 2: Work Package Generator
+- Convert retrofit strategy to contractor-ready work packages
+- Material specifications
+- Work sequences and dependencies
+- Cost breakdowns per work item
+
+### Priority 3: Thermal Defect Mapping
+- Thermal image upload and analysis
+- Defect identification and marking
+- Integration with risk assessment
+
+### Priority 4: Site Inspection Mode
 - Mobile-friendly inspection checklist
 - Photo upload for defects/thermal bridges
 - Thermal camera image upload
 - Quick notes and measurements
 - Cloud storage for images
 
-### Priority 2: Post-Retrofit Risk Prediction
+### Priority 5: Post-Retrofit Risk Prediction
 - Predict condensation/mould risks after retrofit
 - Ventilation imbalance warnings
 - Monitoring recommendations
 
-### Priority 3: Cost & ROI Intelligence
+### Priority 6: Cost & ROI Intelligence
 - Automatic cost estimates
 - Energy savings calculations
 - Payback period estimation
@@ -118,8 +135,9 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 ```
 /app/
 ├── backend/
-│   ├── server.py                    # Main API (4100+ lines)
+│   ├── server.py                    # Main API (4100+ lines - needs refactoring)
 │   ├── ai_strategy_engine.py        # AI + Sequencing Engine
+│   ├── analysis_modes.py            # Estimated vs Measurement-Based modes
 │   ├── client_report_generator.py   # PDF Generation
 │   ├── project_management.py        # Projects/Clients
 │   ├── thermal_bridge_engine.py
@@ -129,8 +147,12 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 │   └── retrofit_work_plan.py
 ├── frontend/
 │   └── src/
+│       ├── components/
+│       │   ├── AnalysisModeSelector.jsx  # Mode selection
+│       │   └── AddressAutocomplete.jsx   # Google Places/Open-Meteo
 │       └── pages/
 │           ├── Dashboard.jsx        # Workflow dashboard
+│           ├── BuildingInput.jsx    # Building data entry with modes
 │           ├── ThermalBridgeAnalysis.jsx
 │           ├── RiskAssessment.jsx
 │           ├── ScenarioComparison.jsx
