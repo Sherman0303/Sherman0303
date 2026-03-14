@@ -8,7 +8,7 @@ import {
   Building2, Plus, BarChart3, Thermometer, FileText, 
   LogOut, Settings, ChevronRight, Trash2, Activity, GitCompare, Database,
   Camera, Target, Map, Calculator, ShoppingBag, Box, Leaf, Globe, Wind,
-  ClipboardList, FileOutput
+  ClipboardList, FileOutput, Layers, Shield, Wrench
 } from 'lucide-react';
 import { toast } from 'sonner';
 
