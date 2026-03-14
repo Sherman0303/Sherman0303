@@ -521,7 +521,17 @@ const BuildingInput = () => {
       const response = await axios.get(`${API}/buildings/${buildingId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setFormData(response.data.input_data);
+      // Merge with default values to ensure all required fields exist
+      const inputData = response.data.input_data || {};
+      setFormData(prev => ({
+        ...prev,
+        ...inputData,
+        // Ensure arrays have default values
+        wall_layers: inputData.wall_layers || prev.wall_layers,
+        windows: inputData.windows || prev.windows,
+        thermal_images: inputData.thermal_images || [],
+        thermal_analysis_results: inputData.thermal_analysis_results || []
+      }));
       setClimateData(response.data.climate_data);
     } catch (error) {
       toast.error('Building not found');
