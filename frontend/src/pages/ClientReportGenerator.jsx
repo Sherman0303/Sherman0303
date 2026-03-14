@@ -104,14 +104,16 @@ const ClientReportGenerator = () => {
   const loadBuildings = async () => {
     try {
       const token = localStorage.getItem('token');
+      console.log('Loading buildings, token exists:', !!token);
       if (!token) return;
       
       const res = await axios.get(`${API}/buildings`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      console.log('Buildings loaded:', res.data?.length, res.data);
       setBuildings(res.data || []);
     } catch (e) {
-      console.error('Failed to load buildings');
+      console.error('Failed to load buildings:', e);
     }
   };
 
