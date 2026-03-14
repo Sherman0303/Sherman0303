@@ -138,13 +138,18 @@ const ThermalBridgeAnalysis = () => {
               </span>
             </div>
           </div>
-          {buildingId && (
-            <Link to={`/building/${buildingId}/risk-assessment`}>
+          <div className="flex items-center gap-2">
+            <Link to={buildingId ? `/building/${buildingId}` : "/building/new"}>
               <Button variant="outline" size="sm">
+                <ArrowLeft className="w-4 h-4 mr-1" /> Back: Building Input
+              </Button>
+            </Link>
+            <Link to={buildingId ? `/building/${buildingId}/risk-assessment` : "/risk-assessment"}>
+              <Button variant="default" size="sm" data-testid="next-risk-assessment">
                 Next: Risk Assessment <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             </Link>
-          )}
+          </div>
         </div>
       </header>
 
