@@ -203,6 +203,10 @@ function AppRouter() {
       <Route path="/ventilation" element={<ProtectedRoute><VentilationAdvisor /></ProtectedRoute>} />
       <Route path="/on-site-survey" element={<ProtectedRoute><OnSiteSurvey /></ProtectedRoute>} />
       <Route path="/client-report" element={<ProtectedRoute><ClientReportGenerator /></ProtectedRoute>} />
+      <Route path="/thermal-bridge-analysis" element={<ProtectedRoute><ThermalBridgeAnalysis /></ProtectedRoute>} />
+      <Route path="/risk-assessment" element={<ProtectedRoute><RiskAssessment /></ProtectedRoute>} />
+      <Route path="/scenario-comparison" element={<ProtectedRoute><ScenarioComparison /></ProtectedRoute>} />
+      <Route path="/retrofit-work-plan" element={<ProtectedRoute><RetrofitWorkPlan /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
