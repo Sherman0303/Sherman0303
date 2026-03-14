@@ -40,18 +40,26 @@ Build a professional web application named **RetrofitIQ** for analyzing existing
 
 ### Address Lookup & Climate Autofill - FIXED ✅
 
-**4. Multi-API Address Search**
-- **Primary**: postcodes.io for UK postcodes (E15 4DE, SW1A 1AA, etc.)
-- **Secondary**: Nominatim (OpenStreetMap) for full addresses
-- **Tertiary**: Open-Meteo for city/place names
-- Auto-extracts postcode from longer text (e.g., "65 Glenavon, E15 4DE")
+**4. Global AddressAutocomplete Component - STANDARDIZED (March 2026)**
+- Reusable component: `/app/frontend/src/components/AddressAutocomplete.jsx`
+- **Providers used**:
+  - Nominatim (OpenStreetMap) - Primary for global addresses
+  - Open-Meteo - For global city/place names
+  - postcodes.io - Fast UK postcode lookup
+- **Now used consistently across ALL pages:**
+  - ✅ BuildingInput.jsx - "Building Address" label
+  - ✅ OnSiteSurvey.jsx - "Building Location" label
+  - ✅ QuickDiagnostic.jsx - "Building Location" label
+  - ✅ WorkPackageGenerator.jsx - "Building Address" label
+  - ✅ GlobalLocation.jsx - "Building Address" label
+- Supports global searches (tested with UK, Romania, etc.)
 
 **5. Automatic Field Population**
 After selecting an address, the system auto-fills:
 - Full address
 - Postcode (📮)
 - City (🏙️)
-- Country (United Kingdom)
+- Country with flag emoji (🇬🇧, 🇷🇴, etc.)
 - Coordinates (📍 lat, lon)
 
 **6. Climate Data Auto-Load**
@@ -63,8 +71,8 @@ After selecting an address, the system auto-fills:
 **7. Visual Feedback**
 - Green border on input when location selected
 - "✓ Location selected" indicator
-- Green box showing full address with postcode, city, coordinates
-- Bottom bar shows "Climate: [City], GB"
+- Green "Location Captured" box showing full address with city, country, postcode, coordinates
+- Provider attribution shown (via nominatim, via openmeteo, via postcodes.io)
 
 ### Phase 2 - AI Thermal Image Analysis ✅
 
@@ -128,9 +136,9 @@ When ACH50 data is available:
 
 ## TESTING STATUS
 
-### Test Report: iteration_17.json
-- **Backend**: 100% (11/11 tests passed)
-- **Frontend**: 100% (all features working)
+### Test Report: iteration_19.json (Latest)
+- **Backend**: N/A (frontend-only testing)
+- **Frontend**: 100% (all AddressAutocomplete features working on all 3 pages)
 
 ### Verified Features:
 ✅ Simplified dashboard with 6 core modules
@@ -141,6 +149,7 @@ When ACH50 data is available:
 ✅ Retrofit sequencing based on defects
 ✅ Login flow
 ✅ Building CRUD operations
+✅ **Global AddressAutocomplete on all pages** (QuickDiagnostic, OnSiteSurvey, WorkPackageGenerator)
 
 ---
 
@@ -164,7 +173,11 @@ When ACH50 data is available:
 ---
 
 ## KEY FILES
+- `/app/frontend/src/components/AddressAutocomplete.jsx` - **Global address search component** (Nominatim, Open-Meteo, postcodes.io)
 - `/app/frontend/src/pages/Dashboard.jsx` - Simplified MVP dashboard
+- `/app/frontend/src/pages/OnSiteSurvey.jsx` - Uses AddressAutocomplete
+- `/app/frontend/src/pages/QuickDiagnostic.jsx` - Uses AddressAutocomplete
+- `/app/frontend/src/pages/WorkPackageGenerator.jsx` - Uses AddressAutocomplete
 - `/app/backend/ai_thermal_image_analysis.py` - AI thermal image analysis module
 - `/app/backend/comprehensive_pdf_report.py` - PDF generation
 - `/app/backend/server.py` - Main API endpoints
