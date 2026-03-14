@@ -377,7 +377,7 @@ def generate_client_report(
     pdf.info_box('Projected Annual Savings',
                 f"Energy: {savings.get('estimated_annual_savings_kwh', 'N/A')} kWh | "
                 f"Cost: {savings.get('estimated_annual_savings_cost', 'N/A')} | "
-                f"CO₂: {savings.get('estimated_co2_reduction_kg', 'N/A')} kg",
+                f"CO2: {savings.get('estimated_co2_reduction_kg', 'N/A')} kg",
                 'success')
     
     pdf.ln(5)
