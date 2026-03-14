@@ -226,6 +226,8 @@ function AppRouter() {
       <Route path="/retrofit-intelligence" element={<ProtectedRoute><RetrofitIntelligence /></ProtectedRoute>} />
       <Route path="/cost-optimisation" element={<ProtectedRoute><CostOptimisation /></ProtectedRoute>} />
       <Route path="/contractor-estimate" element={<ProtectedRoute><ContractorEstimate /></ProtectedRoute>} />
+      <Route path="/site-inspection/:buildingId" element={<ProtectedRoute><SiteInspection /></ProtectedRoute>} />
+      <Route path="/site-inspection" element={<ProtectedRoute><SiteInspection /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
