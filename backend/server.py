@@ -3943,6 +3943,58 @@ async def get_checklist(measure_type: str):
     return get_contractor_checklist(measure_type)
 
 # =============================================================================
+# API ENDPOINTS - AI RETROFIT STRATEGY ENGINE
+# =============================================================================
+from ai_strategy_engine import (
+    generate_retrofit_strategy,
+    optimize_scenario,
+    generate_phased_roadmap
+)
+
+class AIStrategyRequest(BaseModel):
+    building_data: Dict[str, Any]
+    analysis_results: Dict[str, Any]
+    preferences: Optional[Dict[str, Any]] = None
+
+class ScenarioOptimizationRequest(BaseModel):
+    scenarios: List[Dict[str, Any]]
+    optimization_criteria: str = "balanced"
+
+class RoadmapRequest(BaseModel):
+    strategy: Dict[str, Any]
+    timeline_years: int = 5
+    annual_budget: Optional[float] = None
+
+@api_router.post("/ai-strategy/generate")
+async def generate_strategy(request: AIStrategyRequest):
+    """Generate AI-powered retrofit strategy using GPT-5.2"""
+    strategy = await generate_retrofit_strategy(
+        request.building_data,
+        request.analysis_results,
+        request.preferences
+    )
+    return strategy
+
+@api_router.post("/ai-strategy/optimize")
+async def optimize_scenarios(request: ScenarioOptimizationRequest):
+    """Find optimal retrofit scenario based on criteria"""
+    result = optimize_scenario(
+        request.scenarios,
+        request.optimization_criteria
+    )
+    return result
+
+@api_router.post("/ai-strategy/roadmap")
+async def generate_roadmap(request: RoadmapRequest):
+    """Generate phased retrofit roadmap"""
+    roadmap = generate_phased_roadmap(
+        request.strategy,
+        request.timeline_years,
+        request.annual_budget
+    )
+    return roadmap
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
