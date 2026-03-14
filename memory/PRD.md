@@ -81,6 +81,7 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 - Captures: address, country, city, postcode, latitude, longitude
 - Auto-populates location fields and coordinates
 - Map display shows selected building location
+- **Integrated in:** Building Input page AND Quick Diagnostic tool
 
 **3. Enhanced Building Input**
 - Analysis Mode selector card at top of Basic Info tab
@@ -88,6 +89,29 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 - Postcode field added to location section
 - Status bar shows current analysis mode (Estimated/Calibrated)
 - Form captures coordinates for climate data lookup
+
+### Phase D.2: Glaser Condensation Analysis ✅ (Dec 2025)
+
+**1. Glaser Method Implementation (ISO 13788)**
+- Temperature profile through wall layers
+- Vapour pressure calculations (saturation vs actual)
+- Condensation accumulation zone identification
+- Drying potential analysis
+- Visual chart highlighting risk layers
+- API: `POST /api/moisture/glaser-analysis`
+
+**2. Wall Assembly Builder**
+- Layer-by-layer wall definition (outside to inside)
+- Material database with λ (thermal conductivity) and μ (vapour resistance) values
+- R-value calculation per layer
+- Total wall thickness display
+
+**3. Analysis Features**
+- Boundary conditions: Internal/External temp and humidity
+- Quick presets: Cold Winter, Mild Winter, High Humidity, Low Heating
+- Results: Overall risk, R-total, Sd-total, Interstitial risk
+- Interface data table with temperature, pressure at each layer
+- Condensation risk zones highlighted
 
 ---
 
