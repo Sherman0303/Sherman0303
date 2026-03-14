@@ -4443,6 +4443,161 @@ async def api_get_pathway_details(pathway_level: str):
     return get_pathway_details(pathway_level)
 
 # =============================================================================
+# API ENDPOINTS - RETROFIT INTELLIGENCE DATABASE
+# =============================================================================
+
+class IntelligenceRecordRequest(BaseModel):
+    building_id: str
+    retrofit_measures: Optional[List[str]] = None
+    retrofit_results: Optional[Dict[str, Any]] = None
+
+@api_router.post("/intelligence/record")
+async def record_project_intelligence(request: IntelligenceRecordRequest, user: User = Depends(get_current_user)):
+    """Store anonymized project data in intelligence database"""
+    # Fetch building data
+    building = await db.buildings.find_one(
+        {"building_id": request.building_id, "user_id": user.user_id}, 
+        {"_id": 0}
+    )
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    building_data = building.get("input_data", {})
+    analysis_results = building.get("analysis_results", {})
+    climate_data = building.get("climate_data", {})
+    
+    # Create anonymized record
+    record = anonymize_project_data(
+        building_data=building_data,
+        analysis_results=analysis_results,
+        climate_data=climate_data,
+        retrofit_measures=request.retrofit_measures,
+        retrofit_results=request.retrofit_results,
+        project_id=request.building_id,
+        user_id=user.user_id
+    )
+    
+    # Check for duplicate using source hash
+    existing = await db.intelligence.find_one(
+        {"source_hash": record.source_hash},
+        {"_id": 0}
+    )
+    
+    if existing:
+        # Update existing record
+        await db.intelligence.update_one(
+            {"source_hash": record.source_hash},
+            {"$set": {
+                "data": record.data.model_dump(),
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        return {"status": "updated", "record_id": existing.get("record_id")}
+    else:
+        # Insert new record
+        record_doc = {
+            "record_id": record.record_id,
+            "created_at": record.created_at,
+            "data": record.data.model_dump(),
+            "source_hash": record.source_hash
+        }
+        await db.intelligence.insert_one(record_doc)
+        return {"status": "created", "record_id": record.record_id}
+
+@api_router.get("/intelligence/statistics")
+async def get_intelligence_statistics():
+    """Get aggregate statistics from intelligence database"""
+    records = await db.intelligence.find({}, {"_id": 0}).to_list(10000)
+    stats = calculate_platform_statistics(records)
+    return stats
+
+@api_router.post("/intelligence/find-similar")
+async def find_similar_buildings(
+    building_archetype: str = Body(...),
+    climate_zone: str = Body(...),
+    construction_period: str = Body(...)
+):
+    """Find similar projects for pattern-based recommendations"""
+    records = await db.intelligence.find({}, {"_id": 0}).to_list(10000)
+    similar = find_similar_projects(
+        archetype=building_archetype,
+        climate_zone=climate_zone,
+        construction_period=construction_period,
+        records=records
+    )
+    return {"similar_projects": similar, "count": len(similar)}
+
+@api_router.post("/intelligence/recommendations")
+async def get_pattern_recommendations(building_id: str = Body(...), user: User = Depends(get_current_user)):
+    """Get recommendations based on similar project outcomes"""
+    # Fetch building
+    building = await db.buildings.find_one(
+        {"building_id": building_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    building_data = building.get("input_data", {})
+    climate_data = building.get("climate_data", {})
+    
+    # Determine building characteristics
+    year_built = building_data.get("year_built", 1970)
+    building_form = building_data.get("building_form", "detached")
+    wall_type = building_data.get("wall_type")
+    hdd = climate_data.get("heating_degree_days", 2500)
+    
+    # Determine construction period
+    if year_built < 1919:
+        construction_period = "pre_1919"
+    elif year_built < 1945:
+        construction_period = "1919_1944"
+    elif year_built < 1965:
+        construction_period = "1945_1964"
+    elif year_built < 1976:
+        construction_period = "1965_1975"
+    elif year_built < 1991:
+        construction_period = "1976_1990"
+    else:
+        construction_period = "1991_2002"
+    
+    # Generate archetype
+    decade = "1970s" if 1965 <= year_built < 1980 else "1950s_60s" if 1945 <= year_built < 1965 else "pre1919"
+    archetype = f"{decade}_{building_form}"
+    
+    climate_zone = get_climate_zone(hdd)
+    
+    # Find similar projects
+    records = await db.intelligence.find({}, {"_id": 0}).to_list(10000)
+    similar = find_similar_projects(
+        archetype=archetype,
+        climate_zone=climate_zone,
+        construction_period=construction_period,
+        records=records
+    )
+    
+    # Generate recommendations
+    recommendations = generate_recommendations_from_patterns(similar, building_data)
+    
+    return {
+        "building_id": building_id,
+        "building_archetype": archetype,
+        "climate_zone": climate_zone,
+        "construction_period": construction_period,
+        **recommendations
+    }
+
+@api_router.get("/intelligence/archetypes")
+async def get_intelligence_archetypes():
+    """Get list of archetypes in the intelligence database"""
+    records = await db.intelligence.find({}, {"_id": 0, "data.building_archetype": 1}).to_list(10000)
+    archetypes = {}
+    for r in records:
+        arch = r.get("data", {}).get("building_archetype", "unknown")
+        archetypes[arch] = archetypes.get(arch, 0) + 1
+    return {"archetypes": archetypes, "total": sum(archetypes.values())}
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
