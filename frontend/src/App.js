@@ -196,6 +196,8 @@ function AppRouter() {
       <Route path="/embodied-carbon" element={<ProtectedRoute><EmbodiedCarbonCalc /></ProtectedRoute>} />
       <Route path="/global-location" element={<ProtectedRoute><GlobalLocation /></ProtectedRoute>} />
       <Route path="/ventilation" element={<ProtectedRoute><VentilationAdvisor /></ProtectedRoute>} />
+      <Route path="/on-site-survey" element={<ProtectedRoute><OnSiteSurvey /></ProtectedRoute>} />
+      <Route path="/client-report" element={<ProtectedRoute><ClientReportGenerator /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
