@@ -3894,6 +3894,55 @@ async def create_single_scenario(request: CreateScenarioRequest):
     return result
 
 # =============================================================================
+# API ENDPOINTS - RETROFIT WORK PLAN
+# =============================================================================
+from retrofit_work_plan import (
+    generate_work_plan,
+    get_work_plan_templates,
+    get_contractor_checklist,
+    WORK_PHASES
+)
+
+class WorkPlanRequest(BaseModel):
+    selected_measures: List[str]
+    building_data: Dict[str, Any]
+    start_date: Optional[str] = None
+    preferences: Optional[Dict[str, Any]] = None
+
+@api_router.get("/work-plan/templates")
+async def get_templates():
+    """Get available work plan templates"""
+    return get_work_plan_templates()
+
+@api_router.get("/work-plan/phases")
+async def get_phases():
+    """Get all work phases"""
+    return [
+        {
+            "id": k,
+            "name": v["name"],
+            "description": v["description"],
+            "order": v["order"]
+        }
+        for k, v in sorted(WORK_PHASES.items(), key=lambda x: x[1]["order"])
+    ]
+
+@api_router.post("/work-plan/generate")
+async def generate_plan(request: WorkPlanRequest):
+    """Generate a comprehensive work plan"""
+    return generate_work_plan(
+        request.selected_measures,
+        request.building_data,
+        request.start_date,
+        request.preferences
+    )
+
+@api_router.get("/work-plan/checklist/{measure_type}")
+async def get_checklist(measure_type: str):
+    """Get contractor checklist for a measure type"""
+    return get_contractor_checklist(measure_type)
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
