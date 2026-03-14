@@ -195,7 +195,7 @@ class ComprehensiveRetrofitPDF(FPDF):
         self.cell(badge_width, 6, priority.upper(), fill=True, border=0)
         self.set_text_color(*self.secondary_color)
         self.set_font('Helvetica', '', 10)
-        self.cell(0, 6, f'  {text}', ln=True)
+        self.cell(0, 6, f'  {sanitize_text(text)}', ln=True)
 
 
 def generate_comprehensive_report(
