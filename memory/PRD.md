@@ -117,30 +117,20 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## UPCOMING FEATURES
 
-### Priority 1: Retrofit Intelligence Database
-- Store anonymized building/retrofit data automatically
-- Technical data only (archetype, climate, measures, costs, outcomes)
-- Pattern recognition for similar buildings
-- Recommendations based on real retrofit outcomes
-- APIs: `POST /api/intelligence/record`, `GET /api/intelligence/patterns`
-
-### Priority 2: Retrofit Simulation & Cost Optimisation Engine (NEW)
-- Simulate multiple retrofit scenarios
-- Estimate investment cost for each option
-- Calculate expected energy savings
-- Estimate payback period
-- Compare retrofit pathways based on cost-benefit
-- Goal: Guide decisions, not just perform calculations
-
-### Priority 3: Site Inspection Mode
+### Priority 1: Site Inspection Mode
 - Mobile-friendly inspection checklist
 - Photo upload for defects/thermal bridges
 - Cloud storage for images
 
-### Priority 4: Integration Improvements
+### Priority 2: Integration Improvements
 - Connect Performance Pathways to Work Package Generator
 - Link archetype estimates to all analysis modules
 - Enhanced PDF report with pathway comparison
+
+### Priority 3: Post-Retrofit Risk Prediction
+- Predict risks that might arise after retrofit
+- Moisture movement analysis
+- Ventilation adequacy assessment
 
 ---
 
