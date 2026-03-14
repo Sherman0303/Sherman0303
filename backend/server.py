@@ -4789,6 +4789,222 @@ async def get_system_details(system_id: str):
     raise HTTPException(status_code=404, detail=f"System {system_id} not found")
 
 # =============================================================================
+# API ENDPOINTS - SITE INSPECTION
+# =============================================================================
+
+@api_router.post("/inspection/create")
+async def create_site_inspection(
+    building_id: str = Body(...),
+    inspector_name: Optional[str] = Body(None),
+    project_id: Optional[str] = Body(None),
+    user: User = Depends(get_current_user)
+):
+    """Create a new site inspection"""
+    inspection = create_inspection(building_id, inspector_name, project_id)
+    
+    # Store in database
+    inspection_doc = inspection.model_dump()
+    inspection_doc["user_id"] = user.user_id
+    await db.inspections.insert_one(inspection_doc)
+    
+    return {"inspection_id": inspection.inspection_id, "status": "created"}
+
+@api_router.get("/inspection/{inspection_id}")
+async def get_inspection(inspection_id: str, user: User = Depends(get_current_user)):
+    """Get inspection by ID"""
+    inspection = await db.inspections.find_one(
+        {"inspection_id": inspection_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    if not inspection:
+        raise HTTPException(status_code=404, detail="Inspection not found")
+    return inspection
+
+@api_router.get("/inspection/building/{building_id}")
+async def get_building_inspections(building_id: str, user: User = Depends(get_current_user)):
+    """Get all inspections for a building"""
+    inspections = await db.inspections.find(
+        {"building_id": building_id, "user_id": user.user_id},
+        {"_id": 0}
+    ).sort("inspection_date", -1).to_list(100)
+    return {"inspections": inspections, "count": len(inspections)}
+
+class BlowerDoorUpdate(BaseModel):
+    inspection_id: str
+    blower_door: BlowerDoorResult
+
+@api_router.post("/inspection/blower-door")
+async def update_blower_door(request: BlowerDoorUpdate, user: User = Depends(get_current_user)):
+    """Add/update blower door test results"""
+    result = await db.inspections.update_one(
+        {"inspection_id": request.inspection_id, "user_id": user.user_id},
+        {"$set": {"blower_door": request.blower_door.model_dump()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Inspection not found")
+    return {"status": "updated", "ach50": request.blower_door.ach50}
+
+class ThermalImageUpdate(BaseModel):
+    inspection_id: str
+    thermal_image: ThermalImage
+
+@api_router.post("/inspection/thermal-image")
+async def add_thermal_image(request: ThermalImageUpdate, user: User = Depends(get_current_user)):
+    """Add a thermal image to inspection"""
+    result = await db.inspections.update_one(
+        {"inspection_id": request.inspection_id, "user_id": user.user_id},
+        {"$push": {"thermal_images": request.thermal_image.model_dump()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Inspection not found")
+    return {"status": "added", "image_id": request.thermal_image.image_id}
+
+class AirLeakageUpdate(BaseModel):
+    inspection_id: str
+    air_leakage: AirLeakagePoint
+
+@api_router.post("/inspection/air-leakage")
+async def add_air_leakage(request: AirLeakageUpdate, user: User = Depends(get_current_user)):
+    """Add an air leakage point"""
+    result = await db.inspections.update_one(
+        {"inspection_id": request.inspection_id, "user_id": user.user_id},
+        {"$push": {"air_leakage_points": request.air_leakage.model_dump()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Inspection not found")
+    return {"status": "added"}
+
+class ConstructionUpdate(BaseModel):
+    inspection_id: str
+    element: str  # wall, roof, floor
+    construction: ConstructionObservation
+
+@api_router.post("/inspection/construction")
+async def update_construction(request: ConstructionUpdate, user: User = Depends(get_current_user)):
+    """Update construction observation"""
+    field_map = {
+        "wall": "wall_construction",
+        "roof": "roof_construction",
+        "floor": "floor_construction"
+    }
+    field = field_map.get(request.element)
+    if not field:
+        raise HTTPException(status_code=400, detail="Invalid element type")
+    
+    result = await db.inspections.update_one(
+        {"inspection_id": request.inspection_id, "user_id": user.user_id},
+        {"$set": {field: request.construction.model_dump()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Inspection not found")
+    return {"status": "updated", "element": request.element}
+
+class HumidityUpdate(BaseModel):
+    inspection_id: str
+    humidity: HumidityReading
+
+@api_router.post("/inspection/humidity")
+async def add_humidity_reading(request: HumidityUpdate, user: User = Depends(get_current_user)):
+    """Add humidity reading"""
+    result = await db.inspections.update_one(
+        {"inspection_id": request.inspection_id, "user_id": user.user_id},
+        {"$push": {"humidity_readings": request.humidity.model_dump()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Inspection not found")
+    return {"status": "added"}
+
+class NoteUpdate(BaseModel):
+    inspection_id: str
+    note: InspectionNote
+
+@api_router.post("/inspection/note")
+async def add_inspection_note(request: NoteUpdate, user: User = Depends(get_current_user)):
+    """Add inspection note"""
+    result = await db.inspections.update_one(
+        {"inspection_id": request.inspection_id, "user_id": user.user_id},
+        {"$push": {"notes": request.note.model_dump()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Inspection not found")
+    return {"status": "added"}
+
+@api_router.post("/inspection/{inspection_id}/complete")
+async def complete_inspection(inspection_id: str, user: User = Depends(get_current_user)):
+    """Mark inspection as complete and calculate data quality"""
+    inspection = await db.inspections.find_one(
+        {"inspection_id": inspection_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    if not inspection:
+        raise HTTPException(status_code=404, detail="Inspection not found")
+    
+    # Convert to model and calculate quality
+    insp_model = SiteInspection(**inspection)
+    quality_score = calculate_data_quality_score(insp_model)
+    summary = get_inspection_summary(insp_model)
+    
+    # Update status
+    await db.inspections.update_one(
+        {"inspection_id": inspection_id},
+        {"$set": {
+            "status": "completed",
+            "data_quality_score": quality_score,
+            "calibration_data_complete": summary["calibration_ready"]
+        }}
+    )
+    
+    return {
+        "status": "completed",
+        "data_quality_score": quality_score,
+        "calibration_ready": summary["calibration_ready"],
+        "summary": summary
+    }
+
+@api_router.post("/inspection/{inspection_id}/calibrate")
+async def run_calibration_from_inspection(inspection_id: str, user: User = Depends(get_current_user)):
+    """Run calibration engine using inspection data"""
+    inspection = await db.inspections.find_one(
+        {"inspection_id": inspection_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    if not inspection:
+        raise HTTPException(status_code=404, detail="Inspection not found")
+    
+    # Convert to model
+    insp_model = SiteInspection(**inspection)
+    
+    # Convert to calibration input
+    calibration_input = convert_inspection_to_calibration_input(insp_model)
+    
+    return {
+        "inspection_id": inspection_id,
+        "calibration_input": calibration_input,
+        "data_quality_score": calibration_input.get("data_quality_score", 0),
+        "ready_for_calibration": calibration_input.get("data_quality_score", 0) >= 40
+    }
+
+@api_router.get("/inspection/options/leakage-locations")
+async def get_leakage_locations():
+    """Get air leakage location options"""
+    return {"locations": AIR_LEAKAGE_LOCATIONS}
+
+@api_router.get("/inspection/options/construction")
+async def get_construction_options():
+    """Get construction type options"""
+    return {"options": CONSTRUCTION_OPTIONS}
+
+@api_router.get("/inspection/options/defect-types")
+async def get_defect_types():
+    """Get thermal defect type options"""
+    return {"defect_types": THERMAL_DEFECT_TYPES}
+
+@api_router.get("/inspection/options/checklist")
+async def get_checklist():
+    """Get inspection checklist"""
+    return {"checklist": INSPECTION_CHECKLIST}
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
