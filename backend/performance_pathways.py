@@ -225,10 +225,10 @@ def calculate_pathway_performance(
     targets = pathway_data["targets"]
     
     floor_area = building_data.get("total_floor_area_m2", 100)
-    wall_area = building_data.get("wall_area_m2", 150)
-    roof_area = building_data.get("roof_area_m2", 50)
+    wall_area = building_data.get("wall_area_m2") or floor_area * 1.5
+    roof_area = building_data.get("roof_area_m2") or floor_area * 0.5
     window_area = floor_area * 0.15
-    volume = building_data.get("heated_volume_m3", floor_area * 2.5)
+    volume = building_data.get("heated_volume_m3") or floor_area * 2.5
     
     # Calculate post-retrofit fabric heat loss
     fabric_loss = (
