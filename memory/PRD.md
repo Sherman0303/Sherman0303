@@ -117,29 +117,36 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## UPCOMING FEATURES
 
-### Priority 1: Site Inspection Mode
+### Priority 1: Measured-Performance Calibration Engine
+- Recalibrate model using blower door, thermal camera, moisture data
+- Adjust infiltration, heat loss, thermal bridges, condensation risks
+- Create calibrated "digital twin" model
+- API: `POST /api/calibration/recalibrate-model`
+
+### Priority 2: Retrofit Sequencing & Buildability Engine
+- Safe work order generation
+- Compatibility checks between measures
+- Condensation/moisture risk warnings
+- Installation sequence recommendations
+- Example: Air sealing → Windows → Wall insulation → Roof → MVHR → Verification
+- API: `POST /api/sequencing/generate-sequence`
+
+### Priority 3: Retrofit Intelligence Database
+- Store anonymized building/retrofit data automatically
+- Technical data only (archetype, climate, measures, costs, outcomes)
+- Pattern recognition for similar buildings
+- Recommendations based on real retrofit outcomes
+- APIs: `POST /api/intelligence/record`, `GET /api/intelligence/patterns`
+
+### Priority 4: Site Inspection Mode
 - Mobile-friendly inspection checklist
 - Photo upload for defects/thermal bridges
-- Thermal camera image upload
-- Quick notes and measurements
 - Cloud storage for images
 
-### Priority 2: Post-Retrofit Risk Prediction
-- Predict condensation/mould risks after retrofit
-- Ventilation imbalance warnings
-- Monitoring recommendations
-
-### Priority 3: Cost & ROI Intelligence Enhancement
-- Regional cost database integration
-- More granular material costs
-- ROI calculations with grant funding
-- Energy savings visualization
-
-### Priority 4: Integration Improvements
-- Connect Building Archetype Engine to Building Input form
-- Auto-populate parameters from archetype selection
-- Link Priority Scoring to Work Package Generator
-- Enhanced PDF report with all new analysis outputs
+### Priority 5: Integration Improvements
+- Connect Performance Pathways to Work Package Generator
+- Link archetype estimates to all analysis modules
+- Enhanced PDF report with pathway comparison
 
 ---
 
