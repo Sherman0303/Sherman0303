@@ -3050,6 +3050,193 @@ async def analyze_thermal_image_base64(
         logger.error(f"Thermal image base64 analysis error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+
+class AIThermalAnalysisRequest(BaseModel):
+    """Request model for AI-powered thermal image analysis"""
+    image_data: str  # Base64 encoded image
+    image_format: str = "jpeg"  # jpeg or png
+    indoor_temp: Optional[float] = None
+    outdoor_temp: Optional[float] = None
+    indoor_humidity: Optional[float] = None
+    building_id: Optional[str] = None  # To get building context
+
+
+@api_router.post("/thermal-image/ai-analyze")
+async def ai_analyze_thermal_image(
+    request: AIThermalAnalysisRequest,
+    user: User = Depends(get_current_user)
+):
+    """
+    AI-powered thermal image analysis using GPT-5.2 vision.
+    
+    Detects:
+    - Thermal bridges
+    - Cold spots / insulation gaps
+    - Air leakage patterns
+    - Condensation risk areas
+    
+    Returns detailed defects with technical explanations and retrofit recommendations.
+    """
+    try:
+        # Get building context if building_id provided
+        building_context = None
+        ach50 = None
+        
+        if request.building_id:
+            building = await db.buildings.find_one(
+                {"building_id": request.building_id, "user_id": user.user_id},
+                {"_id": 0}
+            )
+            if building:
+                input_data = building.get("input_data", {})
+                analysis = building.get("analysis_results", {})
+                building_context = {
+                    "year_built": input_data.get("year_built"),
+                    "building_type": input_data.get("building_type"),
+                    "wall_type": input_data.get("wall_type"),
+                    "u_wall": analysis.get("u_values", {}).get("wall"),
+                    "building_form": input_data.get("building_form"),
+                }
+                ach50 = input_data.get("airtightness_ach50")
+        
+        # Remove data URL prefix if present
+        image_data = request.image_data
+        if "base64," in image_data:
+            image_data = image_data.split("base64,")[1]
+        
+        # Call AI analysis
+        analysis = await analyze_thermal_image(
+            image_data=image_data,
+            image_format=request.image_format,
+            building_context=building_context,
+            indoor_temp=request.indoor_temp,
+            outdoor_temp=request.outdoor_temp,
+            indoor_humidity=request.indoor_humidity,
+            ach50=ach50
+        )
+        
+        # Convert to dict for response
+        result = thermal_analysis_to_dict(analysis)
+        
+        # Add blower door correlation if available
+        if ach50 and analysis.defects:
+            correlation = correlate_thermal_with_blower_door(analysis.defects, ach50)
+            result['blower_door_correlation'] = correlation
+        
+        # Generate retrofit sequence based on defects
+        if analysis.defects:
+            sequence = generate_retrofit_sequence(analysis.defects, ach50)
+            result['retrofit_sequence'] = sequence
+        
+        return result
+        
+    except Exception as e:
+        logger.error(f"AI thermal image analysis error: {e}")
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+
+
+@api_router.post("/buildings/{building_id}/thermal-images/analyze")
+async def analyze_building_thermal_images(
+    building_id: str,
+    user: User = Depends(get_current_user)
+):
+    """
+    Analyze all thermal images uploaded for a building.
+    Returns combined analysis with retrofit recommendations.
+    """
+    building = await db.buildings.find_one(
+        {"building_id": building_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    input_data = building.get("input_data", {})
+    thermal_images = input_data.get("thermal_images", [])
+    
+    if not thermal_images:
+        raise HTTPException(status_code=400, detail="No thermal images found for this building")
+    
+    # Get building context
+    analysis_results = building.get("analysis_results", {})
+    building_context = {
+        "year_built": input_data.get("year_built"),
+        "building_type": input_data.get("building_type"),
+        "wall_type": input_data.get("wall_type"),
+        "u_wall": analysis_results.get("u_values", {}).get("wall"),
+        "building_form": input_data.get("building_form"),
+    }
+    ach50 = input_data.get("airtightness_ach50")
+    
+    # Analyze each image
+    all_analyses = []
+    all_defects = []
+    
+    for img in thermal_images:
+        try:
+            image_data = img.get("data", "")
+            if "base64," in image_data:
+                image_data = image_data.split("base64,")[1]
+            
+            analysis = await analyze_thermal_image(
+                image_data=image_data,
+                image_format=img.get("format", "jpeg"),
+                building_context=building_context,
+                indoor_temp=img.get("indoor_temp"),
+                outdoor_temp=img.get("outdoor_temp"),
+                indoor_humidity=img.get("indoor_humidity"),
+                ach50=ach50
+            )
+            
+            all_analyses.append(thermal_analysis_to_dict(analysis))
+            all_defects.extend(analysis.defects)
+            
+        except Exception as e:
+            logger.warning(f"Failed to analyze thermal image: {e}")
+    
+    # Generate combined results
+    result = {
+        "building_id": building_id,
+        "images_analyzed": len(all_analyses),
+        "total_defects_found": len(all_defects),
+        "individual_analyses": all_analyses,
+    }
+    
+    # Combined severity summary
+    severity_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    for defect in all_defects:
+        severity_counts[defect.severity] = severity_counts.get(defect.severity, 0) + 1
+    result["severity_summary"] = severity_counts
+    
+    # Overall urgency
+    if severity_counts["critical"] > 0:
+        result["overall_urgency"] = "critical"
+    elif severity_counts["high"] > 0:
+        result["overall_urgency"] = "high"
+    elif severity_counts["medium"] > 0:
+        result["overall_urgency"] = "medium"
+    else:
+        result["overall_urgency"] = "low"
+    
+    # Blower door correlation
+    if ach50 and all_defects:
+        result["blower_door_correlation"] = correlate_thermal_with_blower_door(all_defects, ach50)
+    
+    # Retrofit sequence
+    if all_defects:
+        result["retrofit_sequence"] = generate_retrofit_sequence(all_defects, ach50)
+    
+    # Store analysis results in building
+    await db.buildings.update_one(
+        {"building_id": building_id},
+        {"$set": {
+            "input_data.thermal_analysis_results": result,
+            "updated_at": datetime.now(timezone.utc)
+        }}
+    )
+    
+    return result
+
 # =============================================================================
 # API ENDPOINTS - MEASUREMENT CALIBRATION ENGINE
 # =============================================================================
