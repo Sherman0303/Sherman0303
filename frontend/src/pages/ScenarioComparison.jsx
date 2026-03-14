@@ -203,7 +203,7 @@ const ScenarioComparison = () => {
                         <Input type="number" value={params.heating_degree_days} onChange={e => updateParam('heating_degree_days', parseFloat(e.target.value))} />
                       </div>
                       <div className="space-y-2">
-                        <Label>Energy Price (€/kWh)</Label>
+                        <Label>Energy Price ({currency?.symbol || '£'}/kWh)</Label>
                         <Input type="number" step="0.01" value={params.energy_price} onChange={e => updateParam('energy_price', parseFloat(e.target.value))} />
                       </div>
                     </div>
@@ -358,8 +358,8 @@ const ScenarioComparison = () => {
                             <YAxis stroke="#888" />
                             <Tooltip contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }} />
                             <Legend />
-                            <Bar dataKey="cost" fill="#EF4444" name="Cost (k€)" radius={[4, 4, 0, 0]} />
-                            <Bar dataKey="savings" fill="#22C55E" name="Annual Savings (€)" radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="cost" fill="#EF4444" name={`Cost (k${currency?.symbol || '£'})`} radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="savings" fill="#22C55E" name={`Annual Savings (${currency?.symbol || '£'})`} radius={[4, 4, 0, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
