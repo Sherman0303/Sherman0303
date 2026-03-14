@@ -1250,6 +1250,7 @@ Climate Data:
 - Average Humidity: {climate['avg_humidity']}%
 """
         
+        # Initialize LlmChat with correct API
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
             session_id=f"retrofit_{building_id}_{uuid.uuid4().hex[:8]}",
@@ -1261,13 +1262,13 @@ Focus on:
 3. Risk mitigation (condensation, mould)
 4. Phased approach if budget is limited
 Keep recommendations specific and actionable."""
-        ).with_model("openai", "gpt-5.2").with_timeout(120)
+        ).with_model("openai", "gpt-5.2")
         
         user_message = UserMessage(
             text=f"Based on this building analysis, provide retrofit recommendations:\n\n{context}\n\nGive 5 prioritized recommendations with estimated impact and cost-effectiveness."
         )
         
-        response = await chat.send_message(user_message, timeout=120)
+        response = await chat.send_message(user_message)
         
         return {
             "building_id": building_id,
