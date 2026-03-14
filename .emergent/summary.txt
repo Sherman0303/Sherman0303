@@ -3,107 +3,94 @@ The user wants to build a professional web application named **RetrofitIQ**. The
 
 **PRODUCT REQUIREMENTS (High Level):**
 *   **Authentication:** JWT-based custom auth and Google social login.
-*   **Core Engines & Modules:**
-    *   Quick Building Diagnostic Engine
-    *   Detailed Building Analysis Engine (heat loss, U-values, condensation)
-    *   Wall Assembly Builder with a comprehensive materials database.
-    *   Measurement Calibration Engine (using blower door tests, etc.).
-    *   AI Retrofit Advisor (using OpenAI).
-    *   Thermal Image Upload and Analysis.
-    *   Construction Detail Generator.
-    *   Retrofit Scenario Comparison & Roadmap Planner.
-    *   PDF Report Export (including a quick 1-page summary and a detailed professional client report).
-    *   Retrofit Grant/Regulation Checker.
-    *   Simulators for comfort, health, and moisture risk.
-    *   Retrofit Cost Intelligence Engine.
-    *   Embodied Carbon Calculator.
-    *   Digital Twin for scenario simulation.
-    *   Dynamic Retrofit Optimisation Engine.
-    *   Retrofit Solutions Marketplace.
-*   **Phase 4 Modules (New):**
-    *   **Global Location Engine:** Make the platform usable in any country/city worldwide.
-    *   **On-Site Survey Mode:** A simplified interface for data collection during site visits.
-    *   **Automatic Client Report Generator:** Create professional, multi-page PDF reports for clients.
-    *   **Airtightness and Ventilation Advisor:** Use blower door results to recommend ventilation strategies.
+*   **Core Functionality:** A comprehensive suite of tools for building diagnostics, analysis, retrofit planning, and reporting. This includes modules for thermal analysis, wall assembly, cost intelligence, scenario comparison, carbon calculation, and more.
+*   **Phase 4 Modules:** Global Location Engine, On-Site Survey Mode, Client Report Generator, and a Ventilation Advisor.
+*   **Phase 5 / Advanced Modules:** The user has requested a significant expansion, including a Thermal Bridge/Psi-Value Engine, Airtightness Strategy Map, Retrofit Scenario Comparison, FLIR + Blower Door Integration, and a Retrofit Work Plan Engine.
+*   **Usability Improvements:** The user has prioritized several key usability features, including automatic currency and unit selection based on location, automatic building volume calculation, and address selection via Google Maps autocomplete with a visual map display.
+*   **Project & Portfolio Management:** A system for consultants to manage multiple projects, clients, and view portfolio-level analytics.
 *   **Design & Architecture:** Modern, professional, dark-themed technical dashboard using FastAPI, React, and MongoDB. The architecture must be modular and scalable.
 
 **User's preferred language**: English
 
 **what currently exists?**
-The application is feature-complete for its initial scope (Phases 0-3) and has been approved for deployment by the user. The agent successfully implemented the frontend for the Thermal Analysis, Calibration Engine, and Retrofit Roadmap. It then went on to build and test the backend and frontend for a large number of new features, including a Cost Intelligence Engine, Solutions Marketplace, Digital Twin, and Embodied Carbon Calculator. All these features have been tested via the testing agent and manually verified by the user.
+The application has a rich feature set. In this session, the agent addressed two critical production bugs: a  in the Thermal Analysis endpoint due to non-serializable numpy types and a limited country list in the Global Location engine. Both bugs were fixed and verified.
 
-Most recently, the agent implemented the backend for the Phase 4 features: a Global Location Engine, On-Site Survey Mode, Client Report Generator, and Ventilation Advisor. The frontend UI for the Global Location and Ventilation Advisor has also been created. The user has confirmed they will handle the deployment.
+Following the bug fixes, the agent implemented a series of high-priority usability improvements requested by the user. These include:
+1.  **Address Autocomplete:** Using Google Places API.
+2.  **Visual Map Display:** Showing the selected location on a map.
+3.  **Automatic Volume Calculation:** Based on floor area and ceiling height.
+4.  **Automatic Regional Settings:** Adapting currency (e.g., GBP in UK, RON in Romania) and units (metric/imperial) based on the project's location.
 
-The backend  file has grown significantly and is now a massive monolith, making refactoring a critical next step for maintainability.
+The agent also created placeholder frontend pages for Phase 4 features (, ) and integrated them into the dashboard navigation.
+
+Most recently, the agent created the backend modules and APIs for the next phase of technical features: Thermal Bridge Engine, Risk Prediction, Retrofit Measures, and Scenario Comparison. It then created placeholder frontend pages (, , , ) to begin building the UI for these new capabilities.
 
 **Last working item**:
-*   **Last item agent was working:** The agent ran a final health check using the  to confirm the application's readiness for production, after the user approved all implemented features and signaled their intent to deploy.
-*   **Status:** USER VERIFICATION PENDING (User is testing and will proceed with deployment).
-*   **Agent Testing Done:** Y
-*   **Which testing method agent to use?** NA (The user is handling deployment and further verification).
-*   **User Testing Done:** Y (User manually verified all main workflows and approved for deployment).
+*   **Last item agent was working:** Creating placeholder frontend pages for the newly implemented backend modules to build out the user-facing interface for the advanced analysis workflow. The files created are , , , and .
+*   **Status:** IN PROGRESS
+*   **Agent Testing Done:** N (Only placeholder files were created).
+*   **Which testing method agent to use?** Frontend testing agent (after the pages are fully implemented).
+*   **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
 *   **Issue 1 (P1): Refactor Monolithic :**
-    *   **Description:** The main backend file, , now contains all API endpoints, models, and business logic for dozens of features, making it extremely difficult to maintain and scale. This was identified as a risk in the previous fork and has become more critical after adding numerous new modules. The previous agent's workaround of aliasing function imports is a temporary fix that increases complexity.
-    *   **Next debug checklist:** Plan and execute the refactoring of . Create a  directory and split the endpoints into logical files (e.g., , , ). Move Pydantic models to a  directory.
-    *   **Why fix this issue and what will be achieved with the fix?** Refactoring will improve code organization, eliminate the risk of function name collisions, simplify debugging, and make it easier to add new features in the future. It is a necessary step for the long-term health of the application.
+    *   **Description:** The main backend file, , contains all API endpoints and has grown to over 3700 lines. This makes it extremely difficult to maintain, debug, and scale. It's a significant piece of technical debt that has been postponed in favor of feature development. The agent's own attempts to fix import name collisions () highlight the urgency of this refactor.
+    *   **Next debug checklist:** Plan and execute the refactoring of . Create a  or  directory and split the endpoints into logical files (e.g., , , ). Move Pydantic models to a dedicated  directory.
+    *   **Why fix this issue and what will be achieved with the fix?** Refactoring is critical for code organization, preventing function name collisions, simplifying debugging, and enabling sustainable future development.
     *   **Status:** NOT STARTED
     *   **Is recurring issue?** Y
     *   **Should Test frontend/backend/both after fix?** both (This is a major backend refactor requiring full regression testing).
     *   **Blocked on other issue:** No.
 
 **In progress Task List**:
-*   **Task 1 (P1): Complete Phase 4 Frontend Implementation:**
-    *   **Description:** The user has approved a new set of features for Phase 4. The backend for these modules has been created. The next step is to build the corresponding frontend UI.
-    *   **Where to resume:**
-        1.  Create the frontend page . This page should provide a simplified UI for quick data entry, photo uploads, and note-taking.
-        2.  Create the frontend page . This page should allow the user to configure and generate a detailed, professional PDF report for their clients.
-        3.  Update  and  to integrate these new pages.
-    *   **What will be achieved with this?** This will complete the user's vision of a full professional workflow, from on-site data capture to final client reporting.
-    *   **Status:** IN PROGRESS (Backend created, frontend NOT STARTED for these two modules).
+*   **Task 1 (P0): Complete Frontend for Advanced Technical Modules:**
+    *   **Description:** The user wants a fully functional UI for the recently created backend modules to establish a complete end-to-end analysis workflow.
+    *   **Where to resume:** Implement the UI and logic for the following pages, connecting them to their respective backend APIs:
+        1.  
+        2.  
+        3.  
+        4.   (Note: Backend for this doesn't exist yet, was requested by user).
+    *   **What will be achieved with this?** A testable, end-to-end user workflow from building input through advanced analysis and scenario comparison.
+    *   **Status:** IN PROGRESS
     *   **Should Test frontend/backend/both after fix?** both.
-    *   **Blocked on something:** No.
+    *   **Blocked on something:**  is blocked on the creation of its backend module.
 
 **Upcoming and Future Tasks**
 *   **Upcoming Tasks:**
-    *   **(P0) Complete Phase 4 Frontend:** Build the UI for  and .
-    *   **(P1) Refactor :** Address the critical technical debt by splitting the monolith into a proper FastAPI project structure.
+    *   **(P0) Build Backend for **: Create the  module and associated API endpoints to generate step-by-step guidance for contractors.
+    *   **(P1) Refactor :** Address the critical technical debt by splitting the monolith.
+    *   **(P2) Implement Remaining Technical Modules (Backend & Frontend):**
+        *   Airtightness Strategy & Leakage Map
+        *   FLIR + Blower Door Diagnostic Integration
+    *   **(P2) Complete Phase 4 Frontend:** Build out the full functionality for  and  beyond the current placeholders.
+
 *   **Future Tasks:**
-    *   **(P2) Enhance Materials Database:** Evolve the current simulated database into a real, manageable database of retrofit materials with properties like lambda value, thickness, cost, and environmental impact.
-    *   **(P2) Enhance Economic Retrofit Simulator:** Improve the existing cost intelligence module to provide more dynamic simulations of cost, savings, payback period, and CO₂ reduction.
-    *   **(P3) Portfolio Cost Dashboard:** A feature suggested by the agent to create a high-level dashboard that aggregates costs and savings across all of a user's projects.
+    *   **(P2) Retrofit Roadmap / Phased Retrofit Planner:** Generate staged retrofit plans over 3-10 years.
+    *   **(P3) Client Project Management & Retrofit Portfolio Module:** A dashboard for consultants to manage multiple projects and clients.
+    *   **(P3) Real Building Calibration Engine:** Adjust the building model based on real-world measurements (blower door tests, etc.).
 
 **Completed work in this session**
-*   **Phase 3 Feature Completion (DONE):**
-    *   Implemented full backend and frontend for a vast set of features:
+*   **Critical Bug Fixes (DONE):**
+    *   Fixed  in  by converting numpy types to native Python types before JSON serialization.
+    *   Expanded the Global Location engine from ~100 to over 200 countries and improved geocoding logic.
+*   **Usability Improvements (DONE):**
+    *   **Address Selection:** Implemented Google Maps/Places address autocomplete ().
+    *   **Map Display:** Added a visual map () to confirm the selected building location.
+    *   **Automatic Volume Calculation:** Added logic in  to compute volume from floor area, ceiling height, and number of floors.
+    *   **Regional Settings:** Created a  backend module and  on the frontend to automatically manage currency and measurement units based on country.
+*   **Phase 4 Frontend Scaffolding (DONE):**
+    *   Created placeholder pages  and  and added them to  router and  navigation.
+*   **Advanced Modules Backend (DONE):**
+    *   Created new backend modules and integrated them into :
         *   
-        *    (UI enhancements)
-        *    (UI enhancements)
         *   
         *   
         *   
-        *   
-        *   
-*   **Phase 4 Backend Implementation (DONE):**
-    *   Created backend modules and APIs for:
-        *    (Global Location Engine)
-        *    (On-Site Survey Mode)
-        *    (Client Report Generator)
-        *    (Airtightness & Ventilation Advisor)
-*   **Phase 4 Frontend Implementation (Partial):**
-    *   Created functional frontend pages for  and .
-*   **Dependency Management (DONE):**
-    *   Identified and installed missing  dependency.
-    *   Updated  to include .
-*   **Testing and Verification (DONE):**
-    *   Successfully ran the testing agent (), which passed all backend and frontend tests.
-    *   The user performed extensive manual testing and confirmed all primary workflows are functioning correctly.
-*   **Deployment Preparation (DONE):**
-    *   Ran the  multiple times, confirming the app is configured correctly and ready for production deployment.
+*   **Advanced Modules Frontend Scaffolding (DONE):**
+    *   Created placeholder pages , , , and .
 
 **Earlier issues found/mentioned but not fixed**
-*   **Issue 1: Monolithic :** This issue was inherited from the previous fork and has been exacerbated by the addition of many new features in this session. It is captured in the All Pending/In progress Issue list.
+*   **Issue 1: Monolithic :** This is the most significant unresolved issue, inherited from a previous fork and made worse by the addition of numerous new modules in this session. It is captured in the All Pending/In progress Issue list.
 
 **Known issue recurrence from previous fork**
 *   None.
@@ -113,85 +100,81 @@ The backend  file has grown significantly and is now a massive monolith, making 
 
 **Key Technical Concepts**
 *   **Backend:** FastAPI, Python, MongoDB (via ), Pydantic
-*   **Frontend:** React, JavaScript, Tailwind CSS,  for graphs
+*   **Frontend:** React, JavaScript, Tailwind CSS, , 
 *   **Authentication:** JWT (JSON Web Tokens), Google OAuth 2.0
-*   **Integrations:** Open-Meteo API, ExchangeRate-API, OpenAI GPT-5.2 (via Emergent LLM Key),  for PDF generation.
-*   **Deployment:** Containerized environment managed by .
+*   **Integrations:** Open-Meteo API, ExchangeRate-API, OpenAI GPT-5.2, , Google Maps/Places API.
 
 **key DB schema**
-*   **users:** 
-*   **projects:** 
-*   **buildings:** 
-*   **materials:** 
+*   No changes were made to the database schema in this session.
 
 **changes in tech stack**
-*   The  dependency was identified as missing and  was installed and added to .
+*   Added  to the frontend for the map display feature.
 
 **All files of reference**
-*   **/app/backend/server.py:** The monolithic backend file containing all API routes. Critically needs refactoring.
-*   **/app/frontend/src/App.js:** The main React router, updated with routes for all new pages.
-*   **/app/frontend/src/pages/Dashboard.jsx:** The main dashboard, updated with navigation links to all new tools.
-*   New Backend Modules: , , , , , , , , , .
-*   New Frontend Pages: , , , , , , , .
-*   **/app/memory/PRD.md:** Updated to reflect all completed work and future plans.
+*   **/app/backend/server.py:** The monolithic backend file, modified to add many new endpoints.
+*   **/app/backend/thermal_analysis.py:** Modified to fix JSON serialization bug.
+*   **/app/backend/global_location.py:** Modified to expand country list and improve geocoding.
+*   **/app/backend/regional_settings.py:** New file for currency/unit logic.
+*   **/app/backend/{thermal_bridge_engine, risk_prediction, retrofit_measures, scenario_comparison}.py:** New backend modules.
+*   **/app/frontend/src/pages/BuildingInput.jsx:** Heavily modified to integrate all new usability features.
+*   **/app/frontend/src/components/{AddressAutocomplete, MapDisplay}.jsx:** New components for location selection.
+*   **/app/frontend/src/context/RegionalSettingsContext.jsx:** New context for managing regional settings.
+*   **/app/frontend/src/pages/{OnSiteSurvey, ClientReportGenerator, ThermalBridgeAnalysis, RiskAssessment, ScenarioComparison, RetrofitWorkPlan}.jsx:** New placeholder pages.
+*   **/app/frontend/src/App.js:** Modified to add new routes and the regional settings provider.
+*   **/app/frontend/src/pages/Dashboard.jsx:** Modified to add links to new tools.
+*   **/app/memory/PRD.md:** Updated with completed work and future plans.
 
 **Areas that need refactoring**:
-*   **:** This is the highest priority for refactoring. The file has grown to over 3300 lines. It MUST be broken down into a proper FastAPI project structure with separate files for routers, models, and services to ensure future maintainability.
+*   **:** This is the highest priority. The file's size and complexity are unsustainable and are already causing development friction (e.g., function name collisions).
 
 **key api endpoints**
 *    (GET)
-*    (POST)
-*    (POST)
 *    (GET)
-*    (POST)
 *    (GET)
 *    (POST)
 *    (GET)
 *    (POST)
-*    (GET)
-*    (POST)
-*    (GET)
-*    (GET)
 *    (POST)
 *    (POST)
-*   ... and all previously existing endpoints.
 
 **Critical Info for New Agent**
-*   **USER IS DEPLOYING:** The user has manually tested the application, confirmed it works, and will handle the deployment. Your primary focus should be on the next development phase.
-*   **NEXT TASK IS PHASE 4:** The immediate priority is to start work on the Phase 4 feature set approved by the user. Begin by implementing the frontend for the **On-Site Survey Mode** and the **Client Report Generator**, as their backends are already in place.
-*   **REFACTORING IS CRITICAL:** After completing the Phase 4 UI, the next most important task is to propose and execute the refactoring of . This technical debt is significant and will impede future development if not addressed.
+*   **User Priority:** The user's current priority is to build the frontend interfaces for the already-implemented backend modules (, , ). The goal is to create a complete, testable end-to-end user workflow *before* adding more backend features.
+*   **Backend for Work Plan Missing:** The user has requested a  page, but the corresponding backend module does not exist yet. This needs to be created to complete the workflow.
+*   **Refactoring  is Overdue:** This is the most pressing technical debt. After completing the current frontend task, proposing and executing this refactor should be the next major step.
 
 **documents and test reports created in this job**
 *   
-*   
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User:** Confirms manual testing is complete and successful. Approves the Phase 4 development plan, emphasizing the importance of the Global Location Engine. Re-iterates future goals (real materials database, economic simulator) and gives the green light to proceed with Phase 4 development.
-2.  **User:** Requests deployment preparation to begin.
-3.  **User:** Acknowledges the agent's work and confirms they will begin testing the preview environment. Outlines the next development phase they would like: On-Site Survey Mode, Client Report Generator, and Airtightness Advisor.
-4.  **User:** Confirms the implementation looks good and they will proceed with testing the preview. Declines the agent's suggestion for a portfolio dashboard for now.
-5.  **User:** Approves the proposed plan to complete the initial feature set (Thermal Analysis, Calibration, Roadmap). Provides detailed requirements for several new modules: Retrofit Cost Intelligence, Climate & Location Engine, Solutions Marketplace, Digital Twin, Dynamic Optimisation, and Embodied Carbon Calculator.
+1.  **User (Latest):** Approves the backend module creation. Explicitly prioritizes building the frontend pages for , , , and  to create a complete, testable user workflow before adding more backend functionality.
+2.  **User:** Acknowledges progress on usability features and confirms the plan to proceed with the advanced technical modules. Introduces several new, long-term modules like a Phased Retrofit Planner, Risk Prediction, Project Management, and a Real Building Calibration Engine.
+3.  **User:** Asks agent to proceed with usability improvements first: automatic currency, automatic volume calculation, Google Maps autocomplete and visual map display, and unit adaptation.
+4.  **User:** Acknowledges the agent's summary of implemented fixes and frontend pages, asking to proceed with the next development phase, starting with usability improvements.
+5.  **User:** Confirms the thermal analysis and global location fixes are good improvements. Re-iterates the plan to build Phase 4 frontend first ( and ). Provides more details on the  and  modules. Requests several new usability improvements.
+6.  **User (Initial):** Reports two critical bugs found in production: Analysis failed in Thermal Analysis and incorrect country/city mapping in Global Location. Outlines a massive list of new features for the next phase (Thermal Bridge Engine, Airtightness Map, Scenario Comparison, etc.) and UI improvements. Confirms to proceed with Phase 4 frontend first.
 
 **Project Health Check:**
-*   **Broken:** The UI for  and  does not exist, so these features are unusable by the end-user despite having backend APIs.
-*   **Mocked:** Some backend modules may still rely on simulated data or simplified logic (e.g., ), but are functional enough for the user to approve deployment. The main health concern is the massive technical debt in .
+*   **Broken:** The features corresponding to the new backend modules (, , ) are unusable as they lack a functional frontend.  and  are also just placeholders.
+*   **Mocked:** The core health concern is not mocked data but the massive technical debt in , which poses a risk to stability and future development.
 
 **3rd Party Integrations**
-*   **OpenAI GPT-5.2:** For the AI Retrofit Advisor. Uses **Emergent LLM Key**.
+*   **OpenAI GPT-5.2:** For AI Retrofit Advisor. Uses **Emergent LLM Key**.
 *   **Emergent-managed Google Auth:** For social login.
+*   **Google Maps/Places API:** For address autocomplete and map display. Requires a user-provided API key, which the agent implemented a way to provide.
 *   **Open-Meteo API:** For global climate data. (No key)
 *   **ExchangeRate-API:** For currency conversion. (No key)
 *   **fpdf2:** For server-side PDF generation. (Local library)
 
 **Testing status**
-*   **Testing agent used after significant changes:** YES (). All 35 backend tests and 5 new frontend page tests passed.
+*   **Testing agent used after significant changes:** NO. The agent called the testing agent once, but the output showed 0 tests were run. The agent relied on manual  commands and  verification for all subsequent changes.
 *   **Troubleshoot agent used after agent stuck in loop:** NO
-*   **Test files created:** 
-*   **Known regressions:** None.
+*   **Test files created:** None.
+*   **Known regressions:** None identified, but full regression testing is needed after the major usability changes and before the next big feature push.
 
 **Credentials to test flow:**
 *   **Email:** 
 *   **Password:** 
 
 **What agent forgot to execute**
-The agent did not forget to execute any tasks. It successfully delivered a massive scope of work requested by the user. The one strategic task that has been consistently postponed in favor of new feature delivery is the refactoring of , which is now the most critical piece of technical debt.</analysis>
+*   The agent did not create the backend for the  module, even though it created a frontend placeholder () as per the user's request. The frontend implementation for this page is currently blocked.
+*   The agent's call to the  was ineffective (it ran 0 tests), but the agent did not re-run it or investigate. It relied solely on manual self-testing for a large number of critical bug fixes and new features.</analysis>
