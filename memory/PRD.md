@@ -17,177 +17,223 @@ Implemented as: **Building Input → Thermal Bridges → Risk Assessment → Sce
 
 ---
 
-## COMPLETED FEATURES
+## COMPLETED FEATURES (Session: March 14, 2026)
 
-### Authentication (DONE)
-- JWT-based custom authentication
-- Emergent-managed Google OAuth 2.0
-- Test account: test@retrofitiq.com / Test123!
+### 1. Building Archetype Quick-Select (NEW)
+- **6 UK building presets:**
+  - Victorian Solid Wall House (1890)
+  - Edwardian Terrace (1910)
+  - 1930s Semi-Detached (1935)
+  - Post-War Cavity Wall House (1955)
+  - Modern Insulated House (2010)
+  - Timber Frame House (2015)
+- One-click preset loads: year_built, building_form, wall_type, glazing_type, wall_layers
 
-### Building Input & Data Entry (DONE)
-- 5-tab interface: Basic Info, Geometry, Construction, Windows, Systems
-- Building archetype engine with UK building age estimation
-- Address autocomplete (Google Places API ready, Open-Meteo fallback)
-- Multi-floor geometry calculator
-- Window orientation and area input
+### 2. Wall Construction Presets (NEW)
+- **8 UK wall construction types:**
+  - Solid Brick Wall (225mm) - Victorian/Edwardian
+  - Solid Brick Wall (335mm) - 1.5 brick thick
+  - Cavity Wall (Uninsulated) - Traditional
+  - Cavity Wall (Insulated) - Blown insulation
+  - Brick + Block Cavity Wall - Modern with PIR
+  - Timber Frame Wall - Modern construction
+  - External Wall Insulation (EWI) - Retrofit
+  - Internal Wall Insulation (IWI) - Retrofit
+- Each preset loads realistic UK layers with thermal conductivity values
 
-### Regional Settings & Currency (DONE - March 14, 2026)
-- Default to UK (GBP £) for all new projects
-- Automatic currency detection based on country selection
+### 3. Thermal Imaging & Measurement Section (NEW)
+- **Thermal image upload** with drag-drop interface
+- **Heat flux sensor data** inputs (U-value, location)
+- **Co-heating test results** (HTC, duration)
+- Integrates with measurement-based analysis mode
+
+### 4. ACH50 Validation (FIXED)
+- Input blocks negative values (min="0")
+- Validation message for invalid entries
+- Auto-enables measurement-based mode when blower door data entered
+
+### 5. Materials Database Enhanced (IMPROVED)
+- **149 UK retrofit materials** with real pricing
+- **Search functionality** - Filter by product name, manufacturer
+- **Category filter** - 10 categories (PIR, Mineral Wool, EPS, etc.)
+- **Supplier links** for each product:
+  - Jewson (orange)
+  - Travis Perkins (blue)
+  - Insulation Superstore (green)
+- Links open supplier search with pre-filled product name
+
+### 6. Google Places Address Autocomplete (INTEGRATED)
+- API key: AIzaSyDi9p3eQk5TkWT5USxMcHM2A_upK9OleRo
+- Auto-fills: address, city, postcode, country, coordinates
+- Open-Meteo fallback available
+
+### 7. GBP Currency Default (FIXED)
+- Default currency changed from EUR to GBP (£)
+- UK as default country
 - Currency displayed correctly on:
   - Cost Optimisation page
   - Scenario Comparison page
   - Contractor Estimate page
-  - Retrofit Work Plan page
+  - Materials Database
 
-### Thermal Analysis Tools (DONE)
+---
+
+## PREVIOUSLY COMPLETED FEATURES
+
+### Authentication
+- JWT-based custom authentication
+- Emergent-managed Google OAuth 2.0
+- Test account: test@retrofitiq.com / Test123!
+
+### Building Analysis Engine
+- 13 UK building age bands (Pre-1900 to Passive House)
+- Automatic U-value estimation from age
+- Building form factors (detached, terrace, flat)
+- Climate data integration
+
+### Thermal Analysis Tools
 - Thermal Bridge Analysis (Psi-value calculator)
 - Heat loss breakdown calculations
-- U-value estimation from building age
 - Wall assembly builder
+- Glaser condensation analysis
 
-### Risk Assessment (DONE)
+### Risk Assessment
 - Building risk & failure prediction
 - Condensation risk analysis
-- Glaser analysis for interstitial condensation
 - Moisture simulation
 
-### Scenario Comparison (DONE)
-- 6 preset scenarios: Baseline, Minimal, Standard, Enhanced, Deep, EnerPHit
+### Scenario Comparison
+- 6 preset scenarios (Baseline to EnerPHit)
 - Custom scenario builder
 - EPC rating comparison
 - Cost vs savings visualization
 
-### Retrofit Work Plan (DONE)
-- Measures library with costs (£/m²)
-- Work package generator
-- Retrofit sequencing for safe work order
+### Contractor Materials & Cost Database
+- **149 UK retrofit materials** with real pricing
+- **19 retrofit system assemblies** (IWI, EWI, Loft, Floor, MVHR, Windows)
+- **9 UK regional labour rates**
+- Real UK supplier references
 
-### Contractor Materials & Cost Database (DONE)
-- 149 UK retrofit materials with pricing
-- 19 retrofit system assemblies (IWI, EWI, Loft, Floor, MVHR, Windows, Airtightness)
-- 9 UK regional labour rate adjustments
-- Real UK supplier references (Jewson, Travis Perkins, Buildbase, etc.)
+### Client Report Generator
+- PDF export functionality
+- Multiple report styles
+- Customizable sections
 
-### Cost Optimisation Engine (DONE)
-- Multi-scenario comparison
-- ROI and payback calculations
-- Investment optimization
-
-### Site Inspection Mode (DONE)
+### Site Inspection Mode
 - Mobile-friendly interface
 - On-site data capture forms
-- Photo documentation support
 
-### Measured-Performance Calibration Engine (DONE)
+### Digital Twin Calibration
 - Blower door test integration
 - Thermal imaging data input
-- Digital twin confidence scoring
-
-### Client Report Generator (DONE)
-- PDF export functionality
-- Multiple report styles (Professional, Client-Friendly, Technical)
-- Customizable sections
-- Executive summary generation
-
-### Retrofit Intelligence Database (DONE)
-- Anonymized project data storage
-- Building archetype patterns
-- Performance outcome tracking
-
----
-
-## IN PROGRESS / REMAINING WORK
-
-### P1 - Materials Database Expansion
-- Status: Backend complete, frontend needs supplier links display
-- Add clickable supplier links to ContractorEstimate.jsx
-
-### P1 - Retrofit Decision AI
-- Status: Backend module exists, frontend not created
-- Create AI recommendations page
-- Connect to retrofit_decision_ai.py
-
-### P1 - Refactor server.py (5000+ lines)
-- Status: POSTPONED by user request
-- Split into domain-specific router files when ready
-
-### P2 - AI Strategy Engine Timeout
-- Status: Known issue on preview environment
-- Consider background task implementation
-
-### P2 - Google Places API Integration
-- Status: Ready to integrate when API key provided
-- Currently using Open-Meteo fallback
+- Confidence scoring
 
 ---
 
 ## TECHNICAL ARCHITECTURE
 
 ### Backend (FastAPI + Python)
-- /app/backend/server.py - Main API (5000+ lines, needs refactoring)
-- /app/backend/contractor_database.py - Materials & systems data
-- /app/backend/cost_optimisation.py - Scenario simulation
-- /app/backend/calibration_engine.py - Digital twin calibration
-- /app/backend/site_inspection.py - On-site data capture
-- /app/backend/pdf_report_generator.py - PDF generation
-- /app/backend/retrofit_decision_ai.py - AI recommendations
+```
+/app/backend/
+├── server.py                 # Main API (5000+ lines)
+├── building_archetypes.py    # Archetype & wall type data
+├── contractor_database.py    # 149 materials, 19 systems
+├── cost_optimisation.py      # Scenario simulation
+├── calibration_engine.py     # Digital twin calibration
+├── site_inspection.py        # On-site data capture
+├── pdf_report_generator.py   # PDF generation
+└── retrofit_decision_ai.py   # AI recommendations
+```
 
 ### Frontend (React + Tailwind)
-- /app/frontend/src/pages/Dashboard.jsx - Main hub
-- /app/frontend/src/pages/BuildingInput.jsx - Data entry
-- /app/frontend/src/pages/CostOptimisation.jsx - Cost analysis
-- /app/frontend/src/pages/ContractorEstimate.jsx - Contractor pricing
-- /app/frontend/src/pages/ScenarioComparison.jsx - Scenario comparison
-- /app/frontend/src/pages/ClientReportGenerator.jsx - Report export
-- /app/frontend/src/context/RegionalSettingsContext.jsx - Currency/units
+```
+/app/frontend/src/
+├── pages/
+│   ├── BuildingInput.jsx      # Enhanced with archetype/wall presets
+│   ├── ContractorEstimate.jsx # Enhanced with search/filter/links
+│   ├── CostOptimisation.jsx   # GBP currency
+│   ├── ScenarioComparison.jsx # GBP currency
+│   └── ...
+├── components/
+│   ├── AddressAutocomplete.jsx # Google Places integration
+│   └── ...
+└── context/
+    └── RegionalSettingsContext.jsx # UK/GBP defaults
+```
 
-### Database (MongoDB)
-- projects collection
-- buildings collection
-- site_inspections collection
-- retrofit_intelligence_data collection
+### Environment Variables
+```
+# Frontend
+REACT_APP_GOOGLE_PLACES_API_KEY=AIzaSyDi9p3eQk5TkWT5USxMcHM2A_upK9OleRo
 
-### Third-Party Integrations
-- OpenAI GPT-5.2 (Emergent LLM Key)
-- Google Places API (pending user key)
-- Open-Meteo API (climate data)
-- Emergent Google OAuth
+# Backend
+MONGO_URL=mongodb://localhost:27017
+DB_NAME=bpd_db
+```
 
 ---
 
 ## KEY API ENDPOINTS
 
-### Authentication
-- POST /api/auth/login
-- POST /api/auth/register
-- GET /api/auth/me
+### Building Archetypes
+- GET /api/archetypes/options - Wall types, glazing, building forms
+- POST /api/archetypes/estimate-parameters - U-value estimation
 
-### Buildings
-- POST /api/buildings
-- GET /api/buildings
-- GET /api/buildings/{id}
+### Contractor Database
+- GET /api/contractor/materials - 149 materials
+- GET /api/contractor/systems - 19 retrofit systems
+- GET /api/contractor/regions - 9 UK regions
+- POST /api/contractor/estimate - Cost calculation
+
+### Reports
+- POST /api/reports/generate-pdf
+- POST /api/reports/generate-base64
 
 ### Analysis
 - POST /api/thermal-bridge/calculate
 - POST /api/scenarios/compare
 - POST /api/risk/analyze
 
-### Contractor
-- GET /api/contractor/systems (19 systems)
-- GET /api/contractor/materials (149 materials)
-- GET /api/contractor/labour-rates
-- POST /api/contractor/estimate
+---
 
-### Reports
-- POST /api/reports/generate-pdf
-- POST /api/reports/generate-base64
+## REMAINING WORK
 
-### Cost Optimisation
-- GET /api/cost-optimisation/templates
-- POST /api/cost-optimisation/compare
+### P1 - Retrofit Decision AI
+- Backend exists (`retrofit_decision_ai.py`)
+- Frontend page not created yet
+
+### P2 - server.py Refactoring
+- 5000+ lines, needs splitting into domain routers
+- User postponed this work
+
+### P2 - AI Strategy Engine Timeout
+- Known issue on preview environment
+- Consider background task implementation
+
+---
+
+## TESTING STATUS
+
+### Test Report: iteration_11.json
+- **Backend**: 100% (15/15 tests passed)
+- **Frontend**: 100% (All UI features verified)
+
+### Verified Features
+✅ Building archetype presets load correctly
+✅ Wall construction presets with realistic layers
+✅ Thermal imaging upload section visible
+✅ ACH50 blocks negative values
+✅ Materials search/filter/supplier links work
+✅ GBP currency displayed correctly
+✅ 6-step workflow navigation functional
+
+---
+
+## CREDENTIALS
+- **Test Account**: test@retrofitiq.com / Test123!
+- **Google Places API**: AIzaSyDi9p3eQk5TkWT5USxMcHM2A_upK9OleRo
 
 ---
 
 ## LAST UPDATED
-March 14, 2026 - Workflow fixes & GBP currency implementation
+March 14, 2026 - Building archetypes, wall presets, thermal imaging section, materials database improvements
