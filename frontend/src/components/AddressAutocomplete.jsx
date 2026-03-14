@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MapPin, Loader2, Search, X } from 'lucide-react';
+import { MapPin, Loader2, Search, X, Navigation } from 'lucide-react';
 
 /**
- * AddressAutocomplete Component
- * Uses browser-based geocoding with Open-Meteo API (free, no API key needed)
- * Falls back to manual input if geocoding fails
+ * Enhanced AddressAutocomplete Component
+ * Uses Google Places API for address prediction
+ * Falls back to Open-Meteo geocoding if Google API unavailable
  * 
  * Props:
  * - onAddressSelect: callback when address is selected
@@ -14,23 +14,91 @@ import { MapPin, Loader2, Search, X } from 'lucide-react';
  * - defaultValue: initial address value
  * - label: optional label text
  * - className: optional additional classes
+ * - googleApiKey: optional Google Places API key
  */
 const AddressAutocomplete = ({ 
   onAddressSelect, 
-  placeholder = "Start typing an address...",
+  placeholder = "Start typing an address or postcode...",
   defaultValue = "",
-  label = "Address",
-  className = ""
+  label = "Building Address",
+  className = "",
+  googleApiKey = null
 }) => {
   const [inputValue, setInputValue] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [useGoogleApi, setUseGoogleApi] = useState(false);
+  const [googleLoaded, setGoogleLoaded] = useState(false);
   const inputRef = useRef(null);
   const debounceRef = useRef(null);
+  const autocompleteService = useRef(null);
+  const placesService = useRef(null);
+  const sessionToken = useRef(null);
 
-  // Debounced search function
-  const searchLocations = useCallback(async (query) => {
+  // Load Google Places API
+  useEffect(() => {
+    if (googleApiKey && !window.google?.maps?.places) {
+      const script = document.createElement('script');
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${googleApiKey}&libraries=places`;
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        setGoogleLoaded(true);
+        setUseGoogleApi(true);
+        autocompleteService.current = new window.google.maps.places.AutocompleteService();
+        sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
+      };
+      script.onerror = () => {
+        console.log('Google Places API failed to load, using fallback');
+        setUseGoogleApi(false);
+      };
+      document.head.appendChild(script);
+    } else if (window.google?.maps?.places) {
+      setGoogleLoaded(true);
+      setUseGoogleApi(true);
+      autocompleteService.current = new window.google.maps.places.AutocompleteService();
+      sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
+    }
+  }, [googleApiKey]);
+
+  // Search using Google Places API
+  const searchWithGoogle = useCallback(async (query) => {
+    if (!autocompleteService.current || !query || query.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+
+    setLoading(true);
+    
+    autocompleteService.current.getPlacePredictions(
+      {
+        input: query,
+        sessionToken: sessionToken.current,
+        types: ['address', 'geocode']
+      },
+      (predictions, status) => {
+        setLoading(false);
+        
+        if (status === window.google.maps.places.PlacesServiceStatus.OK && predictions) {
+          const formatted = predictions.map(prediction => ({
+            id: prediction.place_id,
+            placeId: prediction.place_id,
+            name: prediction.structured_formatting?.main_text || prediction.description.split(',')[0],
+            fullAddress: prediction.description,
+            secondary: prediction.structured_formatting?.secondary_text || '',
+            source: 'google'
+          }));
+          setSuggestions(formatted);
+        } else {
+          setSuggestions([]);
+        }
+      }
+    );
+  }, []);
+
+  // Search using Open-Meteo (fallback)
+  const searchWithOpenMeteo = useCallback(async (query) => {
     if (!query || query.length < 3) {
       setSuggestions([]);
       return;
@@ -38,7 +106,6 @@ const AddressAutocomplete = ({
 
     setLoading(true);
     try {
-      // Use Open-Meteo geocoding API (free, no key needed)
       const response = await fetch(
         `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=en&format=json`
       );
@@ -47,15 +114,11 @@ const AddressAutocomplete = ({
         const data = await response.json();
         const results = data.results || [];
         
-        // Format results for display
         const formatted = results.map(result => ({
           id: `${result.latitude}-${result.longitude}`,
           name: result.name,
-          fullAddress: [
-            result.name,
-            result.admin1, // State/Province
-            result.country
-          ].filter(Boolean).join(', '),
+          fullAddress: [result.name, result.admin1, result.country].filter(Boolean).join(', '),
+          secondary: [result.admin1, result.country].filter(Boolean).join(', '),
           city: result.name,
           admin1: result.admin1 || '',
           country: result.country,
@@ -63,7 +126,8 @@ const AddressAutocomplete = ({
           postcode: result.postcodes?.[0] || '',
           latitude: result.latitude,
           longitude: result.longitude,
-          timezone: result.timezone
+          timezone: result.timezone,
+          source: 'openmeteo'
         }));
         
         setSuggestions(formatted);
@@ -76,44 +140,125 @@ const AddressAutocomplete = ({
     }
   }, []);
 
+  // Unified search function
+  const searchLocations = useCallback((query) => {
+    if (useGoogleApi && googleLoaded) {
+      searchWithGoogle(query);
+    } else {
+      searchWithOpenMeteo(query);
+    }
+  }, [useGoogleApi, googleLoaded, searchWithGoogle, searchWithOpenMeteo]);
+
   // Handle input change with debounce
   const handleInputChange = (e) => {
     const value = e.target.value;
     setInputValue(value);
     setShowSuggestions(true);
     
-    // Clear existing debounce
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
     }
     
-    // Set new debounce
     debounceRef.current = setTimeout(() => {
       searchLocations(value);
     }, 300);
   };
 
+  // Get place details from Google (to extract full address components)
+  const getGooglePlaceDetails = (placeId, callback) => {
+    if (!window.google?.maps?.places) {
+      callback(null);
+      return;
+    }
+
+    // Create a temporary div for PlacesService
+    if (!placesService.current) {
+      const div = document.createElement('div');
+      placesService.current = new window.google.maps.places.PlacesService(div);
+    }
+
+    placesService.current.getDetails(
+      {
+        placeId: placeId,
+        fields: ['address_components', 'geometry', 'formatted_address', 'name'],
+        sessionToken: sessionToken.current
+      },
+      (place, status) => {
+        // Create new session token after a place selection
+        sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
+        
+        if (status === window.google.maps.places.PlacesServiceStatus.OK && place) {
+          // Extract address components
+          const components = place.address_components || [];
+          
+          const findComponent = (types) => {
+            const component = components.find(c => types.some(t => c.types.includes(t)));
+            return component?.long_name || component?.short_name || '';
+          };
+          
+          const findComponentShort = (types) => {
+            const component = components.find(c => types.some(t => c.types.includes(t)));
+            return component?.short_name || '';
+          };
+
+          callback({
+            address: place.formatted_address,
+            streetNumber: findComponent(['street_number']),
+            street: findComponent(['route']),
+            city: findComponent(['locality', 'postal_town', 'administrative_area_level_2']),
+            region: findComponent(['administrative_area_level_1']),
+            country: findComponent(['country']),
+            countryCode: findComponentShort(['country']),
+            postcode: findComponent(['postal_code']),
+            coordinates: {
+              latitude: place.geometry?.location?.lat(),
+              longitude: place.geometry?.location?.lng()
+            }
+          });
+        } else {
+          callback(null);
+        }
+      }
+    );
+  };
+
   // Handle suggestion selection
-  const handleSelect = (suggestion) => {
+  const handleSelect = async (suggestion) => {
     setInputValue(suggestion.fullAddress);
     setShowSuggestions(false);
     setSuggestions([]);
     
-    // Call the callback with structured address data
-    if (onAddressSelect) {
-      onAddressSelect({
-        address: suggestion.fullAddress,
-        city: suggestion.city,
-        region: suggestion.admin1,
-        country: suggestion.country,
-        countryCode: suggestion.countryCode,
-        postcode: suggestion.postcode,
-        coordinates: {
-          latitude: suggestion.latitude,
-          longitude: suggestion.longitude
-        },
-        timezone: suggestion.timezone
+    if (suggestion.source === 'google' && suggestion.placeId) {
+      // Get full details from Google
+      getGooglePlaceDetails(suggestion.placeId, (details) => {
+        if (details && onAddressSelect) {
+          onAddressSelect(details);
+        } else if (onAddressSelect) {
+          // Fallback if details fetch fails
+          onAddressSelect({
+            address: suggestion.fullAddress,
+            city: suggestion.name,
+            coordinates: null
+          });
+        }
       });
+    } else {
+      // Open-Meteo result - already has all data
+      if (onAddressSelect) {
+        onAddressSelect({
+          address: suggestion.fullAddress,
+          city: suggestion.city,
+          region: suggestion.admin1,
+          country: suggestion.country,
+          countryCode: suggestion.countryCode,
+          postcode: suggestion.postcode,
+          coordinates: {
+            latitude: suggestion.latitude,
+            longitude: suggestion.longitude
+          },
+          timezone: suggestion.timezone
+        });
+      }
     }
   };
 
@@ -151,7 +296,14 @@ const AddressAutocomplete = ({
 
   return (
     <div className={`relative ${className}`}>
-      {label && <Label className="mb-2 block">{label}</Label>}
+      {label && (
+        <Label className="mb-2 block">
+          {label}
+          {useGoogleApi && googleLoaded && (
+            <span className="ml-2 text-xs text-muted-foreground">(powered by Google)</span>
+          )}
+        </Label>
+      )}
       
       <div className="relative">
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
@@ -167,7 +319,7 @@ const AddressAutocomplete = ({
           type="text"
           value={inputValue}
           onChange={handleInputChange}
-          onFocus={() => inputValue.length >= 3 && setShowSuggestions(true)}
+          onFocus={() => inputValue.length >= 2 && setShowSuggestions(true)}
           placeholder={placeholder}
           className="pl-10 pr-10"
           data-testid="address-autocomplete-input"
@@ -186,32 +338,40 @@ const AddressAutocomplete = ({
       
       {/* Suggestions dropdown */}
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-md shadow-lg max-h-64 overflow-auto">
+        <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-md shadow-lg max-h-72 overflow-auto">
           {suggestions.map((suggestion) => (
             <button
               key={suggestion.id}
               type="button"
               onClick={() => handleSelect(suggestion)}
-              className="w-full px-4 py-3 text-left hover:bg-accent flex items-start gap-3 border-b border-border last:border-b-0"
+              className="w-full px-4 py-3 text-left hover:bg-accent flex items-start gap-3 border-b border-border last:border-b-0 transition-colors"
             >
               <MapPin className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-              <div>
-                <div className="font-medium text-sm">{suggestion.name}</div>
-                <div className="text-xs text-muted-foreground">
-                  {[suggestion.admin1, suggestion.country].filter(Boolean).join(', ')}
+              <div className="flex-1 min-w-0">
+                <div className="font-medium text-sm truncate">{suggestion.name}</div>
+                <div className="text-xs text-muted-foreground truncate">
+                  {suggestion.secondary || suggestion.fullAddress}
                 </div>
               </div>
+              {suggestion.source === 'google' && (
+                <Navigation className="w-3 h-3 text-muted-foreground flex-shrink-0 mt-1" />
+              )}
             </button>
           ))}
         </div>
       )}
       
       {/* No results message */}
-      {showSuggestions && !loading && inputValue.length >= 3 && suggestions.length === 0 && (
+      {showSuggestions && !loading && inputValue.length >= 2 && suggestions.length === 0 && (
         <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-md shadow-lg p-4 text-center text-sm text-muted-foreground">
-          No locations found. Try a different search term.
+          No addresses found. Try entering a street name, city, or postcode.
         </div>
       )}
+      
+      {/* Hint text */}
+      <p className="text-xs text-muted-foreground mt-1.5">
+        Enter street address, city name, or postcode to search
+      </p>
     </div>
   );
 };
