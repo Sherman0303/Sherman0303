@@ -40,27 +40,40 @@ const AddressAutocomplete = ({
 
   // Load Google Places API
   useEffect(() => {
+    const initGooglePlaces = () => {
+      try {
+        autocompleteService.current = new window.google.maps.places.AutocompleteService();
+        sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
+        setGoogleLoaded(true);
+        setUseGoogleApi(true);
+        setApiStatus('google');
+        console.log('Google Places API initialized successfully');
+      } catch (err) {
+        console.error('Google Places API initialization error:', err);
+        setUseGoogleApi(false);
+        setApiStatus('fallback');
+      }
+    };
+
     if (googleApiKey && !window.google?.maps?.places) {
       const script = document.createElement('script');
       script.src = `https://maps.googleapis.com/maps/api/js?key=${googleApiKey}&libraries=places`;
       script.async = true;
       script.defer = true;
       script.onload = () => {
-        setGoogleLoaded(true);
-        setUseGoogleApi(true);
-        autocompleteService.current = new window.google.maps.places.AutocompleteService();
-        sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
+        initGooglePlaces();
       };
-      script.onerror = () => {
+      script.onerror = (err) => {
         console.log('Google Places API failed to load, using fallback');
         setUseGoogleApi(false);
+        setApiStatus('fallback');
       };
       document.head.appendChild(script);
     } else if (window.google?.maps?.places) {
-      setGoogleLoaded(true);
-      setUseGoogleApi(true);
-      autocompleteService.current = new window.google.maps.places.AutocompleteService();
-      sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
+      initGooglePlaces();
+    } else if (!googleApiKey) {
+      console.log('No Google API key provided, using fallback');
+      setApiStatus('fallback');
     }
   }, [googleApiKey]);
 
