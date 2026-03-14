@@ -90,19 +90,19 @@ class ThermalImageAnalyzer:
             
             return {
                 "status": "success",
-                "image_dimensions": {"width": width, "height": height},
+                "image_dimensions": {"width": int(width), "height": int(height)},
                 "image_type": image_type,
                 "temperature_analysis": temp_analysis,
                 "thermal_bridges": thermal_bridges,
                 "insulation_defects": insulation_defects,
                 "air_leakage_zones": air_leakage,
                 "defect_map": defect_map,
-                "performance_score": performance_score,
+                "performance_score": float(performance_score),
                 "recommendations": recommendations,
                 "summary": {
                     "total_defects": len(thermal_bridges) + len(insulation_defects) + len(air_leakage),
-                    "severity": self._get_severity(performance_score),
-                    "requires_attention": performance_score < 70
+                    "severity": self._get_severity(float(performance_score)),
+                    "requires_attention": bool(performance_score < 70)
                 }
             }
             
