@@ -462,7 +462,7 @@ const BuildingInput = () => {
                         <SelectValue placeholder="Auto-detect from age" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Auto-detect from age</SelectItem>
+                        <SelectItem value="auto">Auto-detect from age</SelectItem>
                         {archetypeOptions?.wall_types?.map(wt => (
                           <SelectItem key={wt.id} value={wt.id}>
                             {wt.name} (U={wt.u_value})
@@ -483,7 +483,7 @@ const BuildingInput = () => {
                         <SelectValue placeholder="Auto-detect from age" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Auto-detect from age</SelectItem>
+                        <SelectItem value="auto">Auto-detect from age</SelectItem>
                         {archetypeOptions?.glazing_types?.map(gt => (
                           <SelectItem key={gt.id} value={gt.id}>
                             {gt.name} (U={gt.u_value})
