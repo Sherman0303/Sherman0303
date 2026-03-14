@@ -4137,6 +4137,75 @@ async def remove_building(project_id: str, building_id: str, current_user: User 
     return {"success": success}
 
 # =============================================================================
+# API ENDPOINTS - ANALYSIS MODES
+# =============================================================================
+from analysis_modes import (
+    get_analysis_mode_info,
+    get_estimated_infiltration,
+    convert_ach50_to_natural_infiltration,
+    calculate_infiltration_heat_loss,
+    determine_accuracy_level,
+    calibrate_analysis_with_measurements,
+    AnalysisMode
+)
+
+@api_router.get("/analysis-modes/info")
+async def get_modes_info():
+    """Get information about available analysis modes"""
+    return get_analysis_mode_info()
+
+class InfiltrationEstimateRequest(BaseModel):
+    year_built: int
+    building_type: str = "residential"
+    construction_quality: str = "typical"
+    previous_improvements: Optional[List[str]] = None
+
+@api_router.post("/analysis-modes/estimate-infiltration")
+async def estimate_infiltration(request: InfiltrationEstimateRequest):
+    """Estimate infiltration based on building characteristics"""
+    return get_estimated_infiltration(
+        request.year_built,
+        request.building_type,
+        request.construction_quality,
+        request.previous_improvements
+    )
+
+class BlowerDoorConversionRequest(BaseModel):
+    ach50: float
+    building_height: float = 5.0
+    wind_exposure: str = "normal"
+    shielding: str = "average"
+
+@api_router.post("/analysis-modes/convert-blower-door")
+async def convert_blower_door(request: BlowerDoorConversionRequest):
+    """Convert blower door ACH50 to natural infiltration rate"""
+    return convert_ach50_to_natural_infiltration(
+        request.ach50,
+        request.building_height,
+        request.wind_exposure,
+        request.shielding
+    )
+
+class AccuracyLevelRequest(BaseModel):
+    mode: str
+    has_blower_door: bool = False
+    has_thermal_imaging: bool = False
+    has_site_inspection: bool = False
+    data_completeness: float = 0.5
+
+@api_router.post("/analysis-modes/accuracy-level")
+async def get_accuracy_level(request: AccuracyLevelRequest):
+    """Determine analysis accuracy level based on available data"""
+    mode = AnalysisMode(request.mode)
+    return determine_accuracy_level(
+        mode,
+        request.has_blower_door,
+        request.has_thermal_imaging,
+        request.has_site_inspection,
+        request.data_completeness
+    )
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
