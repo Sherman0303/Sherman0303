@@ -285,7 +285,7 @@ def generate_client_report(
         if isinstance(measure, dict):
             pdf.set_font('Helvetica', 'B', 10)
             priority = measure.get('priority', 'medium')
-            pdf.cell(140, 6, f"• {measure.get('measure', 'Measure')}", ln=False)
+            pdf.cell(140, 6, f"- {measure.get('measure', 'Measure')}", ln=False)
             pdf.risk_indicator(priority)
             pdf.ln()
             pdf.set_font('Helvetica', '', 9)
