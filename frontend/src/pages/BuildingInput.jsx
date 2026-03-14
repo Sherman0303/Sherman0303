@@ -1538,32 +1538,107 @@ const BuildingInput = () => {
               <CardHeader>
                 <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
                   <Thermometer className="w-5 h-5 text-purple-600" />
-                  Thermal Imaging & Site Measurements
+                  Site Measurements & Thermal Imaging
                 </CardTitle>
                 <CardDescription>Upload thermal images and measurement data for enhanced analysis</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
+                
+                {/* Blower Door Test Section */}
+                <div className="p-4 bg-blue-500/5 rounded-lg border border-blue-500/20">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Wind className="w-5 h-5 text-blue-600" />
+                    <Label className="font-semibold text-blue-800">Blower Door Test</Label>
+                    {formData.blower_door_measured && (
+                      <span className="text-xs bg-green-500/20 text-green-600 px-2 py-0.5 rounded ml-auto">Measured</span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">ACH50 Value *</Label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          value={formData.airtightness_ach50 || ''}
+                          onChange={(e) => {
+                            const value = e.target.value ? parseFloat(e.target.value) : null;
+                            if (value !== null && value < 0) return;
+                            setFormData({ 
+                              ...formData, 
+                              airtightness_ach50: value,
+                              blower_door_measured: value !== null && value > 0
+                            });
+                          }}
+                          placeholder="e.g., 8.5"
+                          className="w-full"
+                          data-testid="blower-door-ach50"
+                        />
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">ACH50</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Typical: 10-15 (old), 5-10 (modern), &lt;3 (new build)
+                      </p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Test Date</Label>
+                      <Input
+                        type="date"
+                        value={formData.blower_door_test_date || ''}
+                        onChange={(e) => setFormData({ ...formData, blower_door_test_date: e.target.value })}
+                        className="w-full"
+                        data-testid="blower-door-date"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Notes (Optional)</Label>
+                      <Input
+                        type="text"
+                        value={formData.blower_door_notes || ''}
+                        onChange={(e) => setFormData({ ...formData, blower_door_notes: e.target.value })}
+                        placeholder="e.g., Pre-retrofit test"
+                        className="w-full"
+                        data-testid="blower-door-notes"
+                      />
+                    </div>
+                  </div>
+                </div>
+                
                 {/* Thermal Imaging Upload */}
                 <div className="space-y-3">
-                  <Label className="flex items-center gap-2">
-                    <span>Thermal Images</span>
-                    {formData.has_thermal_imaging && (
-                      <span className="text-xs bg-green-500/20 text-green-600 px-2 py-0.5 rounded">Data Available</span>
+                  <div className="flex items-center justify-between">
+                    <Label className="flex items-center gap-2">
+                      <Thermometer className="w-4 h-4" />
+                      <span>Thermal Images</span>
+                      {formData.thermal_images.length > 0 && (
+                        <span className="text-xs bg-green-500/20 text-green-600 px-2 py-0.5 rounded">
+                          {formData.thermal_images.length} image(s)
+                        </span>
+                      )}
+                    </Label>
+                    {analyzingImages && (
+                      <span className="text-xs text-blue-600 flex items-center gap-1">
+                        <RefreshCw className="w-3 h-3 animate-spin" /> Analyzing...
+                      </span>
                     )}
-                  </Label>
-                  <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary/50 transition-colors cursor-pointer">
+                  </div>
+                  
+                  <div 
+                    className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary/50 transition-colors cursor-pointer"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      handleThermalImageUpload(e.dataTransfer.files);
+                    }}
+                  >
                     <input
                       type="file"
                       id="thermal-upload"
                       accept="image/*"
                       multiple
                       className="hidden"
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files.length > 0) {
-                          setFormData({ ...formData, has_thermal_imaging: true });
-                          toast.success(`${e.target.files.length} thermal image(s) selected for analysis`);
-                        }
-                      }}
+                      onChange={(e) => handleThermalImageUpload(e.target.files)}
                       data-testid="thermal-image-upload"
                     />
                     <label htmlFor="thermal-upload" className="cursor-pointer">
@@ -1574,39 +1649,117 @@ const BuildingInput = () => {
                       </p>
                     </label>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    Thermal images will be analyzed for heat loss patterns, thermal bridges, and insulation defects.
-                    AI interpretation results will appear in the analysis dashboard.
-                  </p>
+                  
+                  {/* Uploaded Images List with AI Results */}
+                  {formData.thermal_images.length > 0 && (
+                    <div className="space-y-3 mt-4">
+                      {formData.thermal_images.map((image, idx) => {
+                        const analysis = formData.thermal_analysis_results.find(r => r.imageId === image.id);
+                        return (
+                          <div key={image.id} className="p-3 bg-muted/30 rounded-lg border">
+                            <div className="flex items-start gap-3">
+                              <img 
+                                src={image.data} 
+                                alt={image.name}
+                                className="w-20 h-20 object-cover rounded"
+                              />
+                              <div className="flex-1">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-medium text-sm">{image.name}</span>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeThermalImage(image.id)}
+                                    className="text-red-500 hover:text-red-700"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                                {analysis && analysis.defects && (
+                                  <div className="mt-2 space-y-1">
+                                    <span className="text-xs font-semibold text-purple-600">AI Analysis:</span>
+                                    {analysis.defects.slice(0, 3).map((defect, dIdx) => (
+                                      <div key={dIdx} className="text-xs p-1.5 bg-background rounded flex items-start gap-2">
+                                        <AlertTriangle className={`w-3 h-3 mt-0.5 flex-shrink-0 ${
+                                          defect.severity === 'high' ? 'text-red-500' : 
+                                          defect.severity === 'medium' ? 'text-yellow-500' : 'text-blue-500'
+                                        }`} />
+                                        <div>
+                                          <span className="font-medium capitalize">{defect.defect_type?.replace(/_/g, ' ')}</span>
+                                          <p className="text-muted-foreground">{defect.description}</p>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
                 
-                {/* Heat Flux Measurements */}
+                {/* Heat Flux Measurements - Toggle */}
                 <div className="space-y-3 pt-4 border-t border-border">
-                  <Label>Heat Flux Sensor Data</Label>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label className="text-xs text-muted-foreground">Measured Wall U-value</Label>
-                      <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="flex items-center gap-2">
+                      <span>Heat Flux Measurement</span>
+                    </Label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formData.enable_heat_flux}
+                        onChange={(e) => setFormData({ ...formData, enable_heat_flux: e.target.checked })}
+                        className="w-4 h-4 rounded border-gray-300"
+                        data-testid="heat-flux-toggle"
+                      />
+                      <span className="text-xs text-muted-foreground">Enable</span>
+                    </label>
+                  </div>
+                  
+                  {formData.enable_heat_flux && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-3 bg-muted/30 rounded-lg">
+                      <div>
+                        <Label className="text-xs text-muted-foreground">Measured U-value *</Label>
+                        <div className="flex items-center gap-2">
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={formData.heat_flux_u_value || ''}
+                            onChange={(e) => setFormData({ ...formData, heat_flux_u_value: e.target.value ? parseFloat(e.target.value) : null })}
+                            placeholder="e.g., 1.2"
+                            className="w-full"
+                            data-testid="heat-flux-u-value"
+                          />
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">W/m²K</span>
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-muted-foreground">Location</Label>
                         <Input
-                          type="number"
-                          step="0.01"
-                          placeholder="e.g., 1.2"
+                          type="text"
+                          value={formData.heat_flux_location || ''}
+                          onChange={(e) => setFormData({ ...formData, heat_flux_location: e.target.value })}
+                          placeholder="e.g., North wall"
                           className="w-full"
-                          data-testid="heat-flux-u-value"
+                          data-testid="heat-flux-location"
                         />
-                        <span className="text-xs text-muted-foreground whitespace-nowrap">W/m²K</span>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-muted-foreground">Notes</Label>
+                        <Input
+                          type="text"
+                          value={formData.heat_flux_notes || ''}
+                          onChange={(e) => setFormData({ ...formData, heat_flux_notes: e.target.value })}
+                          placeholder="Optional notes"
+                          className="w-full"
+                          data-testid="heat-flux-notes"
+                        />
                       </div>
                     </div>
-                    <div>
-                      <Label className="text-xs text-muted-foreground">Measurement Location</Label>
-                      <Input
-                        type="text"
-                        placeholder="e.g., North wall, ground floor"
-                        className="w-full"
-                        data-testid="heat-flux-location"
-                      />
-                    </div>
-                  </div>
+                  )}
                 </div>
                 
                 {/* Co-heating Test Results */}
@@ -1619,6 +1772,8 @@ const BuildingInput = () => {
                         <Input
                           type="number"
                           step="1"
+                          value={formData.coheating_htc || ''}
+                          onChange={(e) => setFormData({ ...formData, coheating_htc: e.target.value ? parseFloat(e.target.value) : null })}
                           placeholder="e.g., 250"
                           className="w-full"
                           data-testid="coheating-htc"
@@ -1631,6 +1786,8 @@ const BuildingInput = () => {
                       <div className="flex items-center gap-2">
                         <Input
                           type="number"
+                          value={formData.coheating_duration || ''}
+                          onChange={(e) => setFormData({ ...formData, coheating_duration: e.target.value ? parseInt(e.target.value) : null })}
                           placeholder="e.g., 14"
                           className="w-full"
                           data-testid="coheating-duration"
@@ -1639,9 +1796,6 @@ const BuildingInput = () => {
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    Co-heating test provides the most accurate whole-building heat loss measurement.
-                  </p>
                 </div>
               </CardContent>
             </Card>
