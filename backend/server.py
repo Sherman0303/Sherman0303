@@ -4732,8 +4732,9 @@ async def get_templates():
 @api_router.get("/contractor/materials")
 async def get_contractor_materials(category: Optional[str] = None):
     """Get all materials or filter by category"""
+    from contractor_database import get_materials_by_category as get_mats_by_cat
     if category:
-        return {"materials": get_materials_by_category(category), "category": category}
+        return {"materials": get_mats_by_cat(category), "category": category}
     return {"materials": get_all_materials(), "count": len(get_all_materials())}
 
 @api_router.get("/contractor/materials/categories")
