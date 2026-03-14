@@ -106,6 +106,13 @@ from contractor_database import (
     get_labour_rates_dict, get_available_regions, get_available_categories,
     calculate_system_cost, calculate_full_retrofit_estimate
 )
+from site_inspection import (
+    create_inspection, SiteInspection, BlowerDoorResult, ThermalImage,
+    AirLeakagePoint, ConstructionObservation, HumidityReading, ThermalBridgeObservation,
+    InspectionNote, calculate_data_quality_score, convert_inspection_to_calibration_input,
+    get_inspection_summary, get_airtightness_rating, estimate_u_value_from_construction,
+    AIR_LEAKAGE_LOCATIONS, CONSTRUCTION_OPTIONS, THERMAL_DEFECT_TYPES, INSPECTION_CHECKLIST
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
