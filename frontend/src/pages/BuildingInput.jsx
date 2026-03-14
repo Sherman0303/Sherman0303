@@ -890,7 +890,17 @@ const BuildingInput = () => {
         <span className="text-muted-foreground">|</span>
         <span>Climate: {climateData ? `${climateData.city}, ${climateData.country}` : 'Not selected'}</span>
         <span className="text-muted-foreground">|</span>
-        <span>Wall Layers: {formData.wall_layers.length}</span>
+        <span>Mode: <span className={analysisMode === 'measurement_based' ? 'text-green-500' : 'text-yellow-500'}>
+          {analysisMode === 'measurement_based' ? 'Calibrated' : 'Estimated'}
+        </span></span>
+        <span className="text-muted-foreground">|</span>
+        <span>Layers: {formData.wall_layers.length}</span>
+        {formData.latitude && formData.longitude && (
+          <>
+            <span className="text-muted-foreground">|</span>
+            <span className="text-xs">📍 {formData.latitude.toFixed(4)}, {formData.longitude.toFixed(4)}</span>
+          </>
+        )}
       </div>
     </div>
   );
