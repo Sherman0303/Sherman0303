@@ -17,7 +17,7 @@ from datetime import datetime
 # Get BASE_URL from environment
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://retrofitiq.preview.emergentagent.com"
+    BASE_URL = "https://retrofit-intel-1.preview.emergentagent.com"
 
 # Test credentials
 TEST_EMAIL = "test@retrofitiq.com"

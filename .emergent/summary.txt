@@ -1,0 +1,188 @@
+<analysis>**original_problem_statement:**
+The user wants to build a professional web application named **RetrofitIQ**. The platform's purpose is to analyze existing buildings and generate realistic retrofit solutions. The long-term vision is to transform the platform from a collection of analysis tools into a complete, workflow-driven retrofit intelligence system that consultants can use from initial diagnosis to final report.
+
+The platform must support a measurement-driven approach, where real site data calibrates a theoretical building model to create a digital twin.
+
+The full user-defined workflow is: **Diagnostics → Analysis → Strategy → Cost Optimisation → Execution → Reporting**.
+
+**PRODUCT REQUIREMENTS (High Level):**
+*   **Workflow-Driven UI:** A step-by-step process guiding the user through the platform's features.
+*   **Measured-Reality Calibration Engine:** Adjusts the building model using real site measurements (blower door tests, thermal imaging) to create a high-confidence digital twin.
+*   **Site Inspection Mode:** A mobile-friendly interface for on-site data capture that feeds directly into the Calibration Engine.
+*   **Intelligence Engines:**
+    *   **Retrofit Simulation & Cost Optimisation:** Simulates multiple scenarios, estimates costs, savings, and payback periods to guide investment decisions.
+    *   **Retrofit Decision AI:** A learning module that analyzes stored project data to recommend optimal retrofit strategies based on building archetypes and other factors.
+*   **Contractor Materials & Cost Database:** A database of real UK retrofit materials, labor rates, and system assemblies to enable contractor-level cost estimation.
+*   **PDF Report Export:** Generation of professional, client-ready reports summarizing the analysis, recommendations, and costings.
+*   **Retrofit Intelligence Database:** Anonymously collects project data to improve future recommendations.
+*   **Authentication:** JWT-based custom auth and Emergent-managed Google social login.
+
+**User's preferred language**: English
+
+**what currently exists?**
+The application is a feature-rich full-stack platform (React, FastAPI, MongoDB). In this session, the agent discovered that the **Measured-Performance Calibration Engine** was already complete and then proceeded to implement a massive number of new features based on the user's strategic roadmap.
+
+The agent successfully implemented and tested:
+-   **Retrofit Sequencing & Buildability Engine:** A frontend page and backend logic for generating a safe work order.
+-   **Digital Twin Summary:** A new card on the dashboard to visually display the calibration status and confidence level of each building.
+-   **Retrofit Intelligence Database:** Backend module and API to store anonymized project data.
+-   **Retrofit Simulation & Cost Optimisation Engine:** A full-featured module with a frontend page to compare different retrofit scenarios based on cost, savings, and payback.
+-   **Contractor Materials & Cost Database:** A comprehensive backend module populated with ~150 UK retrofit materials and a frontend page to generate detailed contractor-level cost estimates.
+-   **Site Inspection Mode:** A mobile-friendly frontend page and backend for on-site data collection.
+
+The agent then started implementing the next batch of features requested by the user.
+
+**Last working item**:
+- **Last item agent was working:** The agent was in the middle of implementing three features in parallel: **PDF Report Export**, **expanding the Materials Database with supplier links**, and the **Retrofit Decision AI**. It had created the backend Python files (, ) and was in the process of adding the corresponding API endpoints to the monolithic  file. The frontend pages have not been created or linked yet.
+- **Status:** IN PROGRESS
+- **Agent Testing Done:** N
+- **Which testing method agent to use?** both.
+    - **PDF Report:** Use  to test the backend PDF generation endpoint.
+    - **Materials DB & Decision AI:** Use  for the backend endpoints and the  to build and verify the new UI pages/components for displaying supplier links and AI recommendations.
+- **User Testing Done:** N
+
+**All Pending/In progress Issue list**:
+There are no outstanding bugs. The primary pending items are the in-progress implementation tasks.
+
+**In progress Task List**:
+- **Task 1: (P0) Finalize PDF Report Export**
+    - **Where to resume:** The backend file  and API route  have been created. The agent needs to restart the backend, test the API endpoint using , and then create a Download Report button on a suitable frontend page (e.g., the main Dashboard or project details page).
+    - **What will be achieved with this?** Allows users to export a professional, client-ready PDF summarizing the entire analysis, fulfilling a core workflow step.
+    - **Status:** IN PROGRESS
+    - **Should Test frontend/backend/both after fix?** both
+    - **Blocked on something:** No.
+
+- **Task 2: (P1) Finalize Materials Database Expansion**
+    - **Where to resume:** The agent updated  to support supplier links and added an API endpoint. It now needs to test the backend and modify the  page to display these supplier links for each material, allowing users to navigate to distributor websites.
+    - **What will be achieved with this?** Connects the platform to real-world procurement, making it more valuable for contractors.
+    - **Status:** IN PROGRESS
+    - **Should Test frontend/backend/both after fix?** both
+    - **Blocked on something:** No.
+
+- **Task 3: (P2) Implement Retrofit Decision AI**
+    - **Where to resume:** The backend file  and API route  exist. The agent needs to test the backend endpoint, create a new frontend page or component, add a link to it on the dashboard, and build the UI to display the AI-generated retrofit package recommendations.
+    - **What will be achieved with this?** Introduces a powerful, data-driven recommendation feature, moving the platform closer to an intelligence system.
+    - **Status:** IN PROGRESS
+    - **Should Test frontend/backend/both after fix?** both
+    - **Blocked on something:** No.
+
+**Upcoming and Future Tasks**
+- **Future Tasks:**
+    - **(P1) Refactor Monolithic :** This file now exceeds 5000 lines and is a critical piece of technical debt. The user has postponed this work until the core features are stable.
+    - **(P2) Resolve AI Strategy Engine Timeout:** The original AI engine still has a timeout issue on the preview environment that needs to be addressed.
+    - **(P2) Google Places API Key Integration:** The user will eventually provide an API key to replace the current fallback.
+
+**Completed work in this session**
+- **Measured-Performance Calibration Engine (VERIFIED):** Confirmed the feature was already fully implemented and working.
+- **Retrofit Sequencing & Buildability Engine (DONE):** Implemented backend logic and a new frontend page at .
+- **Digital Twin Status Dashboard Card (DONE):** Implemented a new summary section on the Dashboard to show building calibration status at a glance.
+- **Retrofit Intelligence Database (DONE):** Implemented backend () and a basic frontend page to store anonymized project data.
+- **Retrofit Simulation & Cost Optimisation Engine (DONE):** Implemented backend () and a full-featured frontend page at .
+- **Contractor Materials & Cost Database (DONE):** Implemented backend () with ~150 materials and a frontend page at .
+- **Site Inspection Mode (DONE):** Implemented backend () and a mobile-friendly frontend page at .
+
+**Earlier issues found/mentioned but not fixed**
+- **Issue 1: Refactor Monolithic **
+    - **Debug checklist:** Plan a strategy to break down  into smaller, domain-specific router files (e.g., , ).
+    - **Why to solve this issue and what will be achieved with this?** To improve maintainability, reduce deployment risks, and make future development faster and safer.
+    - **Should Test frontend/backend/both after fix:** backend
+    - **Is recurring issue?** Y
+
+- **Issue 2: AI Engine Timeout on Preview Environment**
+    - **Debug checklist:** Investigate if the issue is due to long-running synchronous processes. Consider moving the AI call to a background task (e.g., using FastAPI's ).
+    - **Why to solve this issue and what will be achieved with this?** To make the AI Strategy Engine a reliable, functional part of the platform.
+    - **Should Test frontend/backend/both after fix:** backend
+    - **Is recurring issue?** Y
+
+**Known issue recurrence from previous fork**
+- **Issue recurrence in previous fork:**
+    1.  Refactor Monolithic .
+    2.  AI Engine Timeout on Preview Environment.
+- **Recurrence count:** 3+
+- **Status:** NOT STARTED (User explicitly postponed the refactor).
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+*   **Backend:** FastAPI, Python, MongoDB (via ), Pydantic, 
+*   **Frontend:** React, JavaScript, Tailwind CSS, , 
+*   **Authentication:** JWT (JSON Web Tokens), Emergent-managed Google OAuth 2.0
+*   **Integrations:** OpenAI GPT-5.2 (Emergent LLM Key), Google Places API, Open-Meteo API, ExchangeRate-API.
+
+**key DB schema**
+-   **projects:** 
+-   **buildings:** 
+-   **retrofit_intelligence_data:**  (New)
+-   **site_inspections:**  (New)
+-   *Note: The Contractor Database (materials, labor, systems) is currently hardcoded in  and not stored in MongoDB.*
+
+**changes in tech stack**
+- None.
+
+**All files of reference**
+*   **/app/backend/{retrofit_intelligence, cost_optimisation, contractor_database, site_inspection, pdf_report_generator, retrofit_decision_ai}.py:** All-new backend modules created in this session.
+*   **/app/frontend/src/pages/{RetrofitSequencing, CostOptimisation, ContractorEstimate, SiteInspection, RetrofitIntelligence}.jsx:** All-new frontend pages.
+*   **/app/frontend/src/pages/Dashboard.jsx:** Heavily modified to add the Digital Twin status card and links to all new tools.
+*   **/app/backend/server.py:** Heavily modified to add API endpoints for all new modules. It has grown significantly.
+*   **/app/memory/PRD.md:** Updated multiple times to reflect the completed work.
+
+**Areas that need refactoring**:
+*   **:** This is the highest priority. The file's size is a major scalability and maintenance risk. The user has acknowledged this but postponed the work.
+
+**key api endpoints**
+*   
+*   
+*   , , 
+*   , , 
+*    (In Progress)
+*    (In Progress)
+
+**Critical Info for New Agent**
+*   **Resume In-Progress Work:** The immediate priority is to complete the three tasks the previous agent started: PDF Export, Materials DB Links, and the Decision AI. Follow the plan outlined in the In progress Task List.
+*   **User's Strategic Vision:** The user is focused on making the platform measurement-driven. All new features should support this goal of connecting real-world data to analysis and planning.
+*   ** Refactor is POSTPONED:** Do not attempt to refactor the monolithic  file. The user has explicitly stated this should be done later. Continue adding new endpoints to it as required.
+*   **Workflow:** The established workflow is **Diagnostics → Analysis → Strategy → Cost Optimisation → Execution → Reporting**. Keep this in mind when developing new features.
+
+**documents and test reports created in this job**
+*    (updated multiple times)
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **User:** Approved the plan to implement the PDF Report, Materials DB expansion, and Retrofit Decision AI, in that order. (IN PROGRESS)
+2.  **Agent:** Finished implementation of the measurement-driven system phase 1 (Site Inspection) and asked for the next priority. (COMPLETED)
+3.  **User:** Provided a new, comprehensive roadmap: 1. Measured-Reality Calibration Engine (which was already done), 2. Site Inspection Mode, 3. Integration with Cost Optimisation, 4. PDF Report Export, 5. Materials Database Expansion, 6. Retrofit Decision AI. (IN PROGRESS)
+4.  **Agent:** Finished implementation of the Contractor Materials & Cost Database and suggested integrating with real distributors. (COMPLETED)
+5.  **User:** Approved the previous work and provided the next major task: implementing the Contractor Materials & Cost Database with real UK materials and integrating it with the Cost Optimisation Engine. (COMPLETED)
+6.  **Agent:** Finished implementing the Retrofit Intelligence Database and the Cost Optimisation Engine. (COMPLETED)
+7.  **User:** Approved the agent's work and requested the next priorities: Retrofit Intelligence Database, followed by the Retrofit Simulation and Cost Optimisation Engine. (COMPLETED)
+8.  **Agent:** Finished implementing the Digital Twin Summary card. (COMPLETED)
+9.  **User:** Approved the previous plan and asked for a Digital Twin Summary card to be added to the dashboard. (COMPLETED)
+10. **Agent:** Finished implementation of the Calibration and Sequencing engines. (COMPLETED)
+
+**Project Health Check:**
+*   **Broken:**
+    *   The AI Strategy Engine () is likely non-functional on the public preview URL due to timeouts.
+*   **Mocked:**
+    *   The Address Autocomplete feature is using the Open-Meteo fallback until the user provides a Google Places API key.
+    - The entire Contractor Materials database is currently hardcoded in a Python file, not in a persistent database.
+
+**3rd Party Integrations**
+*   **OpenAI GPT-5.2:** For AI Retrofit Advisor. Uses **Emergent LLM Key**.
+*   **Google Places API:** For address autocomplete and geocoding. Requires a User-provided API Key (currently using a fallback).
+*   **Emergent-managed Google Auth:** For social login.
+*   **Open-Meteo API:** For global climate data and as a fallback for geocoding. (No key)
+*   **ExchangeRate-API:** For currency conversion. (No key)
+*   **fpdf2:** For server-side PDF generation. (Local library)
+
+**Testing status**
+- **Testing agent used after significant changes:** NO (in this session)
+- **Troubleshoot agent used after agent stuck in loop:** NO
+- **Test files created:** None.
+- **Known regressions:** None.
+
+**Credentials to test flow:**
+*   **Email:** 
+*   **Password:** 
+
+**What agent forgot to execute**
+The agent did not forget any tasks. It was actively in the middle of implementing the user's latest requests when the session ended. The immediate next steps are to restart the backend to load the new API routes and then proceed with testing them and building the corresponding frontend UI.</analysis>
