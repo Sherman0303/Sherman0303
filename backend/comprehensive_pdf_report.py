@@ -136,9 +136,9 @@ class ComprehensiveRetrofitPDF(FPDF):
         else:
             self.set_fill_color(248, 248, 248)
             self.set_text_color(50, 50, 50)
-        self.cell(80, 8, key, border=0, fill=True)
+        self.cell(80, 8, sanitize_text(key), border=0, fill=True)
         self.set_font('Helvetica', 'B', 10)
-        self.cell(0, 8, str(value), border=0, fill=True, ln=True)
+        self.cell(0, 8, sanitize_text(str(value)), border=0, fill=True, ln=True)
         
     def table_header(self, columns: List[str], widths: List[int]):
         """Create table header row"""
