@@ -1195,6 +1195,11 @@ const BuildingInput = () => {
                 <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
                   <Layers className="w-5 h-5 text-amber-600" />
                   Wall Construction Presets
+                  {selectedWallPreset && (
+                    <span className="ml-2 px-2 py-0.5 text-xs bg-amber-500/20 text-amber-700 rounded">
+                      {WALL_CONSTRUCTION_PRESETS[selectedWallPreset]?.name}
+                    </span>
+                  )}
                 </CardTitle>
                 <CardDescription>Load a typical UK wall construction to auto-populate layers</CardDescription>
               </CardHeader>
@@ -1203,9 +1208,13 @@ const BuildingInput = () => {
                   {Object.entries(WALL_CONSTRUCTION_PRESETS).map(([id, preset]) => (
                     <Button
                       key={id}
-                      variant="outline"
+                      variant={selectedWallPreset === id ? "default" : "outline"}
                       size="sm"
-                      className="h-auto py-2 flex flex-col items-start text-left hover:bg-amber-500/10 hover:border-amber-500/50"
+                      className={`h-auto py-2 flex flex-col items-start text-left ${
+                        selectedWallPreset === id 
+                          ? 'bg-amber-600 text-white border-amber-600 ring-2 ring-amber-500/30' 
+                          : 'hover:bg-amber-500/10 hover:border-amber-500/50'
+                      }`}
                       onClick={() => applyWallPreset(id)}
                       data-testid={`wall-preset-${id}`}
                     >
