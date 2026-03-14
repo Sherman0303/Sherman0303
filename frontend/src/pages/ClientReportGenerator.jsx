@@ -189,9 +189,9 @@ const ClientReportGenerator = () => {
     try {
       const token = localStorage.getItem('token');
       
-      // Request PDF report from backend
+      // Request comprehensive PDF report from backend
       const response = await axios.get(
-        `${API}/buildings/${selectedBuilding}/report/pdf`,
+        `${API}/buildings/${selectedBuilding}/report/comprehensive-pdf`,
         {
           headers: { Authorization: `Bearer ${token}` },
           responseType: 'blob'
@@ -202,12 +202,13 @@ const ClientReportGenerator = () => {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `report_${selectedBuilding.substring(0, 8)}_${new Date().toISOString().split('T')[0]}.pdf`);
+      const buildingName = buildings.find(b => b.building_id === selectedBuilding)?.input_data?.name || selectedBuilding.substring(0, 8);
+      link.setAttribute('download', `RetrofitIQ_Report_${buildingName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`);
       document.body.appendChild(link);
       link.click();
       link.remove();
       
-      toast.success('Report generated and downloaded');
+      toast.success('Comprehensive report generated and downloaded!');
     } catch (e) {
       toast.error('Failed to generate report');
       console.error(e);
