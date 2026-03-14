@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import AddressAutocomplete from '@/components/AddressAutocomplete';
+import MapDisplay from '@/components/MapDisplay';
 import { useRegionalSettings } from '@/context/RegionalSettingsContext';
 
 const BuildingInput = () => {
