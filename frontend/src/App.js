@@ -43,6 +43,9 @@ import RiskAssessment from "@/pages/RiskAssessment";
 import ScenarioComparison from "@/pages/ScenarioComparison";
 import RetrofitWorkPlan from "@/pages/RetrofitWorkPlan";
 import GlaserAnalysis from "@/pages/GlaserAnalysis";
+import WorkPackageGenerator from "@/pages/WorkPackageGenerator";
+import RetrofitPriorityScoring from "@/pages/RetrofitPriorityScoring";
+import ThermalDefectMapping from "@/pages/ThermalDefectMapping";
 import { RegionalSettingsProvider } from "@/context/RegionalSettingsContext";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
