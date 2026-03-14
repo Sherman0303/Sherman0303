@@ -923,6 +923,82 @@ async def get_climate_data(country: str, city: str):
         wind_speed=5.0
     )
 
+
+@api_router.get("/climate/by-coordinates")
+async def get_climate_by_coordinates(latitude: float, longitude: float):
+    """Fetch climate data using coordinates directly from Open-Meteo API"""
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as http_client:
+            # Get climate data from Open-Meteo archive
+            url = f"https://archive-api.open-meteo.com/v1/archive?latitude={latitude}&longitude={longitude}&start_date=2023-01-01&end_date=2023-12-31&daily=temperature_2m_mean,relative_humidity_2m_mean,shortwave_radiation_sum,wind_speed_10m_max&timezone=auto"
+            resp = await http_client.get(url)
+            
+            if resp.status_code == 200:
+                data = resp.json()
+                daily = data.get("daily", {})
+                
+                temps = daily.get("temperature_2m_mean", [])
+                humidity = daily.get("relative_humidity_2m_mean", [])
+                solar = daily.get("shortwave_radiation_sum", [])
+                wind = daily.get("wind_speed_10m_max", [])
+                
+                avg_temp = sum(t for t in temps if t) / len([t for t in temps if t]) if temps else 10
+                avg_humidity = sum(h for h in humidity if h) / len([h for h in humidity if h]) if humidity else 70
+                avg_solar = sum(s for s in solar if s) / len([s for s in solar if s]) if solar else 100
+                avg_wind = sum(w for w in wind if w) / len([w for w in wind if w]) if wind else 5
+                
+                # Calculate heating degree days (base 18°C)
+                hdd = sum(max(0, 18 - t) for t in temps if t is not None)
+                # Calculate cooling degree days (base 24°C)
+                cdd = sum(max(0, t - 24) for t in temps if t is not None)
+                
+                # Determine country from coordinates (approximate)
+                country = "United Kingdom"
+                city = "UK Location"
+                
+                # Simple UK bounds check
+                if 49.9 <= latitude <= 60.9 and -8.6 <= longitude <= 1.8:
+                    country = "United Kingdom"
+                    # Try to get location name via reverse geocoding
+                    try:
+                        geo_url = f"https://nominatim.openstreetmap.org/reverse?lat={latitude}&lon={longitude}&format=json&addressdetails=1"
+                        geo_resp = await http_client.get(geo_url, headers={'User-Agent': 'RetrofitIQ'})
+                        if geo_resp.status_code == 200:
+                            geo_data = geo_resp.json()
+                            addr = geo_data.get('address', {})
+                            city = addr.get('city') or addr.get('town') or addr.get('village') or addr.get('suburb') or addr.get('county') or 'UK Location'
+                    except Exception as geo_error:
+                        logger.warning(f"Reverse geocoding failed: {geo_error}")
+                
+                return ClimateData(
+                    country=country,
+                    city=city,
+                    latitude=latitude,
+                    longitude=longitude,
+                    heating_degree_days=round(hdd, 0),
+                    cooling_degree_days=round(cdd, 0),
+                    avg_temperature=round(avg_temp, 1),
+                    avg_humidity=round(avg_humidity, 1),
+                    solar_radiation=round(avg_solar, 1),
+                    wind_speed=round(avg_wind, 1)
+                )
+    except Exception as e:
+        logger.error(f"Climate API error for coordinates ({latitude}, {longitude}): {e}")
+    
+    # Fallback data for UK
+    return ClimateData(
+        country="United Kingdom",
+        city="UK Location",
+        latitude=latitude,
+        longitude=longitude,
+        heating_degree_days=2500,
+        cooling_degree_days=200,
+        avg_temperature=10.5,
+        avg_humidity=75,
+        solar_radiation=120,
+        wind_speed=5.0
+    )
+
 # =============================================================================
 # API ENDPOINTS - EXCHANGE RATES
 # =============================================================================
