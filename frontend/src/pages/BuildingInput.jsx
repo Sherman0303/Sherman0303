@@ -282,6 +282,13 @@ const BuildingInput = () => {
                         if (addressData.country) {
                           setCountry(addressData.country);
                         }
+                        // Store coordinates for map display
+                        if (addressData.coordinates) {
+                          setCoordinates({
+                            latitude: addressData.coordinates.latitude,
+                            longitude: addressData.coordinates.longitude
+                          });
+                        }
                         // Fetch climate data for the new location
                         if (addressData.country && addressData.city) {
                           fetchClimateData();
@@ -289,6 +296,20 @@ const BuildingInput = () => {
                       }
                     }}
                   />
+                  
+                  {/* Map Display - Shows selected location */}
+                  {coordinates.latitude && coordinates.longitude && (
+                    <div className="mt-4">
+                      <Label className="mb-2 block">Building Location</Label>
+                      <MapDisplay
+                        latitude={coordinates.latitude}
+                        longitude={coordinates.longitude}
+                        address={formData.name || `${formData.city}, ${formData.country}`}
+                        height="200px"
+                        interactive={false}
+                      />
+                    </div>
+                  )}
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
