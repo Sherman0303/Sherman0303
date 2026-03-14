@@ -76,7 +76,8 @@ async def create_project(db, user_id: str, project_data: ProjectCreate) -> Dict[
     
     result = await db.projects.insert_one(project)
     project["id"] = str(result.inserted_id)
-    del project["_id"] if "_id" in project else None
+    if "_id" in project:
+        del project["_id"]
     
     return project
 
