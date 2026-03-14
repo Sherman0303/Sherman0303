@@ -765,14 +765,14 @@ const Dashboard = () => {
           ) : buildings.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {buildings.slice(0, 6).map((building) => (
-                <Link key={building.id} to={`/building/${building.id}`} data-testid={`building-card-${building.id}`}>
+                <Link key={building.building_id} to={`/building/${building.building_id}`} data-testid={`building-card-${building.building_id}`}>
                   <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
                     <CardContent className="p-5">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
                             <h3 className="font-semibold group-hover:text-primary transition-colors truncate">
-                              {building.name || 'Unnamed Building'}
+                              {building.input_data?.name || 'Unnamed Building'}
                             </h3>
                             {building.analysis_results?.epc_rating && (
                               <span className={`text-xs px-1.5 py-0.5 rounded text-white ${getEpcColor(building.analysis_results.epc_rating)}`}>
@@ -781,23 +781,23 @@ const Dashboard = () => {
                             )}
                           </div>
                           <p className="text-sm text-muted-foreground truncate">
-                            {building.address || building.building_type || 'No address'}
+                            {building.input_data?.address || building.input_data?.building_type || 'No address'}
                           </p>
                           {building.analysis_results && (
                             <div className="mt-3 flex items-center gap-4 text-xs">
                               <span className="text-muted-foreground">
-                                Score: <span className={`font-medium ${getScoreColor(building.analysis_results.overall_score)}`}>
-                                  {building.analysis_results.overall_score}
+                                Score: <span className={`font-medium ${getScoreColor(building.analysis_results.building_health_score?.overall)}`}>
+                                  {building.analysis_results.building_health_score?.overall?.toFixed(0)}
                                 </span>
                               </span>
                               <span className="text-muted-foreground">
-                                U-value: <span className="font-mono-data">{building.analysis_results.average_u_value?.toFixed(2)}</span>
+                                U-value: <span className="font-mono-data">{building.analysis_results.u_values?.wall?.toFixed(2)}</span>
                               </span>
                             </div>
                           )}
                         </div>
                         <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={(e) => handleDelete(building.id, e)}>
+                          onClick={(e) => handleDelete(building.building_id, e)}>
                           <Trash2 className="w-4 h-4 text-muted-foreground hover:text-destructive" />
                         </Button>
                       </div>
