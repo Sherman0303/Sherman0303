@@ -3,143 +3,143 @@
 ## Original Problem Statement
 Build a professional web application named **RetrofitIQ** for analyzing existing buildings and generating realistic retrofit solutions based on building physics calculations, real-world measurements, and AI-driven advice.
 
-## Platform Transformation Vision
-Transform RetrofitIQ from a collection of analysis tools into a **complete retrofit intelligence workflow system** that guides consultants from building diagnosis through final client report and retrofit strategy.
+## Platform Vision
+Transform RetrofitIQ into a **complete retrofit intelligence workflow system** that combines all analysis modules into one unified decision engine, guiding consultants from building diagnosis through final client report and retrofit strategy.
 
 ---
 
-## Phase A: Dashboard Restructure ✅ COMPLETED
+## COMPLETED FEATURES
 
-### Implemented Features:
+### Phase A: Dashboard Restructure ✅
 
-**1. Enhanced Workflow Progress Bar**
-- 6-step workflow visualization
-- Progress indicator: "X / 6 steps completed"
-- Percentage complete display
-- Clickable steps when unlocked
-- Steps auto-unlock after previous step completion
+**Dashboard Layout:**
+- Workflow Progress Bar (6 steps with completion tracking)
+- Building Performance Score (0-100 with circular gauge)
+- Report Insight Preview panel
+- 4 organized sections: Core Workflow, Advanced Analysis, Field Tools, Funding
+- "Start New Retrofit Analysis" CTA button
+- Secondary tools dropdown menu
 
-**2. Building Performance Score**
-- Dynamic score display (0-100)
-- Circular progress gauge
-- Color-coded scoring (green/yellow/orange/red)
-- Score trend indicator
+### Phase B: Intelligence Layer ✅
 
-**3. Report Insight Preview Panel**
-- Energy Reduction percentage
-- Main Building Risk
-- Recommended Strategy
-- Payback Period
+**1. AI Retrofit Strategy Engine**
+- Combines ALL building data into one unified recommendation
+- GPT-5.2 integration with rule-based fallback
+- API: `POST /api/ai-strategy/comprehensive`
+- Outputs: Executive summary, diagnosis, risks, strategy, sequencing, costs, savings, roadmap
 
-**4. Emphasized Core Workflow Section**
-- Gradient background highlighting
-- "START HERE" badge
-- Visual distinction from other sections
+**2. Retrofit Sequencing Engine**
+- Determines safe order of works to prevent moisture risks
+- Generates phased work plans with warnings
+- API: `POST /api/ai-strategy/sequence`
+- Rules: Ventilation before airtightness, structural before insulation, interim testing
 
-**5. Organized Tool Sections**
-- Core Retrofit Workflow (6 main tools)
-- Advanced Analysis (5 tools)
-- Field Inspection Tools (3 tools - ordered: Survey → Analysis → Calibration)
-- Funding & Marketplace (2 tools)
-
-**6. Secondary Tools Dropdown**
-- Digital Twin, Embodied Carbon, Global Location, Retrofit Optimizer, etc.
-
----
-
-## Phase B: Intelligence Layer ✅ IN PROGRESS
-
-### Implemented:
-
-**1. AI Retrofit Strategy Engine** (`ai_strategy_engine.py`)
-- GPT-5.2 integration via Emergent LLM Key
-- Generates comprehensive retrofit strategies
-- Fallback rule-based engine when AI unavailable
-- API: `POST /api/ai-strategy/generate`
-
-**2. Scenario Optimization Engine**
-- Multi-scenario comparison and ranking
-- Optimization criteria: cost, savings, payback, balanced
-- Recommendation with rationale
+**3. Scenario Optimization**
+- Ranks scenarios by cost, savings, payback, or balanced criteria
 - API: `POST /api/ai-strategy/optimize`
 
-**3. Phased Roadmap Generator**
-- Multi-year retrofit roadmap
-- Phase breakdown with milestones
-- Budget distribution
+**4. Phased Roadmap Generator**
+- Multi-year retrofit planning
 - API: `POST /api/ai-strategy/roadmap`
 
-### Strategy Output Includes:
-- Executive summary
-- Target performance (EPC, U-value, airtightness)
-- Insulation strategy (walls, roof, floor)
-- Thermal bridge mitigation
-- Airtightness improvements
-- Ventilation strategy
-- Windows and doors specification
-- Energy savings estimation
-- Cost estimates and payback
-- Comfort improvements
-- Implementation phases
-- Risks and considerations
+### Phase C: Reports & Management ✅
 
----
+**1. Professional PDF Client Report Generator**
+- Comprehensive 10-page PDF report
+- Includes: Cover, summary, diagnosis, risks, strategy, sequence, costs, savings, next steps
+- API: `POST /api/reports/generate-pdf`, `POST /api/reports/generate-base64`
 
-## Phase C: Reports & Project Management (UPCOMING)
-
-### To Implement:
-
-**1. Enhanced Client Report Generator**
-- Professional PDF with all analysis sections
-
-**2. Project & Client Management**
+**2. Project & Client Management System**
 - Structure: Projects → Buildings → Analyses → Reports
+- Full CRUD operations
+- Portfolio analytics
+- Client list management
+- APIs:
+  - `POST/GET /api/projects`
+  - `GET /api/projects/{id}`
+  - `PUT/DELETE /api/projects/{id}`
+  - `GET /api/projects/analytics`
+  - `GET /api/projects/clients`
 
 ---
 
-## API Endpoints
+## UPCOMING FEATURES
 
-### AI Strategy Engine (NEW)
-- `POST /api/ai-strategy/generate` - Generate AI retrofit strategy
-- `POST /api/ai-strategy/optimize` - Find optimal scenario
-- `POST /api/ai-strategy/roadmap` - Generate phased roadmap
+### Priority 1: Site Inspection Mode
+- Mobile-friendly inspection checklist
+- Photo upload for defects/thermal bridges
+- Thermal camera image upload
+- Quick notes and measurements
+- Cloud storage for images
 
-### Core Workflow APIs
-- `POST /api/thermal-bridge/analyze-building`
-- `POST /api/risk/comprehensive-assessment`
-- `POST /api/scenarios/compare`
-- `POST /api/work-plan/generate`
+### Priority 2: Post-Retrofit Risk Prediction
+- Predict condensation/mould risks after retrofit
+- Ventilation imbalance warnings
+- Monitoring recommendations
+
+### Priority 3: Cost & ROI Intelligence
+- Automatic cost estimates
+- Energy savings calculations
+- Payback period estimation
+- Grant funding integration
 
 ---
 
-## Architecture
+## ARCHITECTURE
 
 ```
 /app/
 ├── backend/
-│   ├── server.py
-│   ├── ai_strategy_engine.py      # NEW: AI Strategy Engine
-│   ├── retrofit_work_plan.py
+│   ├── server.py                    # Main API (4100+ lines)
+│   ├── ai_strategy_engine.py        # AI + Sequencing Engine
+│   ├── client_report_generator.py   # PDF Generation
+│   ├── project_management.py        # Projects/Clients
 │   ├── thermal_bridge_engine.py
 │   ├── risk_prediction.py
+│   ├── retrofit_measures.py
 │   ├── scenario_comparison.py
-│   └── retrofit_measures.py
+│   └── retrofit_work_plan.py
 ├── frontend/
 │   └── src/
 │       └── pages/
-│           └── Dashboard.jsx       # ENHANCED: Workflow system
+│           ├── Dashboard.jsx        # Workflow dashboard
+│           ├── ThermalBridgeAnalysis.jsx
+│           ├── RiskAssessment.jsx
+│           ├── ScenarioComparison.jsx
+│           └── RetrofitWorkPlan.jsx
 ```
 
-## Test Credentials
-- **Email:** test@retrofitiq.com
-- **Password:** Test123!
+## API ENDPOINTS
 
-## Technical Stack
-- **Backend:** FastAPI, Python, MongoDB
-- **Frontend:** React, Tailwind CSS, Shadcn/UI
-- **AI:** OpenAI GPT-5.2 (Emergent LLM Key)
+### AI Strategy Engine
+- `POST /api/ai-strategy/comprehensive` - Full AI strategy (GPT-5.2 + fallback)
+- `POST /api/ai-strategy/sequence` - Work sequencing
+- `POST /api/ai-strategy/optimize` - Scenario optimization
+- `POST /api/ai-strategy/roadmap` - Phased roadmap
+
+### Reports
+- `POST /api/reports/generate-pdf` - Download PDF
+- `POST /api/reports/generate-base64` - PDF as base64
+
+### Projects
+- `POST/GET /api/projects` - Create/List
+- `GET/PUT/DELETE /api/projects/{id}` - Single project ops
+- `GET /api/projects/analytics` - Portfolio stats
+- `GET /api/projects/clients` - Client list
 
 ---
 
-## Last Updated
-March 14, 2026 - Phase A Complete, Phase B In Progress
+## TEST CREDENTIALS
+- **Email:** test@retrofitiq.com
+- **Password:** Test123!
+
+## TECHNICAL STACK
+- **Backend:** FastAPI, Python, MongoDB
+- **Frontend:** React, Tailwind CSS, Shadcn/UI
+- **AI:** OpenAI GPT-5.2 (Emergent LLM Key)
+- **PDF:** fpdf2 library
+
+---
+
+## LAST UPDATED
+March 14, 2026 - Phase B & C Complete
