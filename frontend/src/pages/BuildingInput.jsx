@@ -1065,18 +1065,26 @@ const BuildingInput = () => {
                     <Input
                       type="number"
                       step="0.1"
+                      min="0"
                       value={formData.airtightness_ach50 || ''}
                       onChange={(e) => {
                         const value = e.target.value ? parseFloat(e.target.value) : null;
+                        // Block negative values
+                        if (value !== null && value < 0) {
+                          return; // Don't update with negative values
+                        }
                         setFormData({ 
                           ...formData, 
                           airtightness_ach50: value,
                           blower_door_measured: value !== null && value > 0
                         });
                       }}
-                      placeholder="Enter measured ACH50 value"
+                      placeholder="Enter measured ACH50 value (≥0)"
                       data-testid="airtightness-input"
                     />
+                    {formData.airtightness_ach50 !== null && formData.airtightness_ach50 < 0 && (
+                      <p className="text-xs text-red-500">ACH50 must be a positive value</p>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       Typical: 10-15 (old), 5-10 (modern), 1-3 (new build), &lt;0.6 (Passive House)
                     </p>
