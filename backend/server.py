@@ -4020,6 +4020,52 @@ async def generate_retrofit_roadmap(request: RoadmapRequest):
     return roadmap
 
 # =============================================================================
+# API ENDPOINTS - CLIENT REPORT GENERATOR
+# =============================================================================
+from client_report_generator import generate_client_report, generate_report_base64
+from fastapi.responses import Response
+
+class ReportGenerationRequest(BaseModel):
+    strategy: Dict[str, Any]
+    building_data: Dict[str, Any]
+    include_appendix: bool = True
+
+@api_router.post("/reports/generate-pdf")
+async def generate_pdf_report(request: ReportGenerationRequest):
+    """Generate professional PDF client report"""
+    try:
+        pdf_bytes = generate_client_report(
+            request.strategy,
+            request.building_data,
+            request.include_appendix
+        )
+        
+        filename = f"RetrofitReport_{request.building_data.get('name', 'Building')}_{datetime.now().strftime('%Y%m%d')}.pdf"
+        
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"'
+            }
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to generate report: {str(e)}")
+
+@api_router.post("/reports/generate-base64")
+async def generate_base64_report(request: ReportGenerationRequest):
+    """Generate PDF report and return as base64"""
+    try:
+        base64_pdf = generate_report_base64(request.strategy, request.building_data)
+        return {
+            "success": True,
+            "filename": f"RetrofitReport_{request.building_data.get('name', 'Building')}_{datetime.now().strftime('%Y%m%d')}.pdf",
+            "pdf_base64": base64_pdf
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to generate report: {str(e)}")
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
