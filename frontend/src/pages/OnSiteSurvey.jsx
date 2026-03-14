@@ -16,6 +16,7 @@ import {
 import axios from 'axios';
 import { API } from '@/App';
 import { toast } from 'sonner';
+import AddressAutocomplete from '@/components/AddressAutocomplete';
 
 const DEFECT_ICONS = {
   thermal_bridge: Layers,
@@ -38,8 +39,13 @@ const OnSiteSurvey = () => {
   const [survey, setSurvey] = useState(null);
   const [projectName, setProjectName] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState('residential_house');
-  const [country, setCountry] = useState('');
-  const [city, setCity] = useState('');
+  const [locationData, setLocationData] = useState({
+    address: '',
+    city: '',
+    country: '',
+    postcode: '',
+    coordinates: { latitude: null, longitude: null }
+  });
   const [countries, setCountries] = useState([]);
   
   // Form sections data
@@ -122,6 +128,31 @@ const OnSiteSurvey = () => {
     }
   };
 
+  const handleAddressSelect = (addressData) => {
+    if (addressData) {
+      setLocationData({
+        address: addressData.address || '',
+        city: addressData.city || '',
+        country: addressData.country || '',
+        postcode: addressData.postcode || '',
+        coordinates: addressData.coordinates || { latitude: null, longitude: null }
+      });
+      // Also update basic info address
+      setBasicInfo(prev => ({
+        ...prev,
+        address: addressData.address || ''
+      }));
+    } else {
+      setLocationData({
+        address: '',
+        city: '',
+        country: '',
+        postcode: '',
+        coordinates: { latitude: null, longitude: null }
+      });
+    }
+  };
+
   const createSurvey = async () => {
     if (!projectName.trim()) {
       toast.error('Please enter a project name');
@@ -133,8 +164,11 @@ const OnSiteSurvey = () => {
       const res = await axios.post(`${API}/survey/create`, {
         project_name: projectName,
         template_id: selectedTemplate,
-        country: country,
-        city: city
+        country: locationData.country,
+        city: locationData.city,
+        address: locationData.address,
+        postcode: locationData.postcode,
+        coordinates: locationData.coordinates
       });
       setSurvey(res.data);
       toast.success('Survey created');
@@ -303,31 +337,30 @@ const OnSiteSurvey = () => {
                 </Select>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Country</Label>
-                  <Select value={country} onValueChange={setCountry}>
-                    <SelectTrigger data-testid="country-select">
-                      <SelectValue placeholder="Select country" />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-64">
-                      {countries.map(c => (
-                        <SelectItem key={c} value={c}>{c}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label>City</Label>
-                  <Input 
-                    value={city}
-                    onChange={e => setCity(e.target.value)}
-                    placeholder="Enter city"
-                    data-testid="city-input"
-                  />
-                </div>
+              <div className="space-y-2">
+                <AddressAutocomplete
+                  label="Building Location"
+                  placeholder="Start typing address, city or postcode..."
+                  onAddressSelect={handleAddressSelect}
+                  data-testid="address-autocomplete"
+                />
               </div>
+              
+              {/* Show captured location details */}
+              {locationData.coordinates.latitude && locationData.coordinates.longitude && (
+                <div className="p-3 bg-green-500/10 rounded-lg border border-green-500/20 text-sm">
+                  <div className="flex items-center gap-2 text-green-500 mb-1">
+                    <MapPin className="w-4 h-4" />
+                    <span className="font-medium">Location Captured</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                    <span>City: {locationData.city || '-'}</span>
+                    <span>Country: {locationData.country || '-'}</span>
+                    <span>Postcode: {locationData.postcode || '-'}</span>
+                    <span>Coords: {locationData.coordinates.latitude?.toFixed(4)}, {locationData.coordinates.longitude?.toFixed(4)}</span>
+                  </div>
+                </div>
+              )}
 
               <Button 
                 onClick={createSurvey} 
