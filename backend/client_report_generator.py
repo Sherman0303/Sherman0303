@@ -478,11 +478,11 @@ This report has been prepared based on the information provided and standard bui
 The recommendations are intended as guidance and should be validated by qualified professionals before implementation.
 
 Actual costs, savings, and performance may vary based on:
-• Actual building condition discovered during works
-• Material costs at time of installation
-• Quality of installation
-• Occupant behavior
-• Weather conditions
+- Actual building condition discovered during works
+- Material costs at time of installation
+- Quality of installation
+- Occupant behavior
+- Weather conditions
 
 This report does not constitute a structural survey, and any structural concerns should be assessed by a 
 qualified structural engineer. Building regulations approval may be required for certain works.
