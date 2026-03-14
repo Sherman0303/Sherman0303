@@ -8,15 +8,120 @@ import {
   Building2, Plus, BarChart3, Thermometer, FileText, 
   LogOut, Settings, ChevronRight, Trash2, Activity, GitCompare, Database,
   Camera, Target, Map, Calculator, ShoppingBag, Box, Leaf, Globe, Wind,
-  ClipboardList, FileOutput, Layers, Shield, Wrench
+  ClipboardList, FileOutput, Layers, Shield, Wrench, Play, Check, Lock,
+  ChevronDown, MoreHorizontal, Droplets, Heart, Zap, ArrowRight
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+// Workflow Step Component
+const WorkflowStep = ({ step, index, isActive, isCompleted, totalSteps }) => {
+  const getStepIcon = () => {
+    if (isCompleted) return <Check className="w-4 h-4" />;
+    if (isActive) return <span className="text-sm font-bold">{index + 1}</span>;
+    return <Lock className="w-3 h-3" />;
+  };
+
+  return (
+    <div className="flex items-center">
+      <div className="flex flex-col items-center">
+        <div 
+          className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+            isCompleted 
+              ? 'bg-green-500 text-white' 
+              : isActive 
+                ? 'bg-primary text-primary-foreground ring-2 ring-primary/30' 
+                : 'bg-muted text-muted-foreground'
+          }`}
+        >
+          {getStepIcon()}
+        </div>
+        <span className={`text-xs mt-1 text-center max-w-[80px] ${
+          isActive ? 'text-primary font-medium' : 'text-muted-foreground'
+        }`}>
+          {step.label}
+        </span>
+      </div>
+      {index < totalSteps - 1 && (
+        <div className={`w-12 lg:w-20 h-0.5 mx-1 ${
+          isCompleted ? 'bg-green-500' : 'bg-muted'
+        }`} />
+      )}
+    </div>
+  );
+};
+
+// Workflow Progress Bar
+const WorkflowProgressBar = ({ currentStep = 0, buildingId }) => {
+  const steps = [
+    { id: 'building', label: 'Building Input', path: '/building/new' },
+    { id: 'thermal-bridge', label: 'Thermal Bridges', path: `/thermal-bridge-analysis${buildingId ? `?buildingId=${buildingId}` : ''}` },
+    { id: 'risk', label: 'Risk Assessment', path: `/risk-assessment${buildingId ? `?buildingId=${buildingId}` : ''}` },
+    { id: 'scenarios', label: 'Scenarios', path: `/scenario-comparison${buildingId ? `?buildingId=${buildingId}` : ''}` },
+    { id: 'work-plan', label: 'Work Plan', path: `/retrofit-work-plan${buildingId ? `?buildingId=${buildingId}` : ''}` },
+    { id: 'report', label: 'Client Report', path: `/client-report${buildingId ? `?buildingId=${buildingId}` : ''}` },
+  ];
+
+  return (
+    <div className="bg-card border border-border rounded-lg p-4 mb-6">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          Retrofit Workflow
+        </h3>
+        <span className="text-xs text-muted-foreground">
+          Step {currentStep + 1} of {steps.length}
+        </span>
+      </div>
+      <div className="flex items-start justify-between overflow-x-auto pb-2">
+        {steps.map((step, index) => (
+          <WorkflowStep
+            key={step.id}
+            step={step}
+            index={index}
+            isActive={index === currentStep}
+            isCompleted={index < currentStep}
+            totalSteps={steps.length}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// Tool Card Component
+const ToolCard = ({ to, icon: Icon, iconColor, title, description, testId }) => (
+  <Link to={to} data-testid={testId}>
+    <Card className="bg-card border-border hover:border-primary/50 transition-all cursor-pointer group h-full hover:shadow-md">
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className={`p-2 ${iconColor} rounded-lg`}>
+              <Icon className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="font-semibold">{title}</p>
+              <p className="text-xs text-muted-foreground">{description}</p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+        </div>
+      </CardContent>
+    </Card>
+  </Link>
+);
 
 const Dashboard = () => {
   const { user, token, logout } = useAuth();
   const navigate = useNavigate();
   const [buildings, setBuildings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [workflowStep, setWorkflowStep] = useState(0);
+  const [activeBuilding, setActiveBuilding] = useState(null);
 
   useEffect(() => {
     fetchBuildings();
@@ -28,6 +133,19 @@ const Dashboard = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       setBuildings(response.data);
+      
+      // Determine workflow step based on most recent building
+      if (response.data.length > 0) {
+        const latest = response.data[0];
+        setActiveBuilding(latest);
+        if (latest.client_report) setWorkflowStep(6);
+        else if (latest.work_plan) setWorkflowStep(5);
+        else if (latest.scenarios_compared) setWorkflowStep(4);
+        else if (latest.risk_assessment) setWorkflowStep(3);
+        else if (latest.thermal_bridge_analysis) setWorkflowStep(2);
+        else if (latest.analysis_results) setWorkflowStep(1);
+        else setWorkflowStep(0);
+      }
     } catch (error) {
       console.error('Error fetching buildings:', error);
     }
@@ -71,6 +189,10 @@ const Dashboard = () => {
     return colors[rating] || 'bg-gray-500';
   };
 
+  const startNewAnalysis = () => {
+    navigate('/building/new');
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
@@ -86,7 +208,67 @@ const Dashboard = () => {
             </span>
           </Link>
           <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground hidden sm:block">
+            {/* Secondary Tools Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="gap-2">
+                  <MoreHorizontal className="w-4 h-4" />
+                  <span className="hidden sm:inline">More Tools</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem asChild>
+                  <Link to="/digital-twin" className="flex items-center gap-2 cursor-pointer">
+                    <Box className="w-4 h-4 text-blue-500" />
+                    Digital Twin
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/embodied-carbon" className="flex items-center gap-2 cursor-pointer">
+                    <Leaf className="w-4 h-4 text-green-500" />
+                    Embodied Carbon
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/global-location" className="flex items-center gap-2 cursor-pointer">
+                    <Globe className="w-4 h-4 text-sky-500" />
+                    Global Location
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/optimizer" className="flex items-center gap-2 cursor-pointer">
+                    <Zap className="w-4 h-4 text-orange-500" />
+                    Retrofit Optimizer
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/retrofit-roadmap" className="flex items-center gap-2 cursor-pointer">
+                    <Map className="w-4 h-4 text-teal-500" />
+                    Retrofit Roadmap
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/ventilation" className="flex items-center gap-2 cursor-pointer">
+                    <Wind className="w-4 h-4 text-cyan-500" />
+                    Ventilation Advisor
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            
+            <Link to="/compare">
+              <Button variant="ghost" size="sm" className="gap-2" data-testid="compare-btn">
+                <GitCompare className="w-4 h-4" />
+                <span className="hidden sm:inline">Compare</span>
+              </Button>
+            </Link>
+            <Link to="/materials">
+              <Button variant="ghost" size="sm" className="gap-2" data-testid="materials-btn">
+                <Database className="w-4 h-4" />
+                <span className="hidden sm:inline">Materials</span>
+              </Button>
+            </Link>
+            <span className="text-sm text-muted-foreground hidden lg:block border-l pl-4 ml-2">
               {user?.name || user?.email}
             </span>
             <Button variant="ghost" size="sm" onClick={handleLogout} data-testid="logout-btn">
@@ -97,50 +279,46 @@ const Dashboard = () => {
       </nav>
 
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        {/* Header with Start Analysis CTA */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
             <h1 
               className="text-3xl font-bold uppercase tracking-wide"
               style={{ fontFamily: 'Barlow Condensed' }}
             >
-              Dashboard
+              Retrofit Intelligence Dashboard
             </h1>
-            <p className="text-muted-foreground">Manage your building analysis projects</p>
+            <p className="text-muted-foreground">Complete building retrofit workflow system</p>
           </div>
-          <div className="flex items-center gap-2">
-            <Link to="/compare">
-              <Button variant="outline" size="sm" className="gap-2" data-testid="compare-btn">
-                <GitCompare className="w-4 h-4" />
-                Compare
-              </Button>
-            </Link>
-            <Link to="/materials">
-              <Button variant="outline" size="sm" className="gap-2" data-testid="materials-btn">
-                <Database className="w-4 h-4" />
-                Materials
-              </Button>
-            </Link>
-            <Link to="/building/new">
-              <Button className="gap-2" data-testid="new-building-btn">
-                <Plus className="w-4 h-4" />
-                New Building
-              </Button>
-            </Link>
-          </div>
+          <Button 
+            onClick={startNewAnalysis}
+            size="lg" 
+            className="gap-3 px-6 bg-primary hover:bg-primary/90 shadow-lg"
+            data-testid="start-analysis-btn"
+          >
+            <Play className="w-5 h-5" />
+            Start New Retrofit Analysis
+            <ArrowRight className="w-4 h-4" />
+          </Button>
         </div>
+
+        {/* Workflow Progress Bar */}
+        <WorkflowProgressBar 
+          currentStep={workflowStep} 
+          buildingId={activeBuilding?.id}
+        />
 
         {/* Stats Overview */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <Card className="bg-card border-border">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-primary/10 rounded-sm">
+                <div className="p-2 bg-primary/10 rounded-lg">
                   <Building2 className="w-5 h-5 text-primary" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold font-mono-data">{buildings.length}</p>
-                  <p className="text-xs text-muted-foreground uppercase">Buildings</p>
+                  <p className="text-xs text-muted-foreground uppercase">Projects</p>
                 </div>
               </div>
             </CardContent>
@@ -148,7 +326,7 @@ const Dashboard = () => {
           <Card className="bg-card border-border">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-green-500/10 rounded-sm">
+                <div className="p-2 bg-green-500/10 rounded-lg">
                   <Activity className="w-5 h-5 text-green-500" />
                 </div>
                 <div>
@@ -163,7 +341,7 @@ const Dashboard = () => {
           <Card className="bg-card border-border">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-yellow-500/10 rounded-sm">
+                <div className="p-2 bg-yellow-500/10 rounded-lg">
                   <Thermometer className="w-5 h-5 text-yellow-500" />
                 </div>
                 <div>
@@ -178,7 +356,7 @@ const Dashboard = () => {
           <Card className="bg-card border-border">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-500/10 rounded-sm">
+                <div className="p-2 bg-blue-500/10 rounded-lg">
                   <FileText className="w-5 h-5 text-blue-500" />
                 </div>
                 <div>
@@ -192,517 +370,316 @@ const Dashboard = () => {
           </Card>
         </div>
 
-        {/* Quick Tools Section - All tools in a single auto-filling grid */}
+        {/* SECTION 1: Core Retrofit Workflow */}
         <div className="mb-8">
-          <h2 className="text-lg font-semibold mb-4" style={{ fontFamily: 'Barlow Condensed' }}>ANALYSIS TOOLS</h2>
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-1 h-6 bg-primary rounded-full"></div>
+            <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
+              Core Retrofit Workflow
+            </h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Follow these steps for a complete retrofit analysis: Building Data → Thermal Bridges → Risks → Scenarios → Work Plan → Report
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* Core Analysis Tools */}
-            <Link to="/quick-diagnostic" data-testid="quick-diagnostic-link">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-amber-500/10 rounded-sm">
-                        <Activity className="w-5 h-5 text-amber-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Quick Diagnostic</p>
-                        <p className="text-xs text-muted-foreground">Instant building assessment</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/wall-assembly" data-testid="wall-assembly-link">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-blue-500/10 rounded-sm">
-                        <Building2 className="w-5 h-5 text-blue-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Wall Assembly Builder</p>
-                        <p className="text-xs text-muted-foreground">Layer-by-layer U-value calc</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/thermal-bridge-analysis" data-testid="thermal-bridge-link">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-red-500/10 rounded-sm">
-                        <Layers className="w-5 h-5 text-red-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Thermal Bridge Analysis</p>
-                        <p className="text-xs text-muted-foreground">Psi-value junction analysis</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/risk-assessment" data-testid="risk-assessment-link">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-orange-500/10 rounded-sm">
-                        <Shield className="w-5 h-5 text-orange-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Risk Assessment</p>
-                        <p className="text-xs text-muted-foreground">Building failure prediction</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/scenario-comparison" data-testid="scenario-comparison-link">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-purple-500/10 rounded-sm">
-                        <GitCompare className="w-5 h-5 text-purple-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Scenario Comparison</p>
-                        <p className="text-xs text-muted-foreground">Compare retrofit strategies</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/retrofit-work-plan" data-testid="work-plan-link">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-teal-500/10 rounded-sm">
-                        <Wrench className="w-5 h-5 text-teal-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Retrofit Work Plan</p>
-                        <p className="text-xs text-muted-foreground">Contractor implementation guide</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/construction-details" data-testid="construction-details-link">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-emerald-500/10 rounded-sm">
-                        <Settings className="w-5 h-5 text-emerald-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Construction Details</p>
-                        <p className="text-xs text-muted-foreground">Thermal bridge solutions</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/on-site-survey" data-testid="on-site-survey-link">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-orange-500/10 rounded-sm">
-                        <ClipboardList className="w-5 h-5 text-orange-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">On-Site Survey</p>
-                        <p className="text-xs text-muted-foreground">Mobile inspection tool</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/client-report" data-testid="client-report-link">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-indigo-500/10 rounded-sm">
-                        <FileOutput className="w-5 h-5 text-indigo-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Client Report</p>
-                        <p className="text-xs text-muted-foreground">Professional PDF reports</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/grants">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-purple-500/10 rounded-sm">
-                        <FileText className="w-5 h-5 text-purple-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Grant Checker</p>
-                        <p className="text-xs text-muted-foreground">Find available funding</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/comfort">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-rose-500/10 rounded-sm">
-                        <Activity className="w-5 h-5 text-rose-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Comfort Simulator</p>
-                        <p className="text-xs text-muted-foreground">Health & comfort impact</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/moisture">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-cyan-500/10 rounded-sm">
-                        <Settings className="w-5 h-5 text-cyan-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Moisture Simulation</p>
-                        <p className="text-xs text-muted-foreground">Condensation analysis</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/thermal-analysis">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-red-500/10 rounded-sm">
-                        <Camera className="w-5 h-5 text-red-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Thermal Analysis</p>
-                        <p className="text-xs text-muted-foreground">Thermal image defect detection</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/calibration">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-indigo-500/10 rounded-sm">
-                        <Target className="w-5 h-5 text-indigo-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Calibration Engine</p>
-                        <p className="text-xs text-muted-foreground">Real measurement calibration</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/retrofit-roadmap">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-teal-500/10 rounded-sm">
-                        <Map className="w-5 h-5 text-teal-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Retrofit Roadmap</p>
-                        <p className="text-xs text-muted-foreground">Phased upgrade planning</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/cost-intelligence">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-emerald-500/10 rounded-sm">
-                        <Calculator className="w-5 h-5 text-emerald-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Cost Intelligence</p>
-                        <p className="text-xs text-muted-foreground">Retrofit cost estimates</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/solutions">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-violet-500/10 rounded-sm">
-                        <ShoppingBag className="w-5 h-5 text-violet-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Solutions Marketplace</p>
-                        <p className="text-xs text-muted-foreground">Professional products</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/digital-twin">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-blue-500/10 rounded-sm">
-                        <Box className="w-5 h-5 text-blue-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Digital Twin</p>
-                        <p className="text-xs text-muted-foreground">Building simulation</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/optimizer">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-orange-500/10 rounded-sm">
-                        <Settings className="w-5 h-5 text-orange-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Retrofit Optimizer</p>
-                        <p className="text-xs text-muted-foreground">Find optimal strategy</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/embodied-carbon">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-green-500/10 rounded-sm">
-                        <Leaf className="w-5 h-5 text-green-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Embodied Carbon</p>
-                        <p className="text-xs text-muted-foreground">Material carbon analysis</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/global-location">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-sky-500/10 rounded-sm">
-                        <Globe className="w-5 h-5 text-sky-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Global Location</p>
-                        <p className="text-xs text-muted-foreground">Worldwide climate data</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link to="/ventilation">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-cyan-500/10 rounded-sm">
-                        <Wind className="w-5 h-5 text-cyan-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Ventilation Advisor</p>
-                        <p className="text-xs text-muted-foreground">Airtightness & MVHR</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+            <ToolCard
+              to="/quick-diagnostic"
+              icon={Activity}
+              iconColor="bg-amber-500/10 text-amber-500"
+              title="Quick Diagnostic"
+              description="Instant building assessment"
+              testId="quick-diagnostic-link"
+            />
+            <ToolCard
+              to="/thermal-bridge-analysis"
+              icon={Layers}
+              iconColor="bg-red-500/10 text-red-500"
+              title="Thermal Bridge Analysis"
+              description="Junction psi-value analysis"
+              testId="thermal-bridge-link"
+            />
+            <ToolCard
+              to="/risk-assessment"
+              icon={Shield}
+              iconColor="bg-orange-500/10 text-orange-500"
+              title="Risk Assessment"
+              description="Building failure prediction"
+              testId="risk-assessment-link"
+            />
+            <ToolCard
+              to="/scenario-comparison"
+              icon={GitCompare}
+              iconColor="bg-purple-500/10 text-purple-500"
+              title="Scenario Comparison"
+              description="Compare retrofit strategies"
+              testId="scenario-comparison-link"
+            />
+            <ToolCard
+              to="/retrofit-work-plan"
+              icon={Wrench}
+              iconColor="bg-teal-500/10 text-teal-500"
+              title="Retrofit Work Plan"
+              description="Contractor implementation guide"
+              testId="work-plan-link"
+            />
+            <ToolCard
+              to="/client-report"
+              icon={FileOutput}
+              iconColor="bg-indigo-500/10 text-indigo-500"
+              title="Client Report"
+              description="Professional PDF reports"
+              testId="client-report-link"
+            />
+          </div>
+        </div>
+
+        {/* SECTION 2: Advanced Analysis */}
+        <div className="mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-1 h-6 bg-blue-500 rounded-full"></div>
+            <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
+              Advanced Analysis
+            </h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Detailed technical analysis tools for in-depth building assessments
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <ToolCard
+              to="/wall-assembly"
+              icon={Building2}
+              iconColor="bg-blue-500/10 text-blue-500"
+              title="Wall Assembly"
+              description="Layer-by-layer U-value"
+              testId="wall-assembly-link"
+            />
+            <ToolCard
+              to="/moisture"
+              icon={Droplets}
+              iconColor="bg-cyan-500/10 text-cyan-500"
+              title="Moisture Simulation"
+              description="Condensation analysis"
+              testId="moisture-link"
+            />
+            <ToolCard
+              to="/comfort"
+              icon={Heart}
+              iconColor="bg-rose-500/10 text-rose-500"
+              title="Comfort Simulator"
+              description="Health & comfort impact"
+              testId="comfort-link"
+            />
+            <ToolCard
+              to="/cost-intelligence"
+              icon={Calculator}
+              iconColor="bg-emerald-500/10 text-emerald-500"
+              title="Cost Intelligence"
+              description="Retrofit cost estimates"
+              testId="cost-intelligence-link"
+            />
+            <ToolCard
+              to="/construction-details"
+              icon={Settings}
+              iconColor="bg-slate-500/10 text-slate-500"
+              title="Construction Details"
+              description="Thermal bridge solutions"
+              testId="construction-details-link"
+            />
+          </div>
+        </div>
+
+        {/* SECTION 3: Field Inspection Tools */}
+        <div className="mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-1 h-6 bg-orange-500 rounded-full"></div>
+            <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
+              Field Inspection Tools
+            </h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            On-site diagnostic and survey tools for building inspections
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <ToolCard
+              to="/on-site-survey"
+              icon={ClipboardList}
+              iconColor="bg-orange-500/10 text-orange-500"
+              title="On-Site Survey"
+              description="Mobile inspection tool"
+              testId="on-site-survey-link"
+            />
+            <ToolCard
+              to="/thermal-analysis"
+              icon={Camera}
+              iconColor="bg-red-500/10 text-red-500"
+              title="Thermal Analysis"
+              description="FLIR image analysis"
+              testId="thermal-analysis-link"
+            />
+            <ToolCard
+              to="/calibration"
+              icon={Target}
+              iconColor="bg-indigo-500/10 text-indigo-500"
+              title="Calibration Engine"
+              description="Real measurement calibration"
+              testId="calibration-link"
+            />
+          </div>
+        </div>
+
+        {/* SECTION 4: Funding & Marketplace */}
+        <div className="mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-1 h-6 bg-green-500 rounded-full"></div>
+            <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
+              Funding & Marketplace
+            </h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Find funding opportunities and professional retrofit products
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+            <ToolCard
+              to="/grants"
+              icon={FileText}
+              iconColor="bg-green-500/10 text-green-500"
+              title="Grant Checker"
+              description="Find available funding"
+              testId="grants-link"
+            />
+            <ToolCard
+              to="/solutions"
+              icon={ShoppingBag}
+              iconColor="bg-violet-500/10 text-violet-500"
+              title="Solutions Marketplace"
+              description="Professional products"
+              testId="solutions-link"
+            />
           </div>
         </div>
 
         {/* Buildings List */}
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-6 bg-muted-foreground rounded-full"></div>
+              <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
+                Recent Projects
+              </h2>
+            </div>
+            <Link to="/building/new">
+              <Button variant="outline" size="sm" className="gap-2">
+                <Plus className="w-4 h-4" />
+                New Building
+              </Button>
+            </Link>
           </div>
-        ) : buildings.length === 0 ? (
-          <Card className="bg-card border-border border-dashed">
-            <CardContent className="py-12 text-center">
-              <Building2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <h3 
-                className="text-lg font-semibold mb-2 uppercase"
-                style={{ fontFamily: 'Barlow Condensed' }}
-              >
-                No Buildings Yet
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                Create your first building analysis project
-              </p>
-              <Link to="/building/new">
-                <Button className="gap-2" data-testid="empty-new-building-btn">
-                  <Plus className="w-4 h-4" />
-                  Add Building
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4">
-            {buildings.map((building) => (
-              <Link 
-                key={building.building_id} 
-                to={`/building/${building.building_id}/analysis`}
-                data-testid={`building-card-${building.building_id}`}
-              >
-                <Card className="bg-card border-border card-hover cursor-pointer">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4 flex-1">
-                        <div className="p-3 bg-primary/10 rounded-sm">
-                          <Building2 className="w-6 h-6 text-primary" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 
-                            className="font-semibold text-lg truncate"
-                            style={{ fontFamily: 'Barlow Condensed' }}
-                          >
-                            {building.input_data?.name || 'Unnamed Building'}
-                          </h3>
-                          <p className="text-sm text-muted-foreground">
-                            {building.input_data?.city}, {building.input_data?.country} • 
-                            <span className="font-mono-data ml-1">
-                              {building.input_data?.total_floor_area_m2} m²
-                            </span>
-                          </p>
-                        </div>
-                      </div>
 
-                      <div className="flex items-center gap-6">
-                        {building.analysis_results && (
-                          <>
-                            <div className="text-center hidden md:block">
-                              <p className={`text-2xl font-bold font-mono-data ${getScoreColor(building.analysis_results.building_health_score?.overall)}`}>
-                                {Math.round(building.analysis_results.building_health_score?.overall || 0)}
-                              </p>
-                              <p className="text-xs text-muted-foreground uppercase">Health Score</p>
-                            </div>
-                            <div className="text-center hidden md:block">
-                              <div className={`text-xl font-bold font-mono-data px-2 py-1 rounded-sm ${getEpcColor(building.analysis_results.epc_rating)}`}>
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[1, 2, 3].map((i) => (
+                <Card key={i} className="bg-card border-border animate-pulse">
+                  <CardContent className="p-5">
+                    <div className="h-4 bg-muted rounded w-3/4 mb-3"></div>
+                    <div className="h-3 bg-muted rounded w-1/2 mb-2"></div>
+                    <div className="h-3 bg-muted rounded w-2/3"></div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : buildings.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {buildings.slice(0, 6).map((building) => (
+                <Link key={building.id} to={`/building/${building.id}`} data-testid={`building-card-${building.id}`}>
+                  <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                    <CardContent className="p-5">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="font-semibold group-hover:text-primary transition-colors truncate">
+                              {building.name || 'Unnamed Building'}
+                            </h3>
+                            {building.analysis_results?.epc_rating && (
+                              <span className={`text-xs px-1.5 py-0.5 rounded text-white ${getEpcColor(building.analysis_results.epc_rating)}`}>
                                 {building.analysis_results.epc_rating}
-                              </div>
-                              <p className="text-xs text-muted-foreground uppercase mt-1">EPC</p>
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground truncate">
+                            {building.address || building.building_type || 'No address'}
+                          </p>
+                          {building.analysis_results && (
+                            <div className="mt-3 flex items-center gap-4 text-xs">
+                              <span className="text-muted-foreground">
+                                Score: <span className={`font-medium ${getScoreColor(building.analysis_results.overall_score)}`}>
+                                  {building.analysis_results.overall_score}
+                                </span>
+                              </span>
+                              <span className="text-muted-foreground">
+                                U-value: <span className="font-mono-data">{building.analysis_results.average_u_value?.toFixed(2)}</span>
+                              </span>
                             </div>
-                            <div className="text-center hidden lg:block">
-                              <p className="text-lg font-mono-data">
-                                {Math.round(building.analysis_results.energy?.annual_demand_kwh || 0)}
-                              </p>
-                              <p className="text-xs text-muted-foreground uppercase">kWh/year</p>
-                            </div>
-                          </>
-                        )}
-                        
-                        <Button 
-                          variant="ghost" 
+                          )}
+                        </div>
+                        <Button
+                          variant="ghost"
                           size="icon"
-                          onClick={(e) => handleDelete(building.building_id, e)}
-                          data-testid={`delete-building-${building.building_id}`}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={(e) => handleDelete(building.id, e)}
                         >
                           <Trash2 className="w-4 h-4 text-muted-foreground hover:text-destructive" />
                         </Button>
-                        <ChevronRight className="w-5 h-5 text-muted-foreground" />
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <Card className="bg-card border-border border-dashed">
+              <CardContent className="p-8 text-center">
+                <Building2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="font-semibold mb-2">No Buildings Yet</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Start your first retrofit analysis by adding a building
+                </p>
+                <Button onClick={startNewAnalysis} className="gap-2">
+                  <Plus className="w-4 h-4" />
+                  Add Your First Building
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
-      {/* Status Bar */}
-      <div className="status-bar fixed bottom-0 left-0 right-0 border-t border-border bg-background">
-        <span className="text-green-500">● CONNECTED</span>
-        <span className="text-muted-foreground">|</span>
-        <span>User: {user?.email}</span>
-        <span className="text-muted-foreground">|</span>
-        <span>Projects: {buildings.length}</span>
+          {buildings.length > 6 && (
+            <div className="text-center mt-4">
+              <Link to="/projects">
+                <Button variant="outline" className="gap-2">
+                  View All Projects
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Quick Actions */}
+        <Card className="bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
+          <CardContent className="p-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="font-semibold text-lg mb-1">Ready to start a new retrofit project?</h3>
+                <p className="text-sm text-muted-foreground">
+                  Our guided workflow will help you analyze, plan, and generate professional reports
+                </p>
+              </div>
+              <Button onClick={startNewAnalysis} size="lg" className="gap-2 whitespace-nowrap">
+                <Play className="w-4 h-4" />
+                Start Analysis
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
