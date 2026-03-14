@@ -918,11 +918,11 @@ const BuildingInput = () => {
                   <CardDescription>Select location to load climate data automatically</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {/* Address Autocomplete with UK Postcode Support */}
+                  {/* Address Autocomplete with Global Support */}
                   <AddressAutocomplete
                     label="Search Address"
-                    placeholder="Enter UK postcode (e.g., E15 4DE), address, or city..."
-                    countryRestriction="gb"
+                    placeholder="Enter city, address, or postcode (worldwide)..."
+                    countryRestriction={null}
                     onAddressSelect={async (addressData) => {
                       if (addressData) {
                         console.log('Address selected:', addressData);
