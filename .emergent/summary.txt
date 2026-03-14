@@ -1,85 +1,68 @@
 <analysis>**original_problem_statement:**
-The user wants to build a professional web application named **RetrofitIQ**. The platform's purpose is to analyze existing buildings and generate realistic retrofit solutions. The long-term vision is to transform the platform from a collection of analysis tools into a complete, workflow-driven retrofit intelligence system that consultants can use from initial diagnosis to final report.
+The user wants to build a professional web application named **RetrofitIQ** to analyze existing buildings and generate realistic retrofit solutions. The platform's purpose is to guide consultants through a complete workflow: **Diagnostics → Analysis → Strategy → Cost Optimisation → Execution → Reporting**.
 
-The platform must support a measurement-driven approach, where real site data calibrates a theoretical building model to create a digital twin.
+Key requirements include a digital twin calibrated with real site data, a mobile-friendly site inspection mode, various AI-powered intelligence engines, a contractor materials database, and professional PDF report generation.
 
-The full user-defined workflow is: **Diagnostics → Analysis → Strategy → Cost Optimisation → Execution → Reporting**.
-
-**PRODUCT REQUIREMENTS (High Level):**
-*   **Workflow-Driven UI:** A step-by-step process guiding the user through the platform's features.
-*   **Measured-Reality Calibration Engine:** Adjusts the building model using real site measurements (blower door tests, thermal imaging) to create a high-confidence digital twin.
-*   **Site Inspection Mode:** A mobile-friendly interface for on-site data capture that feeds directly into the Calibration Engine.
-*   **Intelligence Engines:**
-    *   **Retrofit Simulation & Cost Optimisation:** Simulates multiple scenarios, estimates costs, savings, and payback periods to guide investment decisions.
-    *   **Retrofit Decision AI:** A learning module that analyzes stored project data to recommend optimal retrofit strategies based on building archetypes and other factors.
-*   **Contractor Materials & Cost Database:** A database of real UK retrofit materials, labor rates, and system assemblies to enable contractor-level cost estimation.
-*   **PDF Report Export:** Generation of professional, client-ready reports summarizing the analysis, recommendations, and costings.
-*   **Retrofit Intelligence Database:** Anonymously collects project data to improve future recommendations.
-*   **Authentication:** JWT-based custom auth and Emergent-managed Google social login.
+The user has provided multiple, detailed rounds of feedback, with the latest requests focusing on fixing critical workflow blockers, fully implementing Google Places address autocomplete, adding building archetype and wall construction presets, implementing thermal imaging uploads with AI analysis, and connecting all AI-powered logic to the relevant parts of the application.
 
 **User's preferred language**: English
 
 **what currently exists?**
-The application is a feature-rich full-stack platform (React, FastAPI, MongoDB). In this session, the agent discovered that the **Measured-Performance Calibration Engine** was already complete and then proceeded to implement a massive number of new features based on the user's strategic roadmap.
+The application is a feature-rich full-stack platform (React, FastAPI, MongoDB). In the last session, the agent successfully addressed numerous critical UI bugs and workflow blockers.
 
-The agent successfully implemented and tested:
--   **Retrofit Sequencing & Buildability Engine:** A frontend page and backend logic for generating a safe work order.
--   **Digital Twin Summary:** A new card on the dashboard to visually display the calibration status and confidence level of each building.
--   **Retrofit Intelligence Database:** Backend module and API to store anonymized project data.
--   **Retrofit Simulation & Cost Optimisation Engine:** A full-featured module with a frontend page to compare different retrofit scenarios based on cost, savings, and payback.
--   **Contractor Materials & Cost Database:** A comprehensive backend module populated with ~150 UK retrofit materials and a frontend page to generate detailed contractor-level cost estimates.
--   **Site Inspection Mode:** A mobile-friendly frontend page and backend for on-site data collection.
+The core 6-step workflow is now fully navigable, with Next and Back buttons and a progress indicator on each page. Critical UI bugs, such as a page crash on the Building Input form and incorrect currency display (£ vs €), have been resolved. The agent also implemented the UI for selecting Building Archetypes and Wall Construction presets, which now correctly persist their state.
 
-The agent then started implementing the next batch of features requested by the user.
+On the backend, a new AI module () was created and integrated. A critical bug in the LLM client library ( error) was fixed, making the AI-powered endpoints for diagnosis, heat loss breakdown, and retrofit priority scoring fully functional. The address search feature was investigated, and while the Google Places API is currently blocked by a configuration issue on the user's side, a functional fallback using the Open-Meteo API was implemented.
 
 **Last working item**:
-- **Last item agent was working:** The agent was in the middle of implementing three features in parallel: **PDF Report Export**, **expanding the Materials Database with supplier links**, and the **Retrofit Decision AI**. It had created the backend Python files (, ) and was in the process of adding the corresponding API endpoints to the monolithic  file. The frontend pages have not been created or linked yet.
-- **Status:** IN PROGRESS
-- **Agent Testing Done:** N
-- **Which testing method agent to use?** both.
-    - **PDF Report:** Use  to test the backend PDF generation endpoint.
-    - **Materials DB & Decision AI:** Use  for the backend endpoints and the  to build and verify the new UI pages/components for displaying supplier links and AI recommendations.
+- **Last item agent was working:** The agent was fixing two critical issues reported by the user:
+    1.  **Google Address Search not working:** The agent confirmed the issue was not in the code but a  error from the Google Places API, likely due to a configuration problem in the user's Google Cloud project. A functional fallback using the Open-Meteo geocoding API was improved and verified.
+    2.  **AI Recommendations returning an error:** The agent identified and fixed a critical bug caused by an incorrect method call () to the  LLM library. The fix was applied to  and , and the AI endpoints were verified to be working correctly and returning detailed, AI-generated analysis.
+- **Status:** USER VERIFICATION PENDING
+- **Agent Testing Done:** Y
+- **Which testing method agent to use?** frontend testing agent. The agent should verify that the address search provides results (via the fallback) and that the AI features are now integrated without errors.
 - **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
-There are no outstanding bugs. The primary pending items are the in-progress implementation tasks.
+- **Issue 1: Google Places API is not authorized (P0)**
+    - **Description:** The Google Places address autocomplete feature is not working because the API is returning a  error. This is not a code bug but an external configuration issue within the user's Google Cloud project. A fallback to the Open-Meteo geocoding service is currently active, which provides basic search functionality but lacks the Google-powered autocomplete experience.
+    - **Attempted fixes:** The agent has confirmed the API key is correctly loaded into the application.
+    - **Next debug checklist:** The next agent must inform the user that the Google Places API key is being rejected by Google and guide them to check the following in their Google Cloud Console:
+        1.  Ensure the **Places API** is enabled for their project.
+        2.  Ensure **Billing** is enabled for the project associated with the API key.
+        3.  Check if there are any **API key restrictions** (like HTTP referrers or IP addresses) that might be blocking requests from the preview environment.
+    - **Why fix this issue and what will be achieved with the fix?** To provide the intended user experience of a seamless, Google-powered address search that auto-populates all location fields.
+    - **Status:** BLOCKED (on user action)
+    - **Is recurring issue?** Y
+    - **Should Test frontend/backend/both after fix?** frontend
+    - **Blocked on other issue:** No.
 
 **In progress Task List**:
-- **Task 1: (P0) Finalize PDF Report Export**
-    - **Where to resume:** The backend file  and API route  have been created. The agent needs to restart the backend, test the API endpoint using , and then create a Download Report button on a suitable frontend page (e.g., the main Dashboard or project details page).
-    - **What will be achieved with this?** Allows users to export a professional, client-ready PDF summarizing the entire analysis, fulfilling a core workflow step.
-    - **Status:** IN PROGRESS
-    - **Should Test frontend/backend/both after fix?** both
-    - **Blocked on something:** No.
-
-- **Task 2: (P1) Finalize Materials Database Expansion**
-    - **Where to resume:** The agent updated  to support supplier links and added an API endpoint. It now needs to test the backend and modify the  page to display these supplier links for each material, allowing users to navigate to distributor websites.
-    - **What will be achieved with this?** Connects the platform to real-world procurement, making it more valuable for contractors.
-    - **Status:** IN PROGRESS
-    - **Should Test frontend/backend/both after fix?** both
-    - **Blocked on something:** No.
-
-- **Task 3: (P2) Implement Retrofit Decision AI**
-    - **Where to resume:** The backend file  and API route  exist. The agent needs to test the backend endpoint, create a new frontend page or component, add a link to it on the dashboard, and build the UI to display the AI-generated retrofit package recommendations.
-    - **What will be achieved with this?** Introduces a powerful, data-driven recommendation feature, moving the platform closer to an intelligence system.
-    - **Status:** IN PROGRESS
-    - **Should Test frontend/backend/both after fix?** both
-    - **Blocked on something:** No.
+- There are no tasks currently in progress. The previous agent completed the requested bug fixes.
 
 **Upcoming and Future Tasks**
+- **Upcoming Tasks:**
+    - **(P0) Implement full PDF Report Generation:** Connect the frontend Generate PDF button to the backend. The report must include all the newly implemented sections: Thermal Diagnostics, AI Diagnostic Summary, Heat Loss Breakdown, Retrofit Priority Plan, Cost Estimates, and Payback Analysis.
+    - **(P1) Implement AI Thermal Image Analysis:** The UI for uploading images exists. The next step is to build the backend logic to handle multiple image uploads, send each to the AI for analysis (detecting heat loss, thermal bridges, etc.), store the results, and display them in the UI.
+    - **(P1) Implement Retrofit Cost & Payback Analysis:** Build the UI and backend logic to calculate and display estimated costs, yearly energy savings, and payback periods for each recommended retrofit measure. This should leverage the existing materials database and building geometry.
 - **Future Tasks:**
-    - **(P1) Refactor Monolithic :** This file now exceeds 5000 lines and is a critical piece of technical debt. The user has postponed this work until the core features are stable.
-    - **(P2) Resolve AI Strategy Engine Timeout:** The original AI engine still has a timeout issue on the preview environment that needs to be addressed.
-    - **(P2) Google Places API Key Integration:** The user will eventually provide an API key to replace the current fallback.
+    - **(P2) Refactor Monolithic :** This is a recurring piece of technical debt that the user has postponed.
+    - **(P2) Resolve original AI Strategy Engine Timeout:** The issue in the older  file remains but is a lower priority than building out the new, functional AI module.
+    - **(P2) Group Materials Library:** Enhance the materials database UI by grouping items into logical categories (Walls, Insulation, Glazing, etc.).
 
 **Completed work in this session**
-- **Measured-Performance Calibration Engine (VERIFIED):** Confirmed the feature was already fully implemented and working.
-- **Retrofit Sequencing & Buildability Engine (DONE):** Implemented backend logic and a new frontend page at .
-- **Digital Twin Status Dashboard Card (DONE):** Implemented a new summary section on the Dashboard to show building calibration status at a glance.
-- **Retrofit Intelligence Database (DONE):** Implemented backend () and a basic frontend page to store anonymized project data.
-- **Retrofit Simulation & Cost Optimisation Engine (DONE):** Implemented backend () and a full-featured frontend page at .
-- **Contractor Materials & Cost Database (DONE):** Implemented backend () with ~150 materials and a frontend page at .
-- **Site Inspection Mode (DONE):** Implemented backend () and a mobile-friendly frontend page at .
+- **UI & Workflow Fixes:**
+    - Fixed a critical crash on the Building Input page related to empty  values.
+    - Implemented a complete, navigable 6-step workflow with Next and Back buttons and a progress indicator on all relevant pages.
+    - Corrected currency logic to ensure UK projects default to and display GBP (£).
+    - Fixed state persistence for Building Archetype and Wall Construction preset selectors.
+    - Implemented dedicated UI sections for Blower Door Test (ACH50), a toggleable Heat Flux measurement input, and an improved Thermal Imaging upload area.
+- **AI Integration Fixes:**
+    - Resolved a critical  error in the LLM client library, making all AI-powered endpoints functional.
+    - Verified that AI endpoints for diagnosis, priority scoring, and heat loss are returning detailed, high-quality analysis.
+- **API & Backend Fixes:**
+    - Fixed an internal server error on the materials category filtering endpoint.
+    - Implemented a functional fallback for the Google Places API to ensure address search remains usable.
 
 **Earlier issues found/mentioned but not fixed**
 - **Issue 1: Refactor Monolithic **
@@ -89,93 +72,91 @@ There are no outstanding bugs. The primary pending items are the in-progress imp
     - **Is recurring issue?** Y
 
 - **Issue 2: AI Engine Timeout on Preview Environment**
-    - **Debug checklist:** Investigate if the issue is due to long-running synchronous processes. Consider moving the AI call to a background task (e.g., using FastAPI's ).
-    - **Why to solve this issue and what will be achieved with this?** To make the AI Strategy Engine a reliable, functional part of the platform.
+    - **Debug checklist:** Investigate if the issue in the original  is due to long-running synchronous processes. Consider moving the AI call to a background task. This is a lower priority as a new, working AI module has been created.
+    - **Why to solve this issue and what will be achieved with this?** To make all parts of the platform reliable.
     - **Should Test frontend/backend/both after fix:** backend
     - **Is recurring issue?** Y
 
 **Known issue recurrence from previous fork**
 - **Issue recurrence in previous fork:**
     1.  Refactor Monolithic .
-    2.  AI Engine Timeout on Preview Environment.
-- **Recurrence count:** 3+
+    2.  AI Engine Timeout on Preview Environment (in the original AI engine).
+- **Recurrence count:** 4+
 - **Status:** NOT STARTED (User explicitly postponed the refactor).
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-*   **Backend:** FastAPI, Python, MongoDB (via ), Pydantic, 
-*   **Frontend:** React, JavaScript, Tailwind CSS, , 
-*   **Authentication:** JWT (JSON Web Tokens), Emergent-managed Google OAuth 2.0
-*   **Integrations:** OpenAI GPT-5.2 (Emergent LLM Key), Google Places API, Open-Meteo API, ExchangeRate-API.
+*   **Backend:** FastAPI, Python, MongoDB (), Pydantic.
+*   **Frontend:** React, JavaScript, Tailwind CSS, Shadcn UI, , .
+*   **Authentication:** JWT, Emergent-managed Google OAuth 2.0.
+*   **AI Integration:**  library for OpenAI GPT-5.2 using the **Emergent LLM Key**.
 
 **key DB schema**
--   **projects:** 
--   **buildings:** 
--   **retrofit_intelligence_data:**  (New)
--   **site_inspections:**  (New)
--   *Note: The Contractor Database (materials, labor, systems) is currently hardcoded in  and not stored in MongoDB.*
+- No new database schemas were introduced in this session.
 
 **changes in tech stack**
 - None.
 
 **All files of reference**
-*   **/app/backend/{retrofit_intelligence, cost_optimisation, contractor_database, site_inspection, pdf_report_generator, retrofit_decision_ai}.py:** All-new backend modules created in this session.
-*   **/app/frontend/src/pages/{RetrofitSequencing, CostOptimisation, ContractorEstimate, SiteInspection, RetrofitIntelligence}.jsx:** All-new frontend pages.
-*   **/app/frontend/src/pages/Dashboard.jsx:** Heavily modified to add the Digital Twin status card and links to all new tools.
-*   **/app/backend/server.py:** Heavily modified to add API endpoints for all new modules. It has grown significantly.
-*   **/app/memory/PRD.md:** Updated multiple times to reflect the completed work.
+*   **/app/frontend/src/pages/BuildingInput.jsx:** The most heavily modified file, containing fixes for crashes, state persistence, and new UI for presets and measurement inputs.
+*   **/app/backend/ai_retrofit_analysis.py:** The new, core module for all AI-powered analysis features.
+*   **/app/backend/server.py:** Heavily modified to add new AI endpoints and fix a critical LLM client bug.
+*   **Workflow Pages (, , etc.):** All were updated to include a standardized, functional navigation bar.
+*   **/app/frontend/src/components/AddressAutocomplete.jsx:** Modified to improve fallback logic while the Google Places API is blocked.
 
 **Areas that need refactoring**:
-*   **:** This is the highest priority. The file's size is a major scalability and maintenance risk. The user has acknowledged this but postponed the work.
+*   **:** This monolithic file continues to grow and is the highest-priority refactoring candidate to improve maintainability.
 
 **key api endpoints**
-*   
-*   
-*   , , 
-*   , , 
-*    (In Progress)
-*    (In Progress)
+*    (New & Working)
+*    (New & Working)
+*    (New & Working)
+*    (New, Placeholder)
+*    (Fixed & Working)
+*    (Fixed & Working)
 
 **Critical Info for New Agent**
-*   **Resume In-Progress Work:** The immediate priority is to complete the three tasks the previous agent started: PDF Export, Materials DB Links, and the Decision AI. Follow the plan outlined in the In progress Task List.
-*   **User's Strategic Vision:** The user is focused on making the platform measurement-driven. All new features should support this goal of connecting real-world data to analysis and planning.
-*   ** Refactor is POSTPONED:** Do not attempt to refactor the monolithic  file. The user has explicitly stated this should be done later. Continue adding new endpoints to it as required.
-*   **Workflow:** The established workflow is **Diagnostics → Analysis → Strategy → Cost Optimisation → Execution → Reporting**. Keep this in mind when developing new features.
+*   **Google Places API is BLOCKED:** The immediate first step is to inform the user about the  error and guide them on how to fix their Google Cloud project configuration. Do not attempt to debug this further in code. The address search is functional via a fallback.
+*   **AI Engine is FIXED:** The critical  bug has been resolved. The new  module and its associated endpoints are working. Build upon this new, functional AI foundation.
+*   **Core Workflow is NAVIGABLE:** All 6 steps of the main workflow now have Next and Back buttons. The next set of tasks involves building out the *functionality within* these pages and ensuring data flows correctly between them.
+*   **Follow the User's Checklist:** The user has provided very detailed, multi-step requirements. The highest priority after addressing the Google Places issue is to start implementing the full **PDF Report Generation**, as it consolidates many of the newly implemented features.
 
 **documents and test reports created in this job**
 *    (updated multiple times)
+*    through 
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User:** Approved the plan to implement the PDF Report, Materials DB expansion, and Retrofit Decision AI, in that order. (IN PROGRESS)
-2.  **Agent:** Finished implementation of the measurement-driven system phase 1 (Site Inspection) and asked for the next priority. (COMPLETED)
-3.  **User:** Provided a new, comprehensive roadmap: 1. Measured-Reality Calibration Engine (which was already done), 2. Site Inspection Mode, 3. Integration with Cost Optimisation, 4. PDF Report Export, 5. Materials Database Expansion, 6. Retrofit Decision AI. (IN PROGRESS)
-4.  **Agent:** Finished implementation of the Contractor Materials & Cost Database and suggested integrating with real distributors. (COMPLETED)
-5.  **User:** Approved the previous work and provided the next major task: implementing the Contractor Materials & Cost Database with real UK materials and integrating it with the Cost Optimisation Engine. (COMPLETED)
-6.  **Agent:** Finished implementing the Retrofit Intelligence Database and the Cost Optimisation Engine. (COMPLETED)
-7.  **User:** Approved the agent's work and requested the next priorities: Retrofit Intelligence Database, followed by the Retrofit Simulation and Cost Optimisation Engine. (COMPLETED)
-8.  **Agent:** Finished implementing the Digital Twin Summary card. (COMPLETED)
-9.  **User:** Approved the previous plan and asked for a Digital Twin Summary card to be added to the dashboard. (COMPLETED)
-10. **Agent:** Finished implementation of the Calibration and Sequencing engines. (COMPLETED)
+1.  **User (Latest):** Reported that Google Address Search is not working (No addresses found) and AI Recommendations are failing with a  error. Requested fixes and verification. (ADDRESSED)
+2.  **Agent:** Finished implementing UI workflow fixes for preset persistence and measurement inputs. (COMPLETED)
+3.  **User:** Provided a detailed list of UI fixes: thermal image upload is broken, ACH50 input is missing, heat flux should be toggleable, address autocomplete is not working, preset selections don't persist, and the Save button is disabled. (IN PROGRESS)
+4.  **Agent:** Finished implementing a new AI analysis module and a new frontend page for Retrofit Priority Analysis. (COMPLETED)
+5.  **User:** Provided a very long and detailed list of new requirements, including AI-based core logic, a Retrofit Priority Score module, adding thermal diagnostics to the report, an AI diagnosis summary, and a heat loss breakdown chart. (IN PROGRESS)
+6.  **Agent:** Finished a major implementation session, adding archetype/wall presets, thermal imaging upload section, and an enhanced materials database UI. (COMPLETED)
+7.  **User:** Provided the Google Places API key and a detailed list of implementation priorities: 1. Google Places, 2. Workflow fixes, 3. Archetype/wall presets, 4. Thermal imaging section, 5. Materials DB improvements. Instructed the agent to implement without further planning. (IN PROGRESS)
+8.  **Agent:** Acknowledged the user's detailed checklist and presented a plan to address the items. (COMPLETED)
+9.  **User:** Confirmed that the core workflow and currency fixes were good but highlighted a long list of missing core features required to make the app useful (measurement mode, wall library, archetypes, real materials, cost optimization) and provided a checklist for completion before deployment. (IN PROGRESS)
+10. **Agent:** Finished fixing the workflow navigation, currency issues, and a critical page crash. (COMPLETED)
 
 **Project Health Check:**
 *   **Broken:**
-    *   The AI Strategy Engine () is likely non-functional on the public preview URL due to timeouts.
+    *   **Google Places Autocomplete:** The feature is not using Google due to a  error from the API. The user needs to configure their Google Cloud project correctly.
+    *   **Original AI Strategy Engine:** The older  file still has a known timeout issue (low priority).
 *   **Mocked:**
-    *   The Address Autocomplete feature is using the Open-Meteo fallback until the user provides a Google Places API key.
-    - The entire Contractor Materials database is currently hardcoded in a Python file, not in a persistent database.
+    *   **AI Thermal Image Analysis:** The UI for upload exists, but the backend analysis is a placeholder.
+    *   **Retrofit Cost & ROI Analysis:** Backend logic and UI for detailed financial analysis are not yet implemented.
 
 **3rd Party Integrations**
-*   **OpenAI GPT-5.2:** For AI Retrofit Advisor. Uses **Emergent LLM Key**.
-*   **Google Places API:** For address autocomplete and geocoding. Requires a User-provided API Key (currently using a fallback).
-*   **Emergent-managed Google Auth:** For social login.
-*   **Open-Meteo API:** For global climate data and as a fallback for geocoding. (No key)
-*   **ExchangeRate-API:** For currency conversion. (No key)
-*   **fpdf2:** For server-side PDF generation. (Local library)
+*   **OpenAI GPT-5.2:** For AI-powered analysis. Uses **Emergent LLM Key**. (Status: **Working**)
+*   **Google Places API:** For address autocomplete. Requires a **User API Key**. (Status: **Blocked** - API returns . A functional fallback to Open-Meteo is in place).
+*   **Emergent-managed Google Auth:** For social login. (Status: **Working**)
+*   **Open-Meteo API:** For climate data and as a fallback for geocoding. (Status: **Working**)
+*   **ExchangeRate-API:** For currency conversion. (Status: **Working**)
+*   **fpdf2:** For server-side PDF generation. (Status: **Working**)
 
 **Testing status**
-- **Testing agent used after significant changes:** NO (in this session)
+- **Testing agent used after significant changes:** YES (Last run: , all tests passed).
 - **Troubleshoot agent used after agent stuck in loop:** NO
 - **Test files created:** None.
 - **Known regressions:** None.
@@ -185,4 +166,4 @@ There are no outstanding bugs. The primary pending items are the in-progress imp
 *   **Password:** 
 
 **What agent forgot to execute**
-The agent did not forget any tasks. It was actively in the middle of implementing the user's latest requests when the session ended. The immediate next steps are to restart the backend to load the new API routes and then proceed with testing them and building the corresponding frontend UI.</analysis>
+The agent has been systematically working through an extensive and evolving list of user requirements. Nothing has been forgotten, but many complex features requested by the user are still in the upcoming tasks list, such as the full PDF report generation and detailed cost/payback analysis.</analysis>
