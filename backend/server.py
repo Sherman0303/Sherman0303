@@ -1036,6 +1036,40 @@ async def delete_building(building_id: str, user: User = Depends(get_current_use
         raise HTTPException(status_code=404, detail="Building not found")
     return {"message": "Building deleted"}
 
+
+@api_router.patch("/buildings/{building_id}")
+async def update_building(building_id: str, update_data: dict, user: User = Depends(get_current_user)):
+    """Update a building project (rename, update input_data, etc.)"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    # Build update object
+    update_fields = {}
+    
+    if "input_data" in update_data:
+        # Merge with existing input_data to preserve other fields
+        existing_input = building.get("input_data", {})
+        existing_input.update(update_data["input_data"])
+        update_fields["input_data"] = existing_input
+    
+    if "name" in update_data:
+        # Shortcut to update just the name
+        existing_input = building.get("input_data", {})
+        existing_input["name"] = update_data["name"]
+        update_fields["input_data"] = existing_input
+    
+    if update_fields:
+        update_fields["updated_at"] = datetime.now(timezone.utc)
+        await db.buildings.update_one(
+            {"building_id": building_id, "user_id": user.user_id},
+            {"$set": update_fields}
+        )
+    
+    # Return updated building
+    updated = await db.buildings.find_one({"building_id": building_id}, {"_id": 0})
+    return updated
+
 # =============================================================================
 # API ENDPOINTS - RETROFIT ANALYSIS
 # =============================================================================
