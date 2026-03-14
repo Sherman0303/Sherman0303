@@ -25,9 +25,51 @@ const ContractorEstimate = () => {
   const [estimate, setEstimate] = useState(null);
   const [activeTab, setActiveTab] = useState('systems');
   
+  // Materials search and filter state
+  const [materialsSearch, setMaterialsSearch] = useState('');
+  const [materialsCategory, setMaterialsCategory] = useState('all');
+  
   const [selectedSystems, setSelectedSystems] = useState([
     { system_id: '', area_m2: 0 }
   ]);
+
+  // Material categories for filtering
+  const MATERIAL_CATEGORIES = {
+    'all': 'All Materials',
+    'pir_phenolic': 'PIR/Phenolic Insulation',
+    'mineral_wool': 'Mineral Wool',
+    'eps_xps': 'EPS/XPS Boards',
+    'natural_insulation': 'Natural Insulation',
+    'airtightness': 'Airtightness Products',
+    'vapour_control': 'Vapour Control',
+    'plasterboard': 'Plasterboard',
+    'mvhr': 'MVHR Systems',
+    'windows_doors': 'Windows & Doors',
+    'adhesives_render': 'Adhesives & Render'
+  };
+  
+  // Filtered materials based on search and category
+  const filteredMaterials = useMemo(() => {
+    return materials.filter(mat => {
+      const matchesSearch = !materialsSearch || 
+        mat.product_name?.toLowerCase().includes(materialsSearch.toLowerCase()) ||
+        mat.manufacturer?.toLowerCase().includes(materialsSearch.toLowerCase());
+      const matchesCategory = materialsCategory === 'all' || mat.category === materialsCategory;
+      return matchesSearch && matchesCategory;
+    });
+  }, [materials, materialsSearch, materialsCategory]);
+  
+  // Generate supplier search URL
+  const getSupplierUrl = (productName, supplier) => {
+    const baseUrls = {
+      jewson: 'https://www.jewson.co.uk/search?q=',
+      travis_perkins: 'https://www.travisperkins.co.uk/search?text=',
+      screwfix: 'https://www.screwfix.com/search?search=',
+      insulation_superstore: 'https://www.insulationsuperstore.co.uk/search/?query='
+    };
+    const searchTerm = encodeURIComponent(productName.replace(/\s+/g, '+'));
+    return baseUrls[supplier] + searchTerm;
+  };
 
   useEffect(() => {
     loadData();
