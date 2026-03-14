@@ -165,13 +165,26 @@ const AddressAutocomplete = ({
 
     setLoading(true);
     try {
+      // Use UK-optimized search by appending "UK" to queries that look like postcodes
+      const isUKPostcode = /^[A-Za-z]{1,2}[0-9][0-9A-Za-z]?\s*[0-9]?[A-Za-z]{0,2}$/i.test(query);
+      const searchQuery = isUKPostcode ? `${query} United Kingdom` : query;
+      
       const response = await fetch(
-        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=en&format=json`
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchQuery)}&count=10&language=en&format=json`
       );
       
       if (response.ok) {
         const data = await response.json();
-        const results = data.results || [];
+        let results = data.results || [];
+        
+        // Sort UK results first
+        results = results.sort((a, b) => {
+          const aIsUK = a.country_code?.toUpperCase() === 'GB';
+          const bIsUK = b.country_code?.toUpperCase() === 'GB';
+          if (aIsUK && !bIsUK) return -1;
+          if (!aIsUK && bIsUK) return 1;
+          return 0;
+        });
         
         const formatted = results.map(result => ({
           id: `${result.latitude}-${result.longitude}`,
@@ -189,6 +202,7 @@ const AddressAutocomplete = ({
           source: 'openmeteo'
         }));
         
+        console.log(`Open-Meteo returned ${formatted.length} results for: ${query}`);
         setSuggestions(formatted);
       }
     } catch (error) {
