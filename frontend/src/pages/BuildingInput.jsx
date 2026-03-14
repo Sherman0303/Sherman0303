@@ -264,39 +264,76 @@ const BuildingInput = () => {
                   <CardDescription>Select location to load climate data</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Country *</Label>
-                    <Select
-                      value={formData.country}
-                      onValueChange={(v) => setFormData({ ...formData, country: v, city: '' })}
-                    >
-                      <SelectTrigger data-testid="country-select">
-                        <SelectValue placeholder="Select country" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {countries.map((c) => (
-                          <SelectItem key={c.code} value={c.code}>{c.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  {/* Address Autocomplete */}
+                  <AddressAutocomplete
+                    label="Search Address"
+                    placeholder="Start typing an address..."
+                    onAddressSelect={(addressData) => {
+                      if (addressData) {
+                        setFormData({
+                          ...formData,
+                          name: addressData.address || formData.name,
+                          country: addressData.country || formData.country,
+                          city: addressData.city || formData.city
+                        });
+                        // Update regional settings
+                        if (addressData.country) {
+                          setCountry(addressData.country);
+                        }
+                        // Fetch climate data for the new location
+                        if (addressData.country && addressData.city) {
+                          fetchClimateData();
+                        }
+                      }
+                    }}
+                  />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Country *</Label>
+                      <Select
+                        value={formData.country}
+                        onValueChange={(v) => {
+                          setFormData({ ...formData, country: v, city: '' });
+                          setCountry(v);
+                        }}
+                      >
+                        <SelectTrigger data-testid="country-select">
+                          <SelectValue placeholder="Select country" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {countries.map((c) => (
+                            <SelectItem key={c.code} value={c.code}>{c.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>City *</Label>
+                      <Select
+                        value={formData.city}
+                        onValueChange={(v) => setFormData({ ...formData, city: v })}
+                        disabled={!formData.country}
+                      >
+                        <SelectTrigger data-testid="city-select">
+                          <SelectValue placeholder="Select city" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {cities.map((city) => (
+                            <SelectItem key={city} value={city}>{city}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label>City *</Label>
-                    <Select
-                      value={formData.city}
-                      onValueChange={(v) => setFormData({ ...formData, city: v })}
-                      disabled={!formData.country}
-                    >
-                      <SelectTrigger data-testid="city-select">
-                        <SelectValue placeholder="Select city" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {cities.map((city) => (
-                          <SelectItem key={city} value={city}>{city}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  
+                  {/* Currency indicator */}
+                  {formData.country && (
+                    <div className="p-3 bg-primary/10 rounded text-sm flex items-center justify-between">
+                      <span className="text-muted-foreground">Currency:</span>
+                      <span className="font-medium">{currency.symbol} ({currency.code})</span>
+                    </div>
+                  )}
 
                   {climateData && (
                     <div className="mt-4 p-4 bg-secondary/50 rounded-sm border border-border">
