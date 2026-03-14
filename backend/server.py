@@ -3349,6 +3349,106 @@ async def analyze_location_global(request: GlobalLocationRequest):
     return location_data
 
 # =============================================================================
+# API ENDPOINTS - REGIONAL SETTINGS (Currency, Units, Volume)
+# =============================================================================
+
+@api_router.get("/regional/currency/{country}")
+async def get_country_currency(country: str):
+    """Get currency information for a specific country"""
+    currency = get_currency_for_country(country)
+    unit_system = get_unit_system(country)
+    return {
+        "country": country,
+        "currency": currency,
+        "unit_system": unit_system
+    }
+
+@api_router.get("/regional/settings/{country}")
+async def get_country_regional_settings(country: str):
+    """Get comprehensive regional settings for a country (currency, units, display preferences)"""
+    settings = get_regional_settings(country)
+    return settings
+
+@api_router.get("/regional/currencies")
+async def list_all_currencies():
+    """Get list of all available currencies for manual selection"""
+    currencies = get_all_currencies()
+    return {"currencies": currencies, "total": len(currencies)}
+
+class VolumeCalculationRequest(BaseModel):
+    floor_area: float = Field(..., description="Floor area per floor in m² or ft²")
+    ceiling_height: float = Field(..., description="Average ceiling height in m or ft")
+    num_floors: int = Field(default=1, description="Number of floors")
+    unit_system: str = Field(default="metric", description="'metric' or 'imperial'")
+
+@api_router.post("/regional/calculate-volume")
+async def calculate_building_volume(request: VolumeCalculationRequest):
+    """
+    Calculate building internal volume from floor area and ceiling height.
+    Useful for ventilation calculations, ACH analysis, MVHR sizing.
+    """
+    if request.unit_system == "imperial":
+        # Input is in ft² and ft, output in ft³
+        volume_ft3 = request.floor_area * request.ceiling_height * request.num_floors
+        volume_m3 = convert_volume(volume_ft3, "ft3", "m3")
+        return {
+            "volume_ft3": round(volume_ft3, 2),
+            "volume_m3": round(volume_m3, 2),
+            "input_area_ft2": request.floor_area,
+            "input_height_ft": request.ceiling_height,
+            "input_area_m2": round(convert_area(request.floor_area, "ft2", "m2"), 2),
+            "input_height_m": round(convert_length(request.ceiling_height, "ft", "m"), 2),
+            "floors": request.num_floors,
+            "unit_system": "imperial"
+        }
+    else:
+        # Input is in m² and m, output in m³
+        volume_m3 = calculate_volume(request.floor_area, request.ceiling_height, request.num_floors)
+        volume_ft3 = convert_volume(volume_m3, "m3", "ft3")
+        return {
+            "volume_m3": volume_m3,
+            "volume_ft3": round(volume_ft3, 2),
+            "input_area_m2": request.floor_area,
+            "input_height_m": request.ceiling_height,
+            "input_area_ft2": round(convert_area(request.floor_area, "m2", "ft2"), 2),
+            "input_height_ft": round(convert_length(request.ceiling_height, "m", "ft"), 2),
+            "floors": request.num_floors,
+            "unit_system": "metric"
+        }
+
+class UnitConversionRequest(BaseModel):
+    value: float
+    from_unit: str
+    to_unit: str
+    conversion_type: str = Field(..., description="'length', 'area', 'volume', 'temperature', 'u_value'")
+
+@api_router.post("/regional/convert")
+async def convert_units(request: UnitConversionRequest):
+    """Convert between metric and imperial units"""
+    result = None
+    
+    if request.conversion_type == "length":
+        result = convert_length(request.value, request.from_unit, request.to_unit)
+    elif request.conversion_type == "area":
+        result = convert_area(request.value, request.from_unit, request.to_unit)
+    elif request.conversion_type == "volume":
+        result = convert_volume(request.value, request.from_unit, request.to_unit)
+    elif request.conversion_type == "temperature":
+        result = convert_temperature(request.value, request.from_unit, request.to_unit)
+    elif request.conversion_type == "u_value":
+        result = convert_u_value(request.value, request.from_unit, request.to_unit)
+    else:
+        raise HTTPException(status_code=400, detail=f"Unknown conversion type: {request.conversion_type}")
+    
+    return {
+        "original_value": request.value,
+        "original_unit": request.from_unit,
+        "converted_value": result,
+        "converted_unit": request.to_unit,
+        "conversion_type": request.conversion_type
+    }
+
+# =============================================================================
 # API ENDPOINTS - ON-SITE SURVEY MODE
 # =============================================================================
 
