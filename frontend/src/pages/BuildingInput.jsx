@@ -96,6 +96,26 @@ const BuildingInput = () => {
     }
   }, [formData.country, formData.city]);
 
+  // Update hasMeasurements when blower door data changes
+  useEffect(() => {
+    const hasBlowerDoor = formData.airtightness_ach50 && formData.airtightness_ach50 > 0;
+    const hasThermal = formData.has_thermal_imaging;
+    const hasSiteInsp = formData.has_site_inspection;
+    setHasMeasurements(hasBlowerDoor || hasThermal || hasSiteInsp);
+    
+    // Auto-switch to measurement mode if measurements are added
+    if (hasBlowerDoor && analysisMode === 'estimated') {
+      setAnalysisMode('measurement_based');
+      setFormData(prev => ({ ...prev, analysis_mode: 'measurement_based' }));
+    }
+  }, [formData.airtightness_ach50, formData.has_thermal_imaging, formData.has_site_inspection]);
+
+  // Sync analysisMode state with formData
+  const handleAnalysisModeChange = (mode) => {
+    setAnalysisMode(mode);
+    setFormData(prev => ({ ...prev, analysis_mode: mode }));
+  };
+
   const fetchCountries = async () => {
     try {
       const response = await axios.get(`${API}/climate/countries`);
