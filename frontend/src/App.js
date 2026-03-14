@@ -208,8 +208,10 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRouter />
-        <Toaster position="top-right" />
+        <RegionalSettingsProvider>
+          <AppRouter />
+          <Toaster position="top-right" />
+        </RegionalSettingsProvider>
       </AuthProvider>
     </BrowserRouter>
   );
