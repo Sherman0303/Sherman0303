@@ -117,27 +117,78 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## UPCOMING FEATURES
 
-### Priority 1: Work Package Generator
-- Convert retrofit strategy to contractor-ready work packages
-- Material specifications
-- Work sequences and dependencies
-- Cost breakdowns per work item
-
-### Priority 2: Thermal Defect Mapping
-- Thermal image upload and analysis
-- Defect identification and marking
-- Integration with risk assessment
-
-### Priority 3: Retrofit Priority Scoring
-- Ranking retrofit measures by cost-benefit impact
-- ROI calculations
-- Payback period estimation
-
-### Priority 4: Site Inspection Mode
+### Priority 1: Site Inspection Mode
 - Mobile-friendly inspection checklist
 - Photo upload for defects/thermal bridges
 - Thermal camera image upload
 - Quick notes and measurements
+- Cloud storage for images
+
+### Priority 2: Post-Retrofit Risk Prediction
+- Predict condensation/mould risks after retrofit
+- Ventilation imbalance warnings
+- Monitoring recommendations
+
+### Priority 3: Cost & ROI Intelligence Enhancement
+- Regional cost database integration
+- More granular material costs
+- ROI calculations with grant funding
+- Energy savings visualization
+
+### Priority 4: Integration Improvements
+- Connect Building Archetype Engine to Building Input form
+- Auto-populate parameters from archetype selection
+- Link Priority Scoring to Work Package Generator
+- Enhanced PDF report with all new analysis outputs
+
+---
+
+## RECENTLY COMPLETED (Dec 2025)
+
+### Phase D.3: Work Package Generator ✅
+- Contractor-ready work packages from retrofit strategies
+- 15 retrofit measures with UK/EU cost ranges
+- Material quantity calculations with wastage
+- Labour requirements and crew sizing
+- Installation sequence generation
+- APIs:
+  - `POST /api/work-package/generate`
+  - `GET /api/work-package/available-measures`
+  - `POST /api/work-package/calculate-materials`
+
+### Phase D.4: Building Archetype Engine ✅
+- 13 building age bands (Pre-1900 to 2022+)
+- 8 wall construction types with U-values
+- 4 glazing types with U and g-values
+- 8 building form factors
+- Auto-estimates: U-values, infiltration, EPC rating
+- Climate data by country and city
+- APIs:
+  - `POST /api/archetypes/estimate-parameters`
+  - `GET /api/archetypes/options`
+  - `POST /api/archetypes/climate-data`
+
+### Phase D.5: Retrofit Priority Scoring ✅
+- Cost-benefit ranking of 14 retrofit measures
+- Weighted scoring: Energy (35%), Risk (25%), Cost (25%), Payback (15%)
+- High/Medium/Low priority tiers
+- Financial analysis: NPV, payback, annual savings
+- Strategic recommendations
+- APIs:
+  - `POST /api/retrofit-priority/rank-measures`
+  - `POST /api/retrofit-priority/score-measure`
+  - `GET /api/retrofit-priority/default-weights`
+
+### Phase D.6: Thermal Defect Mapping ✅
+- Rule-based thermal defect detection
+- 6 defect types: Thermal Bridge, Insulation Gap, Air Leakage, Moisture Area, Window Seal, Roof Defect
+- Temperature gradient analysis
+- Severity classification (Critical/High/Medium/Low)
+- Remediation suggestions
+- Internal/External survey modes
+- APIs:
+  - `POST /api/thermal-defects/analyze`
+  - `GET /api/thermal-defects/defect-types`
 - Cloud storage for images
 
 ### Priority 5: Post-Retrofit Risk Prediction
