@@ -3946,15 +3946,29 @@ async def get_checklist(measure_type: str):
 # API ENDPOINTS - AI RETROFIT STRATEGY ENGINE
 # =============================================================================
 from ai_strategy_engine import (
-    generate_retrofit_strategy,
+    generate_comprehensive_retrofit_strategy,
+    determine_retrofit_sequence,
     optimize_scenario,
     generate_phased_roadmap
 )
 
-class AIStrategyRequest(BaseModel):
-    building_data: Dict[str, Any]
-    analysis_results: Dict[str, Any]
+class ComprehensiveStrategyRequest(BaseModel):
+    building: Dict[str, Any]
+    thermal_analysis: Optional[Dict[str, Any]] = {}
+    thermal_bridges: Optional[Dict[str, Any]] = {}
+    moisture_analysis: Optional[Dict[str, Any]] = {}
+    risk_assessment: Optional[Dict[str, Any]] = {}
+    airtightness: Optional[Dict[str, Any]] = {}
+    ventilation: Optional[Dict[str, Any]] = {}
+    scenarios: Optional[List[Dict[str, Any]]] = []
+    cost_analysis: Optional[Dict[str, Any]] = {}
+    site_inspection: Optional[Dict[str, Any]] = {}
     preferences: Optional[Dict[str, Any]] = None
+
+class SequenceRequest(BaseModel):
+    building_data: Dict[str, Any]
+    selected_measures: List[str]
+    risk_assessment: Optional[Dict[str, Any]] = {}
 
 class ScenarioOptimizationRequest(BaseModel):
     scenarios: List[Dict[str, Any]]
@@ -3965,33 +3979,44 @@ class RoadmapRequest(BaseModel):
     timeline_years: int = 5
     annual_budget: Optional[float] = None
 
-@api_router.post("/ai-strategy/generate")
-async def generate_strategy(request: AIStrategyRequest):
-    """Generate AI-powered retrofit strategy using GPT-5.2"""
-    strategy = await generate_retrofit_strategy(
-        request.building_data,
-        request.analysis_results,
-        request.preferences
-    )
+@api_router.post("/ai-strategy/comprehensive")
+async def generate_comprehensive_strategy(request: ComprehensiveStrategyRequest):
+    """Generate comprehensive AI retrofit strategy combining ALL building data"""
+    complete_data = {
+        "building": request.building,
+        "thermal_analysis": request.thermal_analysis,
+        "thermal_bridges": request.thermal_bridges,
+        "moisture_analysis": request.moisture_analysis,
+        "risk_assessment": request.risk_assessment,
+        "airtightness": request.airtightness,
+        "ventilation": request.ventilation,
+        "scenarios": request.scenarios,
+        "cost_analysis": request.cost_analysis,
+        "site_inspection": request.site_inspection
+    }
+    strategy = await generate_comprehensive_retrofit_strategy(complete_data, request.preferences)
     return strategy
+
+@api_router.post("/ai-strategy/sequence")
+async def get_retrofit_sequence(request: SequenceRequest):
+    """Determine safe retrofit sequence to prevent moisture risks"""
+    sequence = determine_retrofit_sequence(
+        request.building_data,
+        request.selected_measures,
+        request.risk_assessment
+    )
+    return sequence
 
 @api_router.post("/ai-strategy/optimize")
 async def optimize_scenarios(request: ScenarioOptimizationRequest):
     """Find optimal retrofit scenario based on criteria"""
-    result = optimize_scenario(
-        request.scenarios,
-        request.optimization_criteria
-    )
+    result = optimize_scenario(request.scenarios, request.optimization_criteria)
     return result
 
 @api_router.post("/ai-strategy/roadmap")
-async def generate_roadmap(request: RoadmapRequest):
+async def generate_retrofit_roadmap(request: RoadmapRequest):
     """Generate phased retrofit roadmap"""
-    roadmap = generate_phased_roadmap(
-        request.strategy,
-        request.timeline_years,
-        request.annual_budget
-    )
+    roadmap = generate_phased_roadmap(request.strategy, request.timeline_years, request.annual_budget)
     return roadmap
 
 # =============================================================================
