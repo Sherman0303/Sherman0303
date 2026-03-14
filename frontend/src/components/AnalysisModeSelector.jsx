@@ -68,7 +68,8 @@ const AnalysisModeSelector = ({
         {modes.map((mode) => {
           const Icon = mode.icon;
           const isSelected = selectedMode === mode.id;
-          const isDisabled = mode.requiresMeasurements && !hasMeasurements;
+          // Always allow selection - measurements can be added after selecting mode
+          const isDisabled = false;
           
           return (
             <Card 
@@ -76,11 +77,9 @@ const AnalysisModeSelector = ({
               className={`relative cursor-pointer transition-all ${
                 isSelected 
                   ? 'border-primary ring-2 ring-primary/20' 
-                  : isDisabled 
-                    ? 'border-border opacity-60 cursor-not-allowed'
-                    : 'border-border hover:border-primary/50'
+                  : 'border-border hover:border-primary/50'
               }`}
-              onClick={() => !isDisabled && onModeChange(mode.id)}
+              onClick={() => onModeChange(mode.id)}
               data-testid={`analysis-mode-${mode.id}`}
             >
               <CardContent className="p-4">
