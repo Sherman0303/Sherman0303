@@ -4077,63 +4077,63 @@ from project_management import (
 )
 
 @api_router.post("/projects")
-async def create_new_project(project: ProjectCreate, current_user: dict = Depends(get_current_user)):
+async def create_new_project(project: ProjectCreate, current_user: User = Depends(get_current_user)):
     """Create a new project"""
-    result = await create_project(db, current_user["id"], project)
+    result = await create_project(db, current_user.user_id, project)
     return result
 
 @api_router.get("/projects")
-async def list_projects(status: Optional[str] = None, current_user: dict = Depends(get_current_user)):
+async def list_projects(status: Optional[str] = None, current_user: User = Depends(get_current_user)):
     """Get all projects for the current user"""
-    projects = await get_projects(db, current_user["id"], status)
+    projects = await get_projects(db, current_user.user_id, status)
     return projects
 
 @api_router.get("/projects/analytics")
-async def get_analytics(current_user: dict = Depends(get_current_user)):
+async def get_analytics(current_user: User = Depends(get_current_user)):
     """Get portfolio analytics"""
-    analytics = await get_portfolio_analytics(db, current_user["id"])
+    analytics = await get_portfolio_analytics(db, current_user.user_id)
     return analytics
 
 @api_router.get("/projects/clients")
-async def list_clients(current_user: dict = Depends(get_current_user)):
+async def list_clients(current_user: User = Depends(get_current_user)):
     """Get list of clients"""
-    clients = await get_clients(db, current_user["id"])
+    clients = await get_clients(db, current_user.user_id)
     return clients
 
 @api_router.get("/projects/{project_id}")
-async def get_single_project(project_id: str, current_user: dict = Depends(get_current_user)):
+async def get_single_project(project_id: str, current_user: User = Depends(get_current_user)):
     """Get a single project with details"""
-    project = await get_project(db, current_user["id"], project_id)
+    project = await get_project(db, current_user.user_id, project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
     return project
 
 @api_router.put("/projects/{project_id}")
-async def update_existing_project(project_id: str, update_data: ProjectUpdate, current_user: dict = Depends(get_current_user)):
+async def update_existing_project(project_id: str, update_data: ProjectUpdate, current_user: User = Depends(get_current_user)):
     """Update a project"""
-    project = await update_project(db, current_user["id"], project_id, update_data)
+    project = await update_project(db, current_user.user_id, project_id, update_data)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found or update failed")
     return project
 
 @api_router.delete("/projects/{project_id}")
-async def archive_project(project_id: str, current_user: dict = Depends(get_current_user)):
+async def archive_project(project_id: str, current_user: User = Depends(get_current_user)):
     """Archive a project"""
-    success = await delete_project(db, current_user["id"], project_id)
+    success = await delete_project(db, current_user.user_id, project_id)
     if not success:
         raise HTTPException(status_code=404, detail="Project not found")
     return {"success": True, "message": "Project archived"}
 
 @api_router.post("/projects/{project_id}/buildings/{building_id}")
-async def add_building(project_id: str, building_id: str, current_user: dict = Depends(get_current_user)):
+async def add_building(project_id: str, building_id: str, current_user: User = Depends(get_current_user)):
     """Add a building to a project"""
-    success = await add_building_to_project(db, current_user["id"], project_id, building_id)
+    success = await add_building_to_project(db, current_user.user_id, project_id, building_id)
     return {"success": success}
 
 @api_router.delete("/projects/{project_id}/buildings/{building_id}")
-async def remove_building(project_id: str, building_id: str, current_user: dict = Depends(get_current_user)):
+async def remove_building(project_id: str, building_id: str, current_user: User = Depends(get_current_user)):
     """Remove a building from a project"""
-    success = await remove_building_from_project(db, current_user["id"], project_id, building_id)
+    success = await remove_building_from_project(db, current_user.user_id, project_id, building_id)
     return {"success": success}
 
 # =============================================================================
