@@ -124,14 +124,14 @@ class ThermalImageAnalyzer:
         # Higher red = warmer, higher blue = colder
         temp_proxy = (r.astype(float) - b.astype(float) + 255) / 5.1
         
-        avg_temp = np.mean(temp_proxy)
-        min_temp = np.min(temp_proxy)
-        max_temp = np.max(temp_proxy)
-        std_temp = np.std(temp_proxy)
+        avg_temp = float(np.mean(temp_proxy))
+        min_temp = float(np.min(temp_proxy))
+        max_temp = float(np.max(temp_proxy))
+        std_temp = float(np.std(temp_proxy))
         
         # Calculate hot and cold spot percentages
-        cold_pixels = np.sum(temp_proxy < 30) / temp_proxy.size * 100
-        hot_pixels = np.sum(temp_proxy > 70) / temp_proxy.size * 100
+        cold_pixels = float(np.sum(temp_proxy < 30) / temp_proxy.size * 100)
+        hot_pixels = float(np.sum(temp_proxy > 70) / temp_proxy.size * 100)
         
         return {
             "average_temperature_index": round(avg_temp, 1),
