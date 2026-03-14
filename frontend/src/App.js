@@ -220,6 +220,7 @@ function AppRouter() {
       <Route path="/thermal-defect-mapping" element={<ProtectedRoute><ThermalDefectMapping /></ProtectedRoute>} />
       <Route path="/performance-pathways" element={<ProtectedRoute><PerformancePathways /></ProtectedRoute>} />
       <Route path="/retrofit-sequencing" element={<ProtectedRoute><RetrofitSequencing /></ProtectedRoute>} />
+      <Route path="/retrofit-intelligence" element={<ProtectedRoute><RetrofitIntelligence /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
