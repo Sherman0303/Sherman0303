@@ -199,6 +199,17 @@ const BuildingInput = () => {
     }
   }, [formData.airtightness_ach50, formData.has_thermal_imaging, formData.has_site_inspection]);
 
+  // Fetch archetype estimate when building characteristics change
+  useEffect(() => {
+    const debounceTimer = setTimeout(() => {
+      if (formData.year_built && formData.year_built >= 1800) {
+        fetchArchetypeEstimate();
+      }
+    }, 500); // Debounce to avoid too many API calls
+    
+    return () => clearTimeout(debounceTimer);
+  }, [formData.year_built, formData.wall_type, formData.glazing_type, formData.building_form, formData.total_floor_area_m2, numFloors]);
+
   // Sync analysisMode state with formData
   const handleAnalysisModeChange = (mode) => {
     setAnalysisMode(mode);
