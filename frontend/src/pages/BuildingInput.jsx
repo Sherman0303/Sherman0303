@@ -10,9 +10,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Building2, ArrowLeft, Save, Plus, Trash2, MapPin, 
-  Thermometer, Wind, Sun, Droplets, Home, Layers
+  Thermometer, Wind, Sun, Droplets, Home, Layers, Calculator
 } from 'lucide-react';
 import { toast } from 'sonner';
+import AddressAutocomplete from '@/components/AddressAutocomplete';
+import { useRegionalSettings } from '@/context/RegionalSettingsContext';
 
 const BuildingInput = () => {
   const { buildingId } = useParams();
