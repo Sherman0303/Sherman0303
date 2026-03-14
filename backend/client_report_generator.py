@@ -225,7 +225,7 @@ def generate_client_report(
         for risk in critical_risks:
             if isinstance(risk, dict):
                 pdf.set_font('Helvetica', 'B', 10)
-                pdf.cell(0, 6, f"• {risk.get('risk', 'Risk')}", ln=True)
+                pdf.cell(0, 6, f"- {risk.get('risk', 'Risk')}", ln=True)
                 pdf.set_font('Helvetica', '', 9)
                 if risk.get('cause'):
                     pdf.set_x(15)
