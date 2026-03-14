@@ -51,9 +51,9 @@ const AnalysisModeSelector = ({
         'Site inspection notes'
       ],
       suitableFor: 'Detailed retrofit planning, specifications, guarantees',
-      badge: 'Higher accuracy',
-      badgeColor: 'bg-green-500/10 text-green-600',
-      requiresMeasurements: true
+      badge: hasMeasurements ? 'Measurements available' : 'Add measurements below',
+      badgeColor: hasMeasurements ? 'bg-green-500/10 text-green-600' : 'bg-amber-500/10 text-amber-600',
+      requiresMeasurements: false  // Allow selection without measurements - they can add them after
     }
   ];
 
