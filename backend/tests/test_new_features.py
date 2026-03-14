@@ -131,7 +131,8 @@ class TestThermalBridgeAPI:
         assert response.status_code == 200
         data = response.json()
         assert "junctions" in data
-        assert "total_heat_loss" in data
+        assert "summary" in data
+        assert "total_heat_loss_w" in data["summary"]
 
 
 class TestRiskAssessmentAPI:
@@ -164,9 +165,10 @@ class TestRiskAssessmentAPI:
         response = requests.post(f"{API}/risk/comprehensive-assessment", json=payload)
         assert response.status_code == 200
         data = response.json()
-        assert "overall_risk_score" in data
-        assert "overall_risk_level" in data
-        assert "risk_assessments" in data
+        assert "summary" in data
+        assert "overall_risk_score" in data["summary"]
+        assert "overall_risk_level" in data["summary"]
+        assert "assessments" in data
 
 
 class TestMeasuresLibraryAPI:
