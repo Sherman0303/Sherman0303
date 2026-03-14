@@ -216,6 +216,7 @@ function AppRouter() {
       <Route path="/work-package-generator" element={<ProtectedRoute><WorkPackageGenerator /></ProtectedRoute>} />
       <Route path="/retrofit-priority" element={<ProtectedRoute><RetrofitPriorityScoring /></ProtectedRoute>} />
       <Route path="/thermal-defect-mapping" element={<ProtectedRoute><ThermalDefectMapping /></ProtectedRoute>} />
+      <Route path="/performance-pathways" element={<ProtectedRoute><PerformancePathways /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
