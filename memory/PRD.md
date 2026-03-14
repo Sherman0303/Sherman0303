@@ -3,13 +3,13 @@
 ## Original Problem Statement
 Build a professional web application named **RetrofitIQ** for analyzing existing buildings and generating realistic retrofit solutions based on building physics calculations, real-world measurements, and AI-driven advice.
 
-## Core Features (Completed)
+## Completed Features
 
 ### Authentication
 - ✅ JWT-based custom authentication
 - ✅ Emergent-managed Google OAuth 2.0
 
-### Building Analysis Engines
+### Core Analysis Engines (Phase 1-3)
 - ✅ Quick Building Diagnostic Engine
 - ✅ Detailed Building Analysis (heat loss, U-values, condensation)
 - ✅ Wall Assembly Builder with materials database
@@ -17,98 +17,98 @@ Build a professional web application named **RetrofitIQ** for analyzing existing
 - ✅ AI Retrofit Advisor (OpenAI GPT-5.2)
 - ✅ Thermal Image Upload and Analysis
 - ✅ Construction Detail Generator
-- ✅ Retrofit Scenario Comparison & Roadmap Planner
-- ✅ PDF Report Export (quick & detailed)
-- ✅ Retrofit Grant/Regulation Checker
+- ✅ PDF Report Export
 - ✅ Comfort, Health & Moisture Simulators
 - ✅ Retrofit Cost Intelligence Engine
 - ✅ Embodied Carbon Calculator
 - ✅ Digital Twin for scenario simulation
-- ✅ Dynamic Retrofit Optimisation Engine
 - ✅ Retrofit Solutions Marketplace
 
-### Phase 4 Modules (Completed - March 2026)
-- ✅ Global Location Engine (204 countries worldwide)
-- ✅ On-Site Survey Mode (mobile-first inspection UI)
-- ✅ Client Report Generator (professional PDF reports)
+### Phase 4 - Global & Survey (Completed March 2026)
+- ✅ Global Location Engine (204 countries)
+- ✅ On-Site Survey Mode (mobile-first UI)
+- ✅ Client Report Generator
 - ✅ Airtightness & Ventilation Advisor
 
-### Usability Improvements (Completed - March 2026)
-- ✅ Automatic currency selection by country
-- ✅ Automatic volume calculation (floor area × height × floors)
-- ✅ Address autocomplete with geocoding
-- ✅ Unit system adaptation (metric/imperial)
-- ✅ Regional settings API
+### Usability Improvements (Completed March 2026)
+- ✅ Automatic currency by country
+- ✅ Automatic volume calculation
+- ✅ Address autocomplete with map display
+- ✅ Regional unit system (metric/imperial)
 
-## Technical Stack
-- **Backend:** FastAPI, Python, MongoDB (motor)
-- **Frontend:** React, Tailwind CSS, Shadcn/UI
-- **Auth:** JWT, Google OAuth 2.0
-- **AI:** OpenAI GPT-5.2 (via Emergent LLM Key)
-- **APIs:** Open-Meteo (climate/geocoding), ExchangeRate-API
-- **PDF:** fpdf2
+### Phase 5 - Technical Modules (March 2026)
+- ✅ Thermal Bridge / Psi-Value Junction Engine
+- ✅ Building Risk & Failure Prediction Module
+- ✅ Retrofit Measure Library + Smart Recommendations
+- ✅ Retrofit Scenario Comparison Engine (4 scenarios)
+
+## In Progress
+
+### Remaining Technical Modules
+- 🔄 Airtightness Strategy & Leakage Map
+- 🔄 FLIR + Blower Door Diagnostic Integration
+- 🔄 Retrofit Work Plan Engine
+- 🔄 Retrofit Roadmap / Phased Planner
+- 🔄 Real Building Calibration Engine
+
+### Client Management
+- 🔄 Project Management & Portfolio Module
 
 ## Architecture
 
 ```
 /app/
 ├── backend/
-│   ├── server.py           # Main API (needs refactoring)
-│   ├── regional_settings.py # NEW: Currency, units, conversions
-│   ├── thermal_analysis.py
-│   ├── global_location.py
-│   ├── survey_mode.py
-│   ├── report_generator.py
-│   ├── ventilation_advisor.py
+│   ├── server.py                  # Main API (3700+ lines)
+│   ├── thermal_bridge_engine.py   # NEW: Psi-value calculations
+│   ├── risk_prediction.py         # NEW: Risk assessment
+│   ├── retrofit_measures.py       # NEW: Measure library
+│   ├── scenario_comparison.py     # NEW: Scenario engine
+│   ├── regional_settings.py       # Currency/units
 │   └── ... (other modules)
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── AddressAutocomplete.jsx  # NEW
+│   │   │   ├── AddressAutocomplete.jsx
+│   │   │   ├── MapDisplay.jsx
 │   │   │   └── ui/
 │   │   ├── context/
-│   │   │   └── RegionalSettingsContext.jsx  # NEW
+│   │   │   └── RegionalSettingsContext.jsx
 │   │   └── pages/
-│   │       ├── OnSiteSurvey.jsx          # NEW
-│   │       ├── ClientReportGenerator.jsx  # NEW
+│   │       ├── OnSiteSurvey.jsx
+│   │       ├── ClientReportGenerator.jsx
 │   │       └── ... (all pages)
 ```
 
-## API Endpoints
+## New API Endpoints (Phase 5)
 
-### Regional Settings (NEW)
-- `GET /api/regional/currency/{country}` - Get currency info
-- `GET /api/regional/settings/{country}` - Full regional settings
-- `GET /api/regional/currencies` - List all currencies
-- `POST /api/regional/calculate-volume` - Volume calculation
-- `POST /api/regional/convert` - Unit conversions
+### Thermal Bridge Analysis
+- `GET /api/thermal-bridge/junction-types` - List 14 junction types
+- `GET /api/thermal-bridge/psi-presets` - Psi-value database
+- `POST /api/thermal-bridge/analyze-junction` - Single junction analysis
+- `POST /api/thermal-bridge/analyze-building` - Full building analysis
 
-### Global Location
-- `GET /api/global/countries` - 204 countries
-- `POST /api/global/analyze-location` - Location + climate data
+### Risk Assessment
+- `GET /api/risk/categories` - 8 risk categories
+- `POST /api/risk/comprehensive-assessment` - Full risk assessment
 
-## Prioritized Backlog
+### Retrofit Measures
+- `GET /api/measures/all` - Full measure library
+- `GET /api/measures/categories` - 10 categories
+- `POST /api/measures/recommend` - Smart recommendations
+- `POST /api/measures/calculate-impact` - Impact calculation
 
-### P0 - Next Sprint (Technical Modules)
-1. Thermal Bridge / Psi-Value Junction Engine
-2. Airtightness Strategy & Leakage Map
-3. Retrofit Scenario Comparison Engine
-4. FLIR + Blower Door Diagnostic Integration
-5. Retrofit Work Plan Engine
+### Scenario Comparison
+- `GET /api/scenarios/presets` - 6 preset scenarios
+- `POST /api/scenarios/compare` - Multi-scenario comparison
+- `POST /api/scenarios/create` - Custom scenario
 
-### P1 - Technical Debt
-1. Refactor server.py into routers/ structure
-2. Move Pydantic models to models/ directory
-
-### P2 - UI Enhancements
-1. Result Overview Cards (Performance Score, EPC, risks)
-2. Structured Workflow Navigation (Survey → Analysis → Planning → Reporting)
-3. Dedicated Project Page with tabs
-
-### P3 - Future
-1. Enhanced Materials Database (real data)
-2. Economic Retrofit Simulator
-3. Portfolio Cost Dashboard
+## Technical Stack
+- **Backend:** FastAPI, Python, MongoDB
+- **Frontend:** React, Tailwind CSS, Shadcn/UI
+- **Auth:** JWT, Google OAuth 2.0
+- **AI:** OpenAI GPT-5.2 (Emergent LLM Key)
+- **Maps:** OpenStreetMap, Open-Meteo geocoding
 
 ## Test Credentials
 - **Email:** test@retrofitiq.com
