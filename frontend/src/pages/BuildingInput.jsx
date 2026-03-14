@@ -1066,6 +1066,33 @@ const BuildingInput = () => {
 
           {/* Construction Tab */}
           <TabsContent value="construction">
+            {/* Wall Construction Preset Selector */}
+            <Card className="bg-gradient-to-br from-amber-500/5 to-orange-500/10 border-amber-500/30 mb-6">
+              <CardHeader className="pb-3">
+                <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-amber-600" />
+                  Wall Construction Presets
+                </CardTitle>
+                <CardDescription>Load a typical UK wall construction to auto-populate layers</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {Object.entries(WALL_CONSTRUCTION_PRESETS).map(([id, preset]) => (
+                    <Button
+                      key={id}
+                      variant="outline"
+                      size="sm"
+                      className="h-auto py-2 flex flex-col items-start text-left hover:bg-amber-500/10 hover:border-amber-500/50"
+                      onClick={() => applyWallPreset(id)}
+                      data-testid={`wall-preset-${id}`}
+                    >
+                      <span className="font-medium text-xs">{preset.name}</span>
+                    </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="bg-card border-border">
               <CardHeader>
                 <div className="flex items-center justify-between">
