@@ -208,7 +208,7 @@ class ThermalImageAnalyzer:
         temp_proxy = (r.astype(float) - b.astype(float) + 255) / 5.1
         
         height, width = temp_proxy.shape
-        avg_temp = np.mean(temp_proxy)
+        avg_temp = float(np.mean(temp_proxy))
         
         # Divide image into grid and check for anomalies
         grid_size = 50
@@ -216,14 +216,14 @@ class ThermalImageAnalyzer:
         for y in range(0, height - grid_size, grid_size):
             for x in range(0, width - grid_size, grid_size):
                 region = temp_proxy[y:y+grid_size, x:x+grid_size]
-                region_avg = np.mean(region)
+                region_avg = float(np.mean(region))
                 
                 if image_type == "interior":
                     # Cold spots on interior indicate poor insulation
                     if region_avg < avg_temp - 20:
                         defects.append({
                             "type": "cold_spot",
-                            "location": {"x": x, "y": y, "width": grid_size, "height": grid_size},
+                            "location": {"x": int(x), "y": int(y), "width": int(grid_size), "height": int(grid_size)},
                             "severity": "high" if region_avg < avg_temp - 30 else "medium",
                             "temperature_difference": round(avg_temp - region_avg, 1),
                             "description": "Cold spot indicating possible insulation gap or failure"
@@ -233,7 +233,7 @@ class ThermalImageAnalyzer:
                     if region_avg > avg_temp + 20:
                         defects.append({
                             "type": "hot_spot",
-                            "location": {"x": x, "y": y, "width": grid_size, "height": grid_size},
+                            "location": {"x": int(x), "y": int(y), "width": int(grid_size), "height": int(grid_size)},
                             "severity": "high" if region_avg > avg_temp + 30 else "medium",
                             "temperature_difference": round(region_avg - avg_temp, 1),
                             "description": "Hot spot indicating heat loss through envelope"
@@ -254,8 +254,8 @@ class ThermalImageAnalyzer:
         edge_margin = 30
         
         # Top edge (roof junction)
-        top_avg = np.mean(temp_proxy[:edge_margin, :])
-        interior_avg = np.mean(temp_proxy[edge_margin:height//3, :])
+        top_avg = float(np.mean(temp_proxy[:edge_margin, :]))
+        interior_avg = float(np.mean(temp_proxy[edge_margin:height//3, :]))
         
         if image_type == "interior" and top_avg < interior_avg - 10:
             leakage_zones.append({
@@ -266,7 +266,7 @@ class ThermalImageAnalyzer:
             })
         
         # Bottom edge (floor junction)
-        bottom_avg = np.mean(temp_proxy[-edge_margin:, :])
+        bottom_avg = float(np.mean(temp_proxy[-edge_margin:, :]))
         
         if image_type == "interior" and bottom_avg < interior_avg - 10:
             leakage_zones.append({
@@ -281,12 +281,12 @@ class ThermalImageAnalyzer:
         for y in range(0, height - grid_size, grid_size):
             for x in range(0, width - grid_size, grid_size):
                 region = temp_proxy[y:y+grid_size, x:x+grid_size]
-                region_std = np.std(region)
+                region_std = float(np.std(region))
                 
                 if region_std > 25:  # High variance indicates air movement
                     leakage_zones.append({
                         "type": "turbulence",
-                        "location": {"x": x, "y": y, "width": grid_size, "height": grid_size},
+                        "location": {"x": int(x), "y": int(y), "width": int(grid_size), "height": int(grid_size)},
                         "severity": "high" if region_std > 35 else "medium",
                         "description": "High temperature variance - possible air leakage or draft"
                     })
