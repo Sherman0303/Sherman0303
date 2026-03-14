@@ -71,53 +71,65 @@ const AddressAutocomplete = ({
 
     setLoading(true);
     
-    autocompleteService.current.getPlacePredictions(
-      {
-        input: query,
-        sessionToken: sessionToken.current,
-        types: ['address', 'geocode'],
-        componentRestrictions: { country: 'gb' } // Prioritize UK addresses
-      },
-      (predictions, status) => {
-        setLoading(false);
-        
-        if (status === window.google.maps.places.PlacesServiceStatus.OK && predictions) {
-          const formatted = predictions.map(prediction => ({
-            id: prediction.place_id,
-            placeId: prediction.place_id,
-            name: prediction.structured_formatting?.main_text || prediction.description.split(',')[0],
-            fullAddress: prediction.description,
-            secondary: prediction.structured_formatting?.secondary_text || '',
-            source: 'google'
-          }));
-          setSuggestions(formatted);
-        } else {
-          // Try without country restriction if no UK results
-          autocompleteService.current.getPlacePredictions(
-            {
-              input: query,
-              sessionToken: sessionToken.current,
-              types: ['address', 'geocode']
-            },
-            (fallbackPredictions, fallbackStatus) => {
-              if (fallbackStatus === window.google.maps.places.PlacesServiceStatus.OK && fallbackPredictions) {
-                const formatted = fallbackPredictions.map(prediction => ({
-                  id: prediction.place_id,
-                  placeId: prediction.place_id,
-                  name: prediction.structured_formatting?.main_text || prediction.description.split(',')[0],
-                  fullAddress: prediction.description,
-                  secondary: prediction.structured_formatting?.secondary_text || '',
-                  source: 'google'
-                }));
-                setSuggestions(formatted);
-              } else {
-                setSuggestions([]);
+    try {
+      autocompleteService.current.getPlacePredictions(
+        {
+          input: query,
+          sessionToken: sessionToken.current,
+          types: ['address', 'geocode'],
+          componentRestrictions: { country: 'gb' } // Prioritize UK addresses
+        },
+        (predictions, status) => {
+          setLoading(false);
+          
+          if (status === window.google.maps.places.PlacesServiceStatus.OK && predictions) {
+            const formatted = predictions.map(prediction => ({
+              id: prediction.place_id,
+              placeId: prediction.place_id,
+              name: prediction.structured_formatting?.main_text || prediction.description.split(',')[0],
+              fullAddress: prediction.description,
+              secondary: prediction.structured_formatting?.secondary_text || '',
+              source: 'google'
+            }));
+            setSuggestions(formatted);
+          } else if (status === window.google.maps.places.PlacesServiceStatus.ZERO_RESULTS) {
+            // Try without country restriction
+            autocompleteService.current.getPlacePredictions(
+              {
+                input: query,
+                sessionToken: sessionToken.current,
+                types: ['address', 'geocode']
+              },
+              (fallbackPredictions, fallbackStatus) => {
+                if (fallbackStatus === window.google.maps.places.PlacesServiceStatus.OK && fallbackPredictions) {
+                  const formatted = fallbackPredictions.map(prediction => ({
+                    id: prediction.place_id,
+                    placeId: prediction.place_id,
+                    name: prediction.structured_formatting?.main_text || prediction.description.split(',')[0],
+                    fullAddress: prediction.description,
+                    secondary: prediction.structured_formatting?.secondary_text || '',
+                    source: 'google'
+                  }));
+                  setSuggestions(formatted);
+                } else {
+                  // Fall back to Open-Meteo if Google returns no results
+                  searchWithOpenMeteo(query);
+                }
               }
-            }
-          );
+            );
+          } else {
+            console.log('Google Places API status:', status);
+            // Fall back to Open-Meteo
+            searchWithOpenMeteo(query);
+          }
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.error('Google Places error:', error);
+      setLoading(false);
+      // Fall back to Open-Meteo
+      searchWithOpenMeteo(query);
+    }
   }, []);
 
   // Search using Open-Meteo (fallback)
