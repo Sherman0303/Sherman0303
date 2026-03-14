@@ -1472,6 +1472,8 @@ async def generate_comprehensive_pdf_report(building_id: str, user: User = Depen
         
         # Try to get AI diagnosis
         ai_diagnosis = None
+        heat_loss_dict = None
+        priorities_dict = None
         try:
             from ai_retrofit_analysis import (
                 generate_ai_diagnosis_summary, calculate_heat_loss_breakdown,
@@ -1479,21 +1481,21 @@ async def generate_comprehensive_pdf_report(building_id: str, user: User = Depen
                 get_recommendations_dict
             )
             
-            # Build data for AI analysis
+            # Build data for AI analysis with safe defaults
             building_analysis_data = {
-                'year_built': input_data.get('year_built', 1970),
-                'building_form': input_data.get('building_form', 'semi_detached'),
-                'wall_type': input_data.get('wall_type', 'cavity_uninsulated'),
-                'total_floor_area_m2': input_data.get('total_floor_area_m2', 100),
-                'wall_area_m2': input_data.get('wall_area_m2', 200),
-                'roof_area_m2': input_data.get('roof_area_m2', 75),
-                'floor_area_m2': input_data.get('floor_area_m2', 75),
-                'heated_volume_m3': input_data.get('heated_volume_m3', 375),
-                'u_wall': analysis_results.get('u_values', {}).get('wall', 1.5),
-                'u_roof': analysis_results.get('u_values', {}).get('roof', 0.4),
-                'u_floor': analysis_results.get('u_values', {}).get('floor', 0.8),
-                'u_window': analysis_results.get('u_values', {}).get('window_avg', 2.8),
-                'ach50': input_data.get('airtightness_ach50', 10),
+                'year_built': input_data.get('year_built') or 1970,
+                'building_form': input_data.get('building_form') or 'semi_detached',
+                'wall_type': input_data.get('wall_type') or 'cavity_uninsulated',
+                'total_floor_area_m2': float(input_data.get('total_floor_area_m2') or 100),
+                'wall_area_m2': float(input_data.get('wall_area_m2') or 200),
+                'roof_area_m2': float(input_data.get('roof_area_m2') or 75),
+                'floor_area_m2': float(input_data.get('floor_area_m2') or 75),
+                'heated_volume_m3': float(input_data.get('heated_volume_m3') or 375),
+                'u_wall': float(analysis_results.get('u_values', {}).get('wall') or 1.5),
+                'u_roof': float(analysis_results.get('u_values', {}).get('roof') or 0.4),
+                'u_floor': float(analysis_results.get('u_values', {}).get('floor') or 0.8),
+                'u_window': float(analysis_results.get('u_values', {}).get('window_avg') or 2.8),
+                'ach50': float(input_data.get('airtightness_ach50') or 10),
             }
             
             measured_data = {
@@ -1516,8 +1518,6 @@ async def generate_comprehensive_pdf_report(building_id: str, user: User = Depen
             
         except Exception as ai_error:
             logger.warning(f"AI analysis not available: {ai_error}")
-            heat_loss_dict = None
-            priorities_dict = None
         
         # Get thermal defects if available
         thermal_defects = input_data.get('thermal_analysis_results', [])
