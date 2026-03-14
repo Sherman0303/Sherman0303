@@ -186,7 +186,7 @@ def calculate_current_performance(building_data: Dict[str, Any]) -> Dict[str, An
     )
     
     # Calculate ventilation heat loss
-    volume = building_data.get("heated_volume_m3", floor_area * 2.5)
+    volume = building_data.get("heated_volume_m3") or floor_area * 2.5
     ach_natural = ach50 / 20  # Rule of 20
     ventilation_loss = 0.33 * ach_natural * volume
     
