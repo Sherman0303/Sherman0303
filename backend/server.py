@@ -67,6 +67,27 @@ from regional_settings import (
     convert_volume, convert_u_value, get_all_currencies, format_currency,
     COUNTRY_CURRENCY_MAP
 )
+from thermal_bridge_engine import (
+    get_psi_value, calculate_thermal_bridge_heat_loss, 
+    calculate_surface_temperature_factor, assess_condensation_risk as assess_junction_condensation,
+    analyze_building_junctions, get_all_junction_types as get_thermal_bridge_junction_types,
+    get_psi_value_presets, JunctionType
+)
+from risk_prediction import (
+    perform_comprehensive_risk_assessment, get_all_risk_categories,
+    assess_condensation_risk as assess_condensation_risk_detailed,
+    assess_mould_risk, assess_thermal_bridge_risk, assess_airtightness_risk,
+    assess_overheating_risk, assess_moisture_accumulation_risk
+)
+from retrofit_measures import (
+    get_all_measures, get_measures_by_category, get_measure_by_id,
+    get_all_categories as get_measure_categories, recommend_measures,
+    calculate_measure_impact, get_measure_compatibility
+)
+from scenario_comparison import (
+    create_baseline_scenario, create_retrofit_scenario, compare_scenarios,
+    get_scenario_presets, ScenarioType
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
