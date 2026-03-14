@@ -50,6 +50,7 @@ import PerformancePathways from "@/pages/PerformancePathways";
 import RetrofitSequencing from "@/pages/RetrofitSequencing";
 import RetrofitIntelligence from "@/pages/RetrofitIntelligence";
 import CostOptimisation from "@/pages/CostOptimisation";
+import ContractorEstimate from "@/pages/ContractorEstimate";
 import { RegionalSettingsProvider } from "@/context/RegionalSettingsContext";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
