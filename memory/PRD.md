@@ -61,6 +61,34 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
   - `GET /api/projects/analytics`
   - `GET /api/projects/clients`
 
+### Phase D: Analysis Modes & Address Autocomplete ✅ (Dec 2025)
+
+**1. Analysis Mode Selector**
+- Two analysis workflows: Estimated vs Measurement-Based
+- **Estimated Mode (50-80% accuracy):** Uses building typology assumptions (age, construction type, typical infiltration)
+- **Measurement-Based Mode (75-95% accuracy):** Calibrated with blower door test, thermal imaging, site inspection
+- Auto-switch to Measurement-Based when ACH50 data is entered
+- Accuracy level indicator shows confidence based on data completeness
+- APIs:
+  - `GET /api/analysis-modes/info` - Mode definitions
+  - `POST /api/analysis-modes/estimate-infiltration` - Infiltration by building age
+  - `POST /api/analysis-modes/convert-blower-door` - ACH50 to natural infiltration
+  - `POST /api/analysis-modes/accuracy-level` - Accuracy determination
+
+**2. Address Autocomplete**
+- Google Places API integration (user provides key)
+- Open-Meteo geocoding fallback when no API key
+- Captures: address, country, city, postcode, latitude, longitude
+- Auto-populates location fields and coordinates
+- Map display shows selected building location
+
+**3. Enhanced Building Input**
+- Analysis Mode selector card at top of Basic Info tab
+- Measurement data status panel in Systems tab
+- Postcode field added to location section
+- Status bar shows current analysis mode (Estimated/Calibrated)
+- Form captures coordinates for climate data lookup
+
 ---
 
 ## UPCOMING FEATURES
