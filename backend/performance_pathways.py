@@ -368,7 +368,7 @@ def generate_performance_pathways(building_data: Dict[str, Any]) -> Dict[str, An
             "suggested_pathway": "deep"
         })
     
-    if building_data.get("year_built", 1970) < 1930:
+    if (building_data.get("year_built") or 1970) < 1930:
         recommendations.append({
             "type": "heritage",
             "message": "For pre-1930 buildings, internal insulation strategies may be needed. Consider moisture analysis.",
