@@ -73,21 +73,43 @@ const BuildingInput = () => {
       { orientation: 'E', area_m2: 3, u_value: 2.8, g_value: 0.6, frame_type: 'Timber' },
       { orientation: 'W', area_m2: 3, u_value: 2.8, g_value: 0.6, frame_type: 'Timber' }
     ],
+    // Blower door test data
     airtightness_ach50: null,
     blower_door_measured: false,
+    blower_door_test_date: '',
+    blower_door_notes: '',
+    // Thermal imaging
     has_thermal_imaging: false,
+    thermal_images: [],
+    thermal_analysis_results: [],
+    // Site inspection
     has_site_inspection: false,
+    // Heat flux measurements
+    enable_heat_flux: false,
     heat_flux_u_value: null,
+    heat_flux_location: '',
+    heat_flux_notes: '',
+    // Co-heating test
+    coheating_htc: null,
+    coheating_duration: null,
+    // General
     indoor_temp_setpoint: 20,
     ventilation_type: 'natural',
     ventilation_rate: 0.5,
     analysis_mode: 'estimated'
   });
   
+  // Track selected presets
+  const [selectedArchetype, setSelectedArchetype] = useState(null);
+  const [selectedWallPreset, setSelectedWallPreset] = useState(null);
+  
   // Archetype options from API
   const [archetypeOptions, setArchetypeOptions] = useState(null);
   const [archetypeEstimate, setArchetypeEstimate] = useState(null);
   const [loadingArchetype, setLoadingArchetype] = useState(false);
+  
+  // Thermal image analysis loading state
+  const [analyzingImages, setAnalyzingImages] = useState(false);
   
   // Wall construction presets with realistic UK layers
   const WALL_CONSTRUCTION_PRESETS = {
