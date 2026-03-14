@@ -406,6 +406,36 @@ const BuildingInput = () => {
                       </SelectContent>
                     </Select>
                   </div>
+                  
+                  {/* Building Form (Archetype) */}
+                  <div className="space-y-2">
+                    <Label>Building Form</Label>
+                    <Select
+                      value={formData.building_form}
+                      onValueChange={(v) => setFormData({ ...formData, building_form: v })}
+                    >
+                      <SelectTrigger data-testid="building-form-select">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {archetypeOptions?.building_forms?.map(form => (
+                          <SelectItem key={form.id} value={form.id}>{form.name}</SelectItem>
+                        )) || (
+                          <>
+                            <SelectItem value="detached">Detached House</SelectItem>
+                            <SelectItem value="semi_detached">Semi-Detached</SelectItem>
+                            <SelectItem value="mid_terrace">Mid-Terrace</SelectItem>
+                            <SelectItem value="end_terrace">End-Terrace</SelectItem>
+                            <SelectItem value="flat_ground">Ground Floor Flat</SelectItem>
+                            <SelectItem value="flat_mid">Mid-Floor Flat</SelectItem>
+                            <SelectItem value="flat_top">Top Floor Flat</SelectItem>
+                            <SelectItem value="bungalow">Bungalow</SelectItem>
+                          </>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
                   <div className="space-y-2">
                     <Label>Year Built</Label>
                     <Input
@@ -414,9 +444,122 @@ const BuildingInput = () => {
                       onChange={(e) => setFormData({ ...formData, year_built: parseInt(e.target.value) || 1970 })}
                       data-testid="year-built-input"
                     />
+                    {archetypeEstimate && (
+                      <p className="text-xs text-muted-foreground">
+                        Age band: {archetypeEstimate.archetype?.age_band_name}
+                      </p>
+                    )}
+                  </div>
+                  
+                  {/* Wall Type (Archetype) */}
+                  <div className="space-y-2">
+                    <Label>Wall Construction Type</Label>
+                    <Select
+                      value={formData.wall_type}
+                      onValueChange={(v) => setFormData({ ...formData, wall_type: v })}
+                    >
+                      <SelectTrigger data-testid="wall-type-select">
+                        <SelectValue placeholder="Auto-detect from age" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">Auto-detect from age</SelectItem>
+                        {archetypeOptions?.wall_types?.map(wt => (
+                          <SelectItem key={wt.id} value={wt.id}>
+                            {wt.name} (U={wt.u_value})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* Glazing Type (Archetype) */}
+                  <div className="space-y-2">
+                    <Label>Glazing Type</Label>
+                    <Select
+                      value={formData.glazing_type}
+                      onValueChange={(v) => setFormData({ ...formData, glazing_type: v })}
+                    >
+                      <SelectTrigger data-testid="glazing-type-select">
+                        <SelectValue placeholder="Auto-detect from age" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">Auto-detect from age</SelectItem>
+                        {archetypeOptions?.glazing_types?.map(gt => (
+                          <SelectItem key={gt.id} value={gt.id}>
+                            {gt.name} (U={gt.u_value})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Archetype Estimates Card */}
+              {archetypeEstimate && analysisMode === 'estimated' && (
+                <Card className="bg-amber-500/5 border-amber-500/30 lg:col-span-2">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Calculator className="w-4 h-4 text-amber-500" />
+                      Estimated Building Parameters
+                      {loadingArchetype && <span className="text-xs text-muted-foreground">(updating...)</span>}
+                    </CardTitle>
+                    <CardDescription>
+                      Based on {archetypeEstimate.archetype?.age_band_name} • {archetypeEstimate.archetype?.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                      <div className="p-3 bg-background rounded-lg border border-border">
+                        <p className="text-xs text-muted-foreground">Wall U-Value</p>
+                        <p className="text-lg font-mono">{archetypeEstimate.estimated_u_values?.wall} W/m²K</p>
+                      </div>
+                      <div className="p-3 bg-background rounded-lg border border-border">
+                        <p className="text-xs text-muted-foreground">Roof U-Value</p>
+                        <p className="text-lg font-mono">{archetypeEstimate.estimated_u_values?.roof} W/m²K</p>
+                      </div>
+                      <div className="p-3 bg-background rounded-lg border border-border">
+                        <p className="text-xs text-muted-foreground">Floor U-Value</p>
+                        <p className="text-lg font-mono">{archetypeEstimate.estimated_u_values?.floor} W/m²K</p>
+                      </div>
+                      <div className="p-3 bg-background rounded-lg border border-border">
+                        <p className="text-xs text-muted-foreground">Window U-Value</p>
+                        <p className="text-lg font-mono">{archetypeEstimate.estimated_u_values?.windows} W/m²K</p>
+                      </div>
+                      <div className="p-3 bg-background rounded-lg border border-border">
+                        <p className="text-xs text-muted-foreground">Est. ACH50</p>
+                        <p className="text-lg font-mono">{archetypeEstimate.estimated_infiltration?.ach50}</p>
+                      </div>
+                      <div className="p-3 bg-background rounded-lg border border-border">
+                        <p className="text-xs text-muted-foreground">Est. EPC</p>
+                        <p className="text-2xl font-bold" style={{ 
+                          color: archetypeEstimate.estimated_performance?.estimated_epc === 'A' ? '#22c55e' :
+                                 archetypeEstimate.estimated_performance?.estimated_epc === 'B' ? '#84cc16' :
+                                 archetypeEstimate.estimated_performance?.estimated_epc === 'C' ? '#eab308' :
+                                 archetypeEstimate.estimated_performance?.estimated_epc === 'D' ? '#f59e0b' :
+                                 archetypeEstimate.estimated_performance?.estimated_epc === 'E' ? '#f97316' :
+                                 archetypeEstimate.estimated_performance?.estimated_epc === 'F' ? '#ef4444' : '#dc2626'
+                        }}>
+                          {archetypeEstimate.estimated_performance?.estimated_epc}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex items-center justify-between">
+                      <p className="text-xs text-amber-500">
+                        * Estimates based on building archetype. Actual values may vary.
+                      </p>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => applyArchetypeEstimates(archetypeEstimate)}
+                        className="text-xs"
+                      >
+                        Apply to Building
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               <Card className="bg-card border-border">
                 <CardHeader>
