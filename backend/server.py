@@ -4206,6 +4206,197 @@ async def get_accuracy_level(request: AccuracyLevelRequest):
     )
 
 # =============================================================================
+# API ENDPOINTS - WORK PACKAGE GENERATOR
+# =============================================================================
+
+from work_package_generator import (
+    generate_work_package,
+    get_available_measures,
+    calculate_material_quantities,
+    calculate_labour_requirements
+)
+
+class WorkPackageRequest(BaseModel):
+    building_data: Dict[str, Any]
+    retrofit_measures: List[Dict[str, Any]]
+    project_info: Optional[Dict[str, Any]] = None
+
+@api_router.post("/work-package/generate")
+async def api_generate_work_package(request: WorkPackageRequest):
+    """Generate contractor-ready work package from retrofit measures"""
+    return generate_work_package(
+        request.building_data,
+        request.retrofit_measures,
+        request.project_info
+    )
+
+@api_router.get("/work-package/available-measures")
+async def api_get_available_measures():
+    """Get list of available retrofit measures with cost ranges"""
+    return {"measures": get_available_measures()}
+
+class MaterialQuantityRequest(BaseModel):
+    measure_type: str
+    area_m2: float = 0
+    num_units: int = 0
+    wastage_factor: float = 1.1
+
+@api_router.post("/work-package/calculate-materials")
+async def api_calculate_materials(request: MaterialQuantityRequest):
+    """Calculate material quantities for a specific measure"""
+    return calculate_material_quantities(
+        request.measure_type,
+        request.area_m2,
+        request.num_units,
+        request.wastage_factor
+    )
+
+# =============================================================================
+# API ENDPOINTS - BUILDING ARCHETYPES & CLIMATE DATA
+# =============================================================================
+
+from building_archetypes import (
+    estimate_building_parameters,
+    get_archetype_options,
+    get_climate_data_for_location,
+    get_age_band
+)
+
+class ArchetypeEstimateRequest(BaseModel):
+    year_built: int
+    wall_type: Optional[str] = None
+    glazing_type: Optional[str] = None
+    building_form: str = "detached"
+    floor_area_m2: float = 100
+    country_code: str = "GB"
+    city: Optional[str] = None
+    num_floors: int = 2
+
+@api_router.post("/archetypes/estimate-parameters")
+async def api_estimate_parameters(request: ArchetypeEstimateRequest):
+    """Estimate building parameters based on archetype"""
+    return estimate_building_parameters(
+        request.year_built,
+        request.wall_type,
+        request.glazing_type,
+        request.building_form,
+        request.floor_area_m2,
+        request.country_code,
+        request.city,
+        request.num_floors
+    )
+
+@api_router.get("/archetypes/options")
+async def api_get_archetype_options():
+    """Get all available archetype options for UI selection"""
+    return get_archetype_options()
+
+class ClimateDataRequest(BaseModel):
+    country_code: str
+    city: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+
+@api_router.post("/archetypes/climate-data")
+async def api_get_climate_data(request: ClimateDataRequest):
+    """Get climate data for a specific location"""
+    return get_climate_data_for_location(
+        request.country_code,
+        request.city,
+        request.latitude,
+        request.longitude
+    )
+
+# =============================================================================
+# API ENDPOINTS - RETROFIT PRIORITY SCORING
+# =============================================================================
+
+from retrofit_priority_scoring import (
+    calculate_measure_score,
+    rank_retrofit_measures,
+    get_available_measures_list,
+    DEFAULT_WEIGHTS
+)
+
+class MeasureScoreRequest(BaseModel):
+    measure_id: str
+    building_data: Dict[str, Any]
+    weights: Optional[Dict[str, float]] = None
+    energy_price_kwh: float = 0.28
+    discount_rate: float = 0.035
+
+@api_router.post("/retrofit-priority/score-measure")
+async def api_score_measure(request: MeasureScoreRequest):
+    """Calculate priority score for a single retrofit measure"""
+    return calculate_measure_score(
+        request.measure_id,
+        request.building_data,
+        request.weights,
+        request.energy_price_kwh,
+        request.discount_rate
+    )
+
+class RankMeasuresRequest(BaseModel):
+    building_data: Dict[str, Any]
+    measures_to_consider: Optional[List[str]] = None
+    weights: Optional[Dict[str, float]] = None
+    exclude_measures: Optional[List[str]] = None
+
+@api_router.post("/retrofit-priority/rank-measures")
+async def api_rank_measures(request: RankMeasuresRequest):
+    """Rank all retrofit measures for a building by priority"""
+    return rank_retrofit_measures(
+        request.building_data,
+        request.measures_to_consider,
+        request.weights,
+        request.exclude_measures
+    )
+
+@api_router.get("/retrofit-priority/available-measures")
+async def api_get_priority_measures():
+    """Get list of measures available for priority scoring"""
+    return {"measures": get_available_measures_list()}
+
+@api_router.get("/retrofit-priority/default-weights")
+async def api_get_default_weights():
+    """Get default scoring weights"""
+    return {"weights": DEFAULT_WEIGHTS}
+
+# =============================================================================
+# API ENDPOINTS - THERMAL DEFECT MAPPING
+# =============================================================================
+
+from thermal_defect_mapping import (
+    analyze_thermal_image_data,
+    get_defect_types_reference
+)
+
+class ThermalImageAnalysisRequest(BaseModel):
+    min_temp: float
+    max_temp: float
+    avg_temp: float
+    hot_spots: List[Dict[str, Any]] = []
+    cold_spots: List[Dict[str, Any]] = []
+    survey_type: str = "internal"
+
+@api_router.post("/thermal-defects/analyze")
+async def api_analyze_thermal_defects(request: ThermalImageAnalysisRequest):
+    """Analyze thermal image data to identify building defects"""
+    image_data = {
+        "min_temp": request.min_temp,
+        "max_temp": request.max_temp,
+        "avg_temp": request.avg_temp,
+        "hot_spots": request.hot_spots,
+        "cold_spots": request.cold_spots
+    }
+    return analyze_thermal_image_data(image_data, request.survey_type)
+
+@api_router.get("/thermal-defects/defect-types")
+async def api_get_defect_types():
+    """Get reference information about all thermal defect types"""
+    return {"defect_types": get_defect_types_reference()}
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
