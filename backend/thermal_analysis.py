@@ -154,15 +154,15 @@ class ThermalImageAnalyzer:
         
         # Check for horizontal linear patterns (floor/ceiling junctions)
         for y in range(0, height - 10, 20):
-            row_avg = np.mean(temp_proxy[y:y+5, :])
-            adjacent_avg = np.mean(temp_proxy[max(0,y-10):y, :])
+            row_avg = float(np.mean(temp_proxy[y:y+5, :]))
+            adjacent_avg = float(np.mean(temp_proxy[max(0,y-10):y, :]))
             
             if image_type == "interior":
                 # Cold lines on interior indicate thermal bridges
                 if row_avg < adjacent_avg - 15:
                     thermal_bridges.append({
                         "type": "horizontal",
-                        "location": {"y": y, "width": width},
+                        "location": {"y": int(y), "width": int(width)},
                         "severity": "high" if row_avg < adjacent_avg - 25 else "medium",
                         "description": "Potential floor/ceiling junction thermal bridge"
                     })
@@ -171,21 +171,21 @@ class ThermalImageAnalyzer:
                 if row_avg > adjacent_avg + 15:
                     thermal_bridges.append({
                         "type": "horizontal",
-                        "location": {"y": y, "width": width},
+                        "location": {"y": int(y), "width": int(width)},
                         "severity": "high" if row_avg > adjacent_avg + 25 else "medium",
                         "description": "Potential floor slab thermal bridge (heat escaping)"
                     })
         
         # Check for vertical linear patterns (corners, structural elements)
         for x in range(0, width - 10, 20):
-            col_avg = np.mean(temp_proxy[:, x:x+5])
-            adjacent_avg = np.mean(temp_proxy[:, max(0,x-10):x])
+            col_avg = float(np.mean(temp_proxy[:, x:x+5]))
+            adjacent_avg = float(np.mean(temp_proxy[:, max(0,x-10):x]))
             
             if image_type == "interior":
                 if col_avg < adjacent_avg - 15:
                     thermal_bridges.append({
                         "type": "vertical",
-                        "location": {"x": x, "height": height},
+                        "location": {"x": int(x), "height": int(height)},
                         "severity": "high" if col_avg < adjacent_avg - 25 else "medium",
                         "description": "Potential corner or structural thermal bridge"
                     })
@@ -193,7 +193,7 @@ class ThermalImageAnalyzer:
                 if col_avg > adjacent_avg + 15:
                     thermal_bridges.append({
                         "type": "vertical",
-                        "location": {"x": x, "height": height},
+                        "location": {"x": int(x), "height": int(height)},
                         "severity": "high" if col_avg > adjacent_avg + 25 else "medium",
                         "description": "Potential structural thermal bridge (heat escaping)"
                     })
