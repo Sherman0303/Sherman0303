@@ -673,7 +673,7 @@ def generate_comprehensive_report(
         ]
         
         for i, (name, pct) in enumerate(elements):
-            values = [name, f'{pct}%', '■' * int(pct / 5)]  # Simple bar
+            values = [name, f'{pct}%', '|' * int(pct / 5)]  # Simple bar using ASCII
             pdf.table_row(values, widths, i % 2 == 1)
         
         total_w = heat_loss_breakdown.get('total_heat_loss_w', 0)
