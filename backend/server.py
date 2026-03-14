@@ -1457,6 +1457,140 @@ async def generate_pdf_report(building_id: str, user: User = Depends(get_current
         logger.error(f"PDF generation error: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to generate PDF: {str(e)}")
 
+
+@api_router.get("/buildings/{building_id}/report/comprehensive-pdf")
+async def generate_comprehensive_pdf_report(building_id: str, user: User = Depends(get_current_user)):
+    """Generate comprehensive client-ready PDF report with all sections"""
+    building = await db.buildings.find_one({"building_id": building_id, "user_id": user.user_id}, {"_id": 0})
+    if not building:
+        raise HTTPException(status_code=404, detail="Building not found")
+    
+    try:
+        input_data = building.get("input_data", {})
+        analysis_results = building.get("analysis_results", {})
+        climate_data = building.get("climate_data", {})
+        
+        # Try to get AI diagnosis
+        ai_diagnosis = None
+        try:
+            from ai_retrofit_analysis import (
+                generate_ai_diagnosis_summary, calculate_heat_loss_breakdown,
+                generate_retrofit_priority_plan, get_heat_loss_breakdown_dict,
+                get_recommendations_dict
+            )
+            
+            # Build data for AI analysis
+            building_analysis_data = {
+                'year_built': input_data.get('year_built', 1970),
+                'building_form': input_data.get('building_form', 'semi_detached'),
+                'wall_type': input_data.get('wall_type', 'cavity_uninsulated'),
+                'total_floor_area_m2': input_data.get('total_floor_area_m2', 100),
+                'wall_area_m2': input_data.get('wall_area_m2', 200),
+                'roof_area_m2': input_data.get('roof_area_m2', 75),
+                'floor_area_m2': input_data.get('floor_area_m2', 75),
+                'heated_volume_m3': input_data.get('heated_volume_m3', 375),
+                'u_wall': analysis_results.get('u_values', {}).get('wall', 1.5),
+                'u_roof': analysis_results.get('u_values', {}).get('roof', 0.4),
+                'u_floor': analysis_results.get('u_values', {}).get('floor', 0.8),
+                'u_window': analysis_results.get('u_values', {}).get('window_avg', 2.8),
+                'ach50': input_data.get('airtightness_ach50', 10),
+            }
+            
+            measured_data = {
+                'ach50': input_data.get('airtightness_ach50'),
+                'heat_flux_u_value': input_data.get('heat_flux_u_value'),
+            }
+            
+            # Calculate heat loss breakdown
+            heat_loss = calculate_heat_loss_breakdown(building_analysis_data, measured_data)
+            heat_loss_dict = get_heat_loss_breakdown_dict(heat_loss)
+            
+            # Generate retrofit priorities
+            priorities = generate_retrofit_priority_plan(building_analysis_data, measured_data)
+            priorities_dict = get_recommendations_dict(priorities)
+            
+            # Generate AI diagnosis
+            ai_diagnosis = await generate_ai_diagnosis_summary(
+                building_analysis_data, measured_data, None, heat_loss
+            )
+            
+        except Exception as ai_error:
+            logger.warning(f"AI analysis not available: {ai_error}")
+            heat_loss_dict = None
+            priorities_dict = None
+        
+        # Get thermal defects if available
+        thermal_defects = input_data.get('thermal_analysis_results', [])
+        if thermal_defects:
+            # Flatten if nested
+            flattened_defects = []
+            for result in thermal_defects:
+                if isinstance(result, dict) and 'defects' in result:
+                    flattened_defects.extend(result['defects'])
+                elif isinstance(result, dict):
+                    flattened_defects.append(result)
+            thermal_defects = flattened_defects
+        
+        # Get blower door results
+        blower_door_results = {
+            'ach50': input_data.get('airtightness_ach50'),
+            'test_date': input_data.get('blower_door_test_date'),
+            'notes': input_data.get('blower_door_notes'),
+        } if input_data.get('blower_door_measured') else None
+        
+        # Build risk assessment from analysis
+        risk_assessment = None
+        if analysis_results.get('condensation'):
+            cond = analysis_results['condensation']
+            risk_assessment = {
+                'condensation': {
+                    'risk_level': cond.get('condensation_risk', 'medium'),
+                    'details': f"Surface temperature {cond.get('surface_temperature')}°C with dew point {cond.get('dew_point')}°C"
+                },
+                'mould': {
+                    'risk_level': cond.get('mould_risk', 'medium'),
+                    'affected_areas': ['Window reveals', 'External corners'] if cond.get('mould_risk') == 'high' else []
+                },
+                'thermal_bridges': {
+                    'risk_level': 'medium' if input_data.get('year_built', 1970) < 1990 else 'low',
+                    'locations': ['Window/wall junctions', 'Floor/wall junctions', 'Roof/wall junctions']
+                }
+            }
+        
+        # Generate client info
+        client_info = {
+            'name': user.name,
+            'email': user.email
+        }
+        
+        # Generate the comprehensive PDF
+        pdf_bytes = generate_comprehensive_report(
+            building_data=input_data,
+            analysis_results=analysis_results,
+            climate_data=climate_data,
+            ai_diagnosis=ai_diagnosis,
+            thermal_defects=thermal_defects,
+            heat_loss_breakdown=heat_loss_dict,
+            retrofit_priorities=priorities_dict,
+            risk_assessment=risk_assessment,
+            cost_estimates=None,  # Can be added from contractor estimate
+            blower_door_results=blower_door_results,
+            thermal_images=input_data.get('thermal_images', []),
+            client_info=client_info
+        )
+        
+        building_name = input_data.get('name', 'building').replace(' ', '_')[:20]
+        filename = f"RetrofitIQ_Report_{building_name}_{datetime.now().strftime('%Y%m%d')}.pdf"
+        
+        return StreamingResponse(
+            io.BytesIO(pdf_bytes),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename={filename}"}
+        )
+    except Exception as e:
+        logger.error(f"Comprehensive PDF generation error: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to generate PDF: {str(e)}")
+
 # =============================================================================
 # API ENDPOINTS - MATERIALS DATABASE
 # =============================================================================
