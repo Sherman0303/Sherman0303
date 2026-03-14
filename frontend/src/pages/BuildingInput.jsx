@@ -641,6 +641,11 @@ const BuildingInput = () => {
                 <CardTitle style={{ fontFamily: 'Barlow Condensed' }} className="uppercase flex items-center gap-2">
                   <Home className="w-5 h-5 text-primary" />
                   Quick Start - Select Building Archetype
+                  {selectedArchetype && (
+                    <span className="ml-2 px-2 py-0.5 text-xs bg-green-500/20 text-green-600 rounded">
+                      {BUILDING_ARCHETYPE_PRESETS[selectedArchetype]?.name}
+                    </span>
+                  )}
                 </CardTitle>
                 <CardDescription>Choose a typical UK building type to auto-populate realistic default values</CardDescription>
               </CardHeader>
@@ -649,13 +654,19 @@ const BuildingInput = () => {
                   {Object.entries(BUILDING_ARCHETYPE_PRESETS).map(([id, preset]) => (
                     <Button
                       key={id}
-                      variant="outline"
-                      className="h-auto py-3 flex flex-col items-start text-left hover:bg-primary/10 hover:border-primary/50"
+                      variant={selectedArchetype === id ? "default" : "outline"}
+                      className={`h-auto py-3 flex flex-col items-start text-left ${
+                        selectedArchetype === id 
+                          ? 'bg-primary text-primary-foreground border-primary ring-2 ring-primary/30' 
+                          : 'hover:bg-primary/10 hover:border-primary/50'
+                      }`}
                       onClick={() => applyArchetypePreset(id)}
                       data-testid={`archetype-${id}`}
                     >
                       <span className="font-semibold text-sm">{preset.name}</span>
-                      <span className="text-xs text-muted-foreground mt-1">{preset.description}</span>
+                      <span className={`text-xs mt-1 ${selectedArchetype === id ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
+                        {preset.description}
+                      </span>
                     </Button>
                   ))}
                 </div>
