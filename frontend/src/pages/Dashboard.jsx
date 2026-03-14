@@ -551,6 +551,8 @@ const Dashboard = () => {
               title="Thermal Bridge Analysis" description="Junction psi-value analysis" testId="thermal-bridge-link" emphasized />
             <ToolCard to="/risk-assessment" icon={Shield} iconColor="bg-orange-500/10 text-orange-500" 
               title="Risk Assessment" description="Building failure prediction" testId="risk-assessment-link" emphasized />
+            <ToolCard to="/performance-pathways" icon={TrendingUp} iconColor="bg-green-500/10 text-green-500" 
+              title="Performance Pathways" description="Standard to EnerPHit targets" testId="performance-pathways-link" emphasized />
             <ToolCard to="/scenario-comparison" icon={GitCompare} iconColor="bg-purple-500/10 text-purple-500" 
               title="Scenario Comparison" description="Compare retrofit strategies" testId="scenario-comparison-link" emphasized />
             <ToolCard to="/retrofit-work-plan" icon={Wrench} iconColor="bg-teal-500/10 text-teal-500" 
