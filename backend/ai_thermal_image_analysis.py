@@ -159,7 +159,7 @@ Respond in the following JSON format:
         )
         
         # Set the model to GPT-5.2 for vision capabilities
-        client = client.with_model("gpt-5.2")
+        client = client.with_model("openai", "gpt-5.2")
         
         # Create the image content
         mime_type = f"image/{image_format}"
