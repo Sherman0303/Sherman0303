@@ -192,12 +192,13 @@ const Dashboard = () => {
           </Card>
         </div>
 
-        {/* Quick Tools Section */}
+        {/* Quick Tools Section - All tools in a single auto-filling grid */}
         <div className="mb-8">
-          <h2 className="text-lg font-semibold mb-4" style={{ fontFamily: 'Barlow Condensed' }}>QUICK TOOLS</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link to="/quick-diagnostic">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+          <h2 className="text-lg font-semibold mb-4" style={{ fontFamily: 'Barlow Condensed' }}>ANALYSIS TOOLS</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* Core Analysis Tools */}
+            <Link to="/quick-diagnostic" data-testid="quick-diagnostic-link">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -214,8 +215,8 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
-            <Link to="/wall-assembly">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+            <Link to="/wall-assembly" data-testid="wall-assembly-link">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -232,8 +233,80 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
-            <Link to="/construction-details">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+            <Link to="/thermal-bridge-analysis" data-testid="thermal-bridge-link">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-red-500/10 rounded-sm">
+                        <Layers className="w-5 h-5 text-red-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Thermal Bridge Analysis</p>
+                        <p className="text-xs text-muted-foreground">Psi-value junction analysis</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to="/risk-assessment" data-testid="risk-assessment-link">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-orange-500/10 rounded-sm">
+                        <Shield className="w-5 h-5 text-orange-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Risk Assessment</p>
+                        <p className="text-xs text-muted-foreground">Building failure prediction</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to="/scenario-comparison" data-testid="scenario-comparison-link">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-purple-500/10 rounded-sm">
+                        <GitCompare className="w-5 h-5 text-purple-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Scenario Comparison</p>
+                        <p className="text-xs text-muted-foreground">Compare retrofit strategies</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to="/retrofit-work-plan" data-testid="work-plan-link">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-teal-500/10 rounded-sm">
+                        <Wrench className="w-5 h-5 text-teal-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Retrofit Work Plan</p>
+                        <p className="text-xs text-muted-foreground">Contractor implementation guide</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to="/construction-details" data-testid="construction-details-link">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -250,8 +323,8 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
-            <Link to="/on-site-survey">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+            <Link to="/on-site-survey" data-testid="on-site-survey-link">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -268,8 +341,8 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
-            <Link to="/client-report">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+            <Link to="/client-report" data-testid="client-report-link">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -286,11 +359,8 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
-          </div>
-          {/* P2 Tools Row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             <Link to="/grants">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -308,7 +378,7 @@ const Dashboard = () => {
               </Card>
             </Link>
             <Link to="/comfort">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -326,7 +396,7 @@ const Dashboard = () => {
               </Card>
             </Link>
             <Link to="/moisture">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -343,11 +413,8 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
-          </div>
-          {/* P3 Tools Row - Advanced Analysis */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             <Link to="/thermal-analysis">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -365,7 +432,7 @@ const Dashboard = () => {
               </Card>
             </Link>
             <Link to="/calibration">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -383,7 +450,7 @@ const Dashboard = () => {
               </Card>
             </Link>
             <Link to="/retrofit-roadmap">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -400,11 +467,8 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
-          </div>
-          {/* P4 Tools Row - Cost & Planning */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             <Link to="/cost-intelligence">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -422,7 +486,7 @@ const Dashboard = () => {
               </Card>
             </Link>
             <Link to="/solutions">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -440,7 +504,7 @@ const Dashboard = () => {
               </Card>
             </Link>
             <Link to="/digital-twin">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -457,11 +521,8 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
-          </div>
-          {/* P5 Tools Row - Advanced */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             <Link to="/optimizer">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -479,7 +540,7 @@ const Dashboard = () => {
               </Card>
             </Link>
             <Link to="/embodied-carbon">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -497,7 +558,7 @@ const Dashboard = () => {
               </Card>
             </Link>
             <Link to="/global-location">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -514,11 +575,8 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
-          </div>
-          {/* P6 Tools Row - Ventilation */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             <Link to="/ventilation">
-              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group h-full">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
