@@ -252,10 +252,10 @@ async def analyze_thermal_image_with_ai(
 ) -> List[ThermalDefect]:
     """
     Use AI to analyze thermal images and detect defects.
-    Requires OpenAI GPT-4 Vision or similar.
+    Uses emergentintegrations LlmChat for AI analysis.
     """
     try:
-        from emergentintegrations.llm.chat import chat, Message, Model
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
         
         system_prompt = """You are an expert building thermal analyst. Analyze the thermal image and identify:
         
@@ -278,7 +278,7 @@ async def analyze_thermal_image_with_ai(
         Return your analysis as a JSON array of defect objects."""
         
         # Get emergent key for AI
-        emergent_key = os.environ.get('EMERGENT_MODEL_API_KEY')
+        emergent_key = os.environ.get('EMERGENT_MODEL_API_KEY') or os.environ.get('EMERGENT_LLM_KEY')
         if not emergent_key:
             # Return placeholder analysis without AI
             return [ThermalDefect(
@@ -298,18 +298,18 @@ async def analyze_thermal_image_with_ai(
         - ACH50: {building_context.get('ach50', 'Unknown')}
         """
         
-        messages = [
-            Message(role="system", content=system_prompt),
-            Message(role="user", content=f"{building_info}\n\nPlease analyze this thermal image and identify any defects.")
-        ]
+        # Initialize LlmChat
+        chat = LlmChat(
+            api_key=emergent_key,
+            session_id=f"thermal_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
+            system_message=system_prompt
+        ).with_model("openai", "gpt-5.2")
         
-        response = await chat(
-            emergent_key,
-            Model.gpt_4o,
-            messages,
-            max_tokens=2000,
-            temperature=0.3
+        user_message = UserMessage(
+            text=f"{building_info}\n\nPlease analyze this thermal image and identify any defects."
         )
+        
+        response = await chat.send_message(user_message)
         
         # Parse AI response
         import json
