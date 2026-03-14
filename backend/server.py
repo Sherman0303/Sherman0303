@@ -85,7 +85,8 @@ from retrofit_measures import (
     calculate_measure_impact, get_measure_compatibility
 )
 from scenario_comparison import (
-    create_baseline_scenario, create_retrofit_scenario, compare_scenarios,
+    create_baseline_scenario, create_retrofit_scenario, 
+    compare_scenarios as compare_retrofit_scenarios_engine,
     get_scenario_presets, ScenarioType
 )
 
