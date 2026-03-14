@@ -581,6 +581,36 @@ const RetrofitWorkPlan = () => {
             </div>
           </TabsContent>
         </Tabs>
+        
+        {/* Bottom Navigation */}
+        <div className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border py-4 px-6">
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <Link to="/scenario-comparison">
+              <Button variant="outline" data-testid="nav-back-scenarios">
+                <ArrowLeft className="w-4 h-4 mr-2" /> Back: Scenarios
+              </Button>
+            </Link>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Step 5 of 6</span>
+              <div className="flex gap-1">
+                {[1,2,3,4,5,6].map(step => (
+                  <div 
+                    key={step} 
+                    className={`w-2 h-2 rounded-full ${step <= 5 ? 'bg-primary' : 'bg-muted'}`}
+                  />
+                ))}
+              </div>
+            </div>
+            <Link to="/client-report">
+              <Button data-testid="nav-next-report">
+                Next: Client Report <ChevronRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+        
+        {/* Spacer for fixed bottom nav */}
+        <div className="h-20"></div>
       </main>
     </div>
   );
