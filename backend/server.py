@@ -89,6 +89,11 @@ from scenario_comparison import (
     compare_scenarios as compare_retrofit_scenarios_engine,
     get_scenario_presets, ScenarioType
 )
+from retrofit_intelligence import (
+    anonymize_project_data, find_similar_projects,
+    calculate_platform_statistics, generate_recommendations_from_patterns,
+    get_climate_zone, get_floor_area_band
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
