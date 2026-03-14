@@ -926,7 +926,7 @@ async def get_climate_data(country: str, city: str):
 
 @api_router.get("/climate/by-coordinates")
 async def get_climate_by_coordinates(latitude: float, longitude: float):
-    """Fetch climate data using coordinates directly from Open-Meteo API"""
+    """Fetch climate data using coordinates directly from Open-Meteo API - works globally"""
     try:
         async with httpx.AsyncClient(timeout=15.0) as http_client:
             # Get climate data from Open-Meteo archive
@@ -952,23 +952,22 @@ async def get_climate_by_coordinates(latitude: float, longitude: float):
                 # Calculate cooling degree days (base 24°C)
                 cdd = sum(max(0, t - 24) for t in temps if t is not None)
                 
-                # Determine country from coordinates (approximate)
-                country = "United Kingdom"
-                city = "UK Location"
+                # Get location name via reverse geocoding (works globally)
+                country = "Unknown"
+                city = "Location"
                 
-                # Simple UK bounds check
-                if 49.9 <= latitude <= 60.9 and -8.6 <= longitude <= 1.8:
-                    country = "United Kingdom"
-                    # Try to get location name via reverse geocoding
-                    try:
-                        geo_url = f"https://nominatim.openstreetmap.org/reverse?lat={latitude}&lon={longitude}&format=json&addressdetails=1"
-                        geo_resp = await http_client.get(geo_url, headers={'User-Agent': 'RetrofitIQ'})
-                        if geo_resp.status_code == 200:
-                            geo_data = geo_resp.json()
-                            addr = geo_data.get('address', {})
-                            city = addr.get('city') or addr.get('town') or addr.get('village') or addr.get('suburb') or addr.get('county') or 'UK Location'
-                    except Exception as geo_error:
-                        logger.warning(f"Reverse geocoding failed: {geo_error}")
+                try:
+                    geo_url = f"https://nominatim.openstreetmap.org/reverse?lat={latitude}&lon={longitude}&format=json&addressdetails=1"
+                    geo_resp = await http_client.get(geo_url, headers={'User-Agent': 'RetrofitIQ Building Analysis'})
+                    if geo_resp.status_code == 200:
+                        geo_data = geo_resp.json()
+                        addr = geo_data.get('address', {})
+                        country = addr.get('country', 'Unknown')
+                        city = (addr.get('city') or addr.get('town') or addr.get('village') or 
+                               addr.get('municipality') or addr.get('suburb') or 
+                               addr.get('county') or addr.get('state') or 'Location')
+                except Exception as geo_error:
+                    logger.warning(f"Reverse geocoding failed: {geo_error}")
                 
                 return ClimateData(
                     country=country,
@@ -985,10 +984,10 @@ async def get_climate_by_coordinates(latitude: float, longitude: float):
     except Exception as e:
         logger.error(f"Climate API error for coordinates ({latitude}, {longitude}): {e}")
     
-    # Fallback data for UK
+    # Fallback data
     return ClimateData(
-        country="United Kingdom",
-        city="UK Location",
+        country="Unknown",
+        city="Location",
         latitude=latitude,
         longitude=longitude,
         heating_degree_days=2500,
