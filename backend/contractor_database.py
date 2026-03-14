@@ -67,6 +67,28 @@ class Material:
     price_min: float  # GBP
     price_max: float  # GBP
     notes: str = ""
+    supplier_links: Optional[Dict[str, str]] = None  # {"jewson": url, "travis_perkins": url, "ccf": url}
+
+
+# Supplier URL generators
+SUPPLIER_BASE_URLS = {
+    "jewson": "https://www.jewson.co.uk/search?q=",
+    "travis_perkins": "https://www.travisperkins.co.uk/search?text=",
+    "ccf": "https://www.ccfltd.co.uk/search?q=",
+    "screwfix": "https://www.screwfix.com/search?search=",
+    "toolstation": "https://www.toolstation.com/search?q=",
+    "insulation_superstore": "https://www.insulationsuperstore.co.uk/search/?query=",
+    "builderdepot": "https://www.builderdepot.co.uk/catalogsearch/result/?q="
+}
+
+
+def generate_supplier_links(product_name: str, manufacturer: str = "") -> Dict[str, str]:
+    """Generate search URLs for major UK suppliers"""
+    search_term = f"{manufacturer} {product_name}".strip().replace(" ", "+")
+    return {
+        supplier: f"{base_url}{search_term}"
+        for supplier, base_url in SUPPLIER_BASE_URLS.items()
+    }
 
 
 @dataclass
