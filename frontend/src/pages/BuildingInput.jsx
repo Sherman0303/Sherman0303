@@ -256,17 +256,20 @@ const BuildingInput = () => {
   const applyArchetypePreset = (presetId) => {
     const preset = BUILDING_ARCHETYPE_PRESETS[presetId];
     if (preset) {
+      setSelectedArchetype(presetId);
       setFormData(prev => ({
         ...prev,
         year_built: preset.year_built,
         building_form: preset.building_form,
         wall_type: preset.wall_type,
-        glazing_type: preset.glazing_type
+        glazing_type: preset.glazing_type,
+        archetype_applied: true
       }));
       
       // Apply wall construction layers if available
       const wallPreset = WALL_CONSTRUCTION_PRESETS[preset.wall_type];
       if (wallPreset) {
+        setSelectedWallPreset(preset.wall_type);
         setFormData(prev => ({
           ...prev,
           wall_layers: [...wallPreset.layers]
@@ -281,13 +284,100 @@ const BuildingInput = () => {
   const applyWallPreset = (presetId) => {
     const preset = WALL_CONSTRUCTION_PRESETS[presetId];
     if (preset) {
+      setSelectedWallPreset(presetId);
       setFormData(prev => ({
         ...prev,
-        wall_layers: [...preset.layers]
+        wall_layers: [...preset.layers],
+        wall_type: presetId
       }));
       toast.success(`Applied ${preset.name} wall construction`);
     }
   };
+  
+  // Handle thermal image upload with AI analysis
+  const handleThermalImageUpload = async (files) => {
+    if (!files || files.length === 0) return;
+    
+    setAnalyzingImages(true);
+    const newImages = [];
+    const analysisResults = [];
+    
+    for (const file of Array.from(files)) {
+      // Read file as base64
+      const reader = new FileReader();
+      const base64Promise = new Promise((resolve) => {
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+      
+      const base64Data = await base64Promise;
+      const imageEntry = {
+        id: Date.now() + Math.random(),
+        name: file.name,
+        data: base64Data,
+        uploadedAt: new Date().toISOString()
+      };
+      newImages.push(imageEntry);
+      
+      // Analyze with AI
+      try {
+        const response = await axios.post(`${API}/analysis/thermal-image`, {
+          image_base64: base64Data,
+          building_context: {
+            year_built: formData.year_built,
+            wall_type: formData.wall_type,
+            u_wall: formData.estimated_u_wall,
+            ach50: formData.airtightness_ach50
+          }
+        });
+        
+        if (response.data.success) {
+          analysisResults.push({
+            imageId: imageEntry.id,
+            imageName: file.name,
+            defects: response.data.defects,
+            analyzedAt: new Date().toISOString()
+          });
+        }
+      } catch (error) {
+        console.error('Thermal image analysis failed:', error);
+        analysisResults.push({
+          imageId: imageEntry.id,
+          imageName: file.name,
+          defects: [{
+            defect_type: 'analysis_pending',
+            description: 'AI analysis pending. Manual review recommended.',
+            severity: 'unknown'
+          }],
+          analyzedAt: new Date().toISOString()
+        });
+      }
+    }
+    
+    setFormData(prev => ({
+      ...prev,
+      has_thermal_imaging: true,
+      thermal_images: [...prev.thermal_images, ...newImages],
+      thermal_analysis_results: [...prev.thermal_analysis_results, ...analysisResults]
+    }));
+    
+    setAnalyzingImages(false);
+    toast.success(`${files.length} thermal image(s) uploaded and analyzed`);
+  };
+  
+  // Remove thermal image
+  const removeThermalImage = (imageId) => {
+    setFormData(prev => ({
+      ...prev,
+      thermal_images: prev.thermal_images.filter(img => img.id !== imageId),
+      thermal_analysis_results: prev.thermal_analysis_results.filter(r => r.imageId !== imageId),
+      has_thermal_imaging: prev.thermal_images.length > 1
+    }));
+    toast.success('Thermal image removed');
+  };
+  
+  // Check if form has minimum required data for analysis
+  const canAnalyze = formData.name && formData.year_built && formData.total_floor_area_m2 > 0;
   
   // Google Places API Key - will be loaded from environment or provided by user
   const googleApiKey = process.env.REACT_APP_GOOGLE_PLACES_API_KEY || null;
