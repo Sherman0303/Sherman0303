@@ -117,11 +117,11 @@ const AnalysisModeSelector = ({
                   {mode.badge}
                 </Badge>
                 
-                {/* Disabled warning */}
-                {isDisabled && (
-                  <div className="mt-3 flex items-center gap-2 text-xs text-amber-600">
-                    <AlertTriangle className="w-3 h-3" />
-                    <span>Add blower door test data to enable</span>
+                {/* Measurement prompt for measurement-based mode */}
+                {mode.id === 'measurement_based' && isSelected && !hasMeasurements && (
+                  <div className="mt-3 flex items-center gap-2 text-xs text-amber-600 bg-amber-50 p-2 rounded">
+                    <AlertTriangle className="w-3 h-3 flex-shrink-0" />
+                    <span>Add measurement data below (blower door, thermal imaging) for calibrated results</span>
                   </div>
                 )}
               </CardContent>
