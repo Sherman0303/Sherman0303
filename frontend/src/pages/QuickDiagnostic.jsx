@@ -161,6 +161,57 @@ const QuickDiagnostic = () => {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Address Autocomplete */}
+                <div className="space-y-2">
+                  <AddressAutocomplete
+                    label="Building Location"
+                    placeholder="Start typing address, city or postcode..."
+                    googleApiKey={googleApiKey}
+                    onAddressSelect={(addressData) => {
+                      if (addressData) {
+                        // Map country name to country code
+                        const countryCode = COUNTRIES.find(c => 
+                          c.name.toLowerCase() === addressData.country?.toLowerCase() ||
+                          c.code.toLowerCase() === addressData.countryCode?.toLowerCase()
+                        )?.code || 'GB';
+                        
+                        setFormData(prev => ({
+                          ...prev,
+                          city: addressData.city || prev.city,
+                          country: countryCode,
+                          postcode: addressData.postcode || prev.postcode,
+                          latitude: addressData.coordinates?.latitude || prev.latitude,
+                          longitude: addressData.coordinates?.longitude || prev.longitude
+                        }));
+                        
+                        if (addressData.coordinates) {
+                          setCoordinates({
+                            latitude: addressData.coordinates.latitude,
+                            longitude: addressData.coordinates.longitude
+                          });
+                        }
+                      }
+                    }}
+                  />
+                </div>
+                
+                {/* Show captured location details */}
+                {coordinates.latitude && coordinates.longitude && (
+                  <div className="p-3 bg-green-500/10 rounded-lg border border-green-500/20 text-sm">
+                    <div className="flex items-center gap-2 text-green-500 mb-1">
+                      <MapPin className="w-4 h-4" />
+                      <span className="font-medium">Location Captured</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                      <span>City: {formData.city || '-'}</span>
+                      <span>Country: {COUNTRIES.find(c => c.code === formData.country)?.name || formData.country}</span>
+                      <span>Lat: {coordinates.latitude?.toFixed(4)}</span>
+                      <span>Lng: {coordinates.longitude?.toFixed(4)}</span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Manual override for city/country if needed */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>City</Label>
