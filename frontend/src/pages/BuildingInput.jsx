@@ -114,8 +114,8 @@ const BuildingInput = () => {
     try {
       const response = await axios.post(`${API}/archetypes/estimate-parameters`, {
         year_built: formData.year_built,
-        wall_type: formData.wall_type || null,
-        glazing_type: formData.glazing_type || null,
+        wall_type: formData.wall_type === 'auto' ? null : formData.wall_type,
+        glazing_type: formData.glazing_type === 'auto' ? null : formData.glazing_type,
         building_form: formData.building_form || 'detached',
         floor_area_m2: formData.total_floor_area_m2,
         country_code: formData.country_code || formData.country || 'GB',
