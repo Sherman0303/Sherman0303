@@ -120,6 +120,10 @@ from retrofit_decision_ai import (
     generate_retrofit_recommendation, identify_archetype,
     ARCHETYPE_PATTERNS, MEASURE_DESCRIPTIONS
 )
+from ai_thermal_image_analysis import (
+    analyze_thermal_image, correlate_thermal_with_blower_door,
+    generate_retrofit_sequence, thermal_analysis_to_dict
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
