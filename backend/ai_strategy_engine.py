@@ -172,7 +172,7 @@ async def generate_retrofit_strategy(
         Comprehensive retrofit strategy
     """
     try:
-        from emergentintegrations.llm.chat import Chat, Message, Role
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
         
         # Get the API key
         api_key = os.environ.get("EMERGENT_LLM_KEY")
@@ -196,13 +196,14 @@ async def generate_retrofit_strategy(
             prompt += preference_text
         
         # Create chat and get response
-        chat = Chat(
+        chat = LlmChat(
             api_key=api_key,
-            model="gpt-5.2",
-            system_message="You are an expert building retrofit consultant with deep knowledge of building physics, energy efficiency, and sustainable construction. Always provide practical, evidence-based recommendations."
-        )
+            session_id=f"retrofit-strategy-{building_data.get('id', 'new')}",
+            system_message="You are an expert building retrofit consultant with deep knowledge of building physics, energy efficiency, and sustainable construction. Always provide practical, evidence-based recommendations. Always respond with valid JSON only."
+        ).with_model("openai", "gpt-5.2")
         
-        response = await chat.send_async(prompt)
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
         
         # Parse the JSON response
         response_text = response.strip()
