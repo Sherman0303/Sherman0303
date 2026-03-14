@@ -628,6 +628,8 @@ const Dashboard = () => {
               title="Work Package Generator" description="Contractor-ready outputs" testId="work-package-link" />
             <ToolCard to="/retrofit-priority" icon={Award} iconColor="bg-yellow-500/10 text-yellow-500" 
               title="Priority Scoring" description="Cost-benefit ranking" testId="priority-scoring-link" />
+            <ToolCard to="/retrofit-sequencing" icon={ListOrdered} iconColor="bg-indigo-500/10 text-indigo-500" 
+              title="Sequencing Engine" description="Safe work order planning" testId="sequencing-link" />
           </div>
         </div>
 
