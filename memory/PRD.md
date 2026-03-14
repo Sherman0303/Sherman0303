@@ -117,22 +117,21 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## UPCOMING FEATURES
 
-### Priority 1: Glaser Method Condensation Analysis
-- Condensation accumulation calculations for wall assemblies
-- Drying potential analysis
-- Temperature/vapor pressure profiles through wall layers
-- API: `POST /api/glaser/analyze`
-
-### Priority 2: Work Package Generator
+### Priority 1: Work Package Generator
 - Convert retrofit strategy to contractor-ready work packages
 - Material specifications
 - Work sequences and dependencies
 - Cost breakdowns per work item
 
-### Priority 3: Thermal Defect Mapping
+### Priority 2: Thermal Defect Mapping
 - Thermal image upload and analysis
 - Defect identification and marking
 - Integration with risk assessment
+
+### Priority 3: Retrofit Priority Scoring
+- Ranking retrofit measures by cost-benefit impact
+- ROI calculations
+- Payback period estimation
 
 ### Priority 4: Site Inspection Mode
 - Mobile-friendly inspection checklist
