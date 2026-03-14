@@ -425,36 +425,118 @@ const ContractorEstimate = () => {
           <TabsContent value="materials">
             <Card>
               <CardHeader>
-                <CardTitle>UK Retrofit Materials Database</CardTitle>
-                <CardDescription>{materials.length} products from major UK suppliers</CardDescription>
+                <CardTitle className="flex items-center gap-2">
+                  <Package className="w-5 h-5" />
+                  UK Retrofit Materials Database
+                </CardTitle>
+                <CardDescription>{filteredMaterials.length} of {materials.length} products from major UK suppliers</CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
+              <CardContent className="space-y-4">
+                {/* Search and Filter Controls */}
+                <div className="flex flex-col md:flex-row gap-4">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search materials, manufacturers..."
+                      value={materialsSearch}
+                      onChange={(e) => setMaterialsSearch(e.target.value)}
+                      className="pl-10"
+                      data-testid="materials-search"
+                    />
+                  </div>
+                  <Select value={materialsCategory} onValueChange={setMaterialsCategory}>
+                    <SelectTrigger className="w-[200px]" data-testid="materials-category-filter">
+                      <Filter className="w-4 h-4 mr-2" />
+                      <SelectValue placeholder="Filter by category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(MATERIAL_CATEGORIES).map(([key, label]) => (
+                        <SelectItem key={key} value={key}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                {/* Materials Table */}
+                <div className="overflow-x-auto max-h-[500px] overflow-y-auto border rounded-lg">
                   <table className="w-full text-xs">
-                    <thead className="sticky top-0 bg-card">
+                    <thead className="sticky top-0 bg-muted">
                       <tr className="border-b">
-                        <th className="text-left p-2">Product</th>
-                        <th className="text-left p-2">Manufacturer</th>
-                        <th className="text-right p-2">Thickness</th>
-                        <th className="text-right p-2">Lambda</th>
-                        <th className="text-right p-2">Unit</th>
-                        <th className="text-right p-2">Price Range</th>
+                        <th className="text-left p-3 font-semibold">Product</th>
+                        <th className="text-left p-3 font-semibold">Manufacturer</th>
+                        <th className="text-center p-3 font-semibold">Category</th>
+                        <th className="text-right p-3 font-semibold">Thickness</th>
+                        <th className="text-right p-3 font-semibold">λ (W/mK)</th>
+                        <th className="text-right p-3 font-semibold">Unit</th>
+                        <th className="text-right p-3 font-semibold">Price Range</th>
+                        <th className="text-center p-3 font-semibold">Suppliers</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {materials.slice(0, 100).map((mat, idx) => (
-                        <tr key={idx} className="border-b hover:bg-muted/50">
-                          <td className="p-2 max-w-[200px] truncate">{mat.product_name}</td>
-                          <td className="p-2">{mat.manufacturer}</td>
-                          <td className="p-2 text-right">{mat.thickness_mm ? `${mat.thickness_mm}mm` : '-'}</td>
-                          <td className="p-2 text-right font-mono">{mat.lambda_value || '-'}</td>
-                          <td className="p-2 text-right">{mat.unit}</td>
-                          <td className="p-2 text-right font-mono">£{mat.price_min}-£{mat.price_max}</td>
+                      {filteredMaterials.slice(0, 100).map((mat, idx) => (
+                        <tr key={idx} className="border-b hover:bg-muted/50 transition-colors">
+                          <td className="p-3">
+                            <span className="font-medium">{mat.product_name}</span>
+                          </td>
+                          <td className="p-3 text-muted-foreground">{mat.manufacturer}</td>
+                          <td className="p-3 text-center">
+                            <Badge variant="outline" className="text-xs capitalize">
+                              {mat.category?.replace(/_/g, ' ') || 'General'}
+                            </Badge>
+                          </td>
+                          <td className="p-3 text-right font-mono">{mat.thickness_mm ? `${mat.thickness_mm}mm` : '-'}</td>
+                          <td className="p-3 text-right font-mono text-blue-600">{mat.lambda_value || '-'}</td>
+                          <td className="p-3 text-right text-muted-foreground">{mat.unit}</td>
+                          <td className="p-3 text-right font-mono font-semibold text-green-600">£{mat.price_min}-£{mat.price_max}</td>
+                          <td className="p-3 text-center">
+                            <div className="flex gap-1 justify-center">
+                              <a 
+                                href={getSupplierUrl(mat.product_name, 'jewson')} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-xs px-2 py-1 bg-orange-100 text-orange-700 rounded hover:bg-orange-200 transition-colors"
+                                title="Search on Jewson"
+                              >
+                                Jewson
+                              </a>
+                              <a 
+                                href={getSupplierUrl(mat.product_name, 'travis_perkins')} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors"
+                                title="Search on Travis Perkins"
+                              >
+                                TP
+                              </a>
+                              <a 
+                                href={getSupplierUrl(mat.product_name, 'insulation_superstore')} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors"
+                                title="Search on Insulation Superstore"
+                              >
+                                IS
+                              </a>
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
+                
+                {filteredMaterials.length > 100 && (
+                  <p className="text-xs text-muted-foreground text-center">
+                    Showing first 100 of {filteredMaterials.length} results. Use search to find specific materials.
+                  </p>
+                )}
+                
+                {filteredMaterials.length === 0 && (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Package className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                    <p>No materials match your search criteria</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
