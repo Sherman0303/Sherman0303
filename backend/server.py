@@ -3678,6 +3678,221 @@ async def get_ventilation_strategies():
     return VENTILATION_STRATEGIES
 
 # =============================================================================
+# API ENDPOINTS - THERMAL BRIDGE / PSI-VALUE ENGINE
+# =============================================================================
+
+@api_router.get("/thermal-bridge/junction-types")
+async def get_junction_types():
+    """Get all available thermal bridge junction types"""
+    return get_thermal_bridge_junction_types()
+
+@api_router.get("/thermal-bridge/psi-presets")
+async def get_psi_presets():
+    """Get psi-value presets for all junction types"""
+    return get_psi_value_presets()
+
+class JunctionAnalysisRequest(BaseModel):
+    junction_type: str
+    insulation_level: str = "uninsulated"
+    detail_type: Optional[str] = None
+    length_m: float = 1.0
+    wall_u_value: float = 1.5
+
+@api_router.post("/thermal-bridge/analyze-junction")
+async def analyze_single_junction(request: JunctionAnalysisRequest):
+    """Analyze a single thermal bridge junction"""
+    try:
+        junction_type = JunctionType(request.junction_type)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Invalid junction type: {request.junction_type}")
+    
+    psi = get_psi_value(junction_type, request.insulation_level, request.detail_type)
+    heat_loss = calculate_thermal_bridge_heat_loss(psi, request.length_m)
+    f_rsi = calculate_surface_temperature_factor(psi, request.wall_u_value)
+    condensation = assess_junction_condensation(f_rsi)
+    
+    return {
+        "junction_type": request.junction_type,
+        "psi_value": psi,
+        "heat_loss": heat_loss,
+        "temperature_factor": f_rsi,
+        "condensation_assessment": condensation
+    }
+
+class BuildingJunctionsRequest(BaseModel):
+    junctions: List[Dict[str, Any]]
+
+@api_router.post("/thermal-bridge/analyze-building")
+async def analyze_building_thermal_bridges(request: BuildingJunctionsRequest):
+    """Analyze all thermal bridges in a building"""
+    result = analyze_building_junctions(request.junctions)
+    return result
+
+# =============================================================================
+# API ENDPOINTS - RISK PREDICTION
+# =============================================================================
+
+@api_router.get("/risk/categories")
+async def get_risk_categories():
+    """Get all risk assessment categories"""
+    return get_all_risk_categories()
+
+class RiskAssessmentRequest(BaseModel):
+    wall_u_value: float = 1.5
+    roof_u_value: float = 0.5
+    window_u_value: float = 2.8
+    n50: float = 10
+    internal_temp: float = 20
+    external_design_temp: float = 0
+    internal_rh: float = 50
+    ventilation_type: str = "natural"
+    ventilation_rate: float = 0.5
+    insulation_position: str = "external"
+    wall_construction: str = "cavity"
+    insulation_type: str = "mineral_wool"
+    has_vapour_barrier: bool = False
+    has_mvhr: bool = False
+    year_built: int = 1970
+    window_percentage: float = 20
+    main_orientation: str = "mixed"
+    has_shading: bool = False
+    has_retrofit_insulation: bool = False
+    junctions: Optional[List[Dict]] = None
+    moisture_sources: Optional[List[str]] = None
+
+@api_router.post("/risk/comprehensive-assessment")
+async def comprehensive_risk_assessment(request: RiskAssessmentRequest):
+    """Perform comprehensive building risk assessment"""
+    building_data = request.dict()
+    result = perform_comprehensive_risk_assessment(building_data)
+    return result
+
+# =============================================================================
+# API ENDPOINTS - RETROFIT MEASURES LIBRARY
+# =============================================================================
+
+@api_router.get("/measures/all")
+async def get_all_retrofit_measures():
+    """Get all retrofit measures from the library"""
+    return {"measures": get_all_measures(), "total": len(get_all_measures())}
+
+@api_router.get("/measures/categories")
+async def get_retrofit_categories():
+    """Get all retrofit measure categories"""
+    return get_measure_categories()
+
+@api_router.get("/measures/category/{category}")
+async def get_measures_in_category(category: str):
+    """Get measures filtered by category"""
+    measures = get_measures_by_category(category)
+    return {"category": category, "measures": measures, "total": len(measures)}
+
+@api_router.get("/measures/{measure_id}")
+async def get_retrofit_measure(measure_id: str):
+    """Get a specific retrofit measure by ID"""
+    measure = get_measure_by_id(measure_id)
+    if not measure:
+        raise HTTPException(status_code=404, detail=f"Measure not found: {measure_id}")
+    return measure
+
+class MeasureRecommendationRequest(BaseModel):
+    wall_u_value: float = 1.5
+    roof_u_value: float = 0.5
+    window_u_value: float = 2.8
+    n50: float = 10
+    wall_type: str = "cavity"
+    loft_type: str = "accessible"
+    ventilation_type: str = "natural"
+    is_listed: bool = False
+    has_thermal_bridge_issues: bool = False
+    floor_area: float = 100
+    current_energy_demand_kwh: float = 15000
+    energy_price_kwh: float = 0.15
+    co2_factor: float = 0.21
+
+@api_router.post("/measures/recommend")
+async def get_measure_recommendations(request: MeasureRecommendationRequest):
+    """Get smart retrofit measure recommendations based on building analysis"""
+    building_data = request.dict()
+    result = recommend_measures(building_data)
+    return result
+
+class MeasureImpactRequest(BaseModel):
+    measure_id: str
+    applicable_area: float = 100
+    applicable_length: float = 20
+    current_energy_demand_kwh: float = 15000
+    wall_condition: str = "average_wall"
+    energy_price_kwh: float = 0.15
+    co2_factor: float = 0.21
+
+@api_router.post("/measures/calculate-impact")
+async def calculate_retrofit_impact(request: MeasureImpactRequest):
+    """Calculate the impact of a specific retrofit measure"""
+    measure = get_measure_by_id(request.measure_id)
+    if not measure:
+        raise HTTPException(status_code=404, detail=f"Measure not found: {request.measure_id}")
+    
+    building_data = request.dict()
+    impact = calculate_measure_impact(measure, building_data)
+    return impact
+
+# =============================================================================
+# API ENDPOINTS - SCENARIO COMPARISON
+# =============================================================================
+
+@api_router.get("/scenarios/presets")
+async def get_all_scenario_presets():
+    """Get all available scenario presets"""
+    return get_scenario_presets()
+
+class ScenarioComparisonRequest(BaseModel):
+    floor_area: float = 100
+    wall_area: float = 150
+    roof_area: float = 75
+    window_area: float = 20
+    volume: float = 250
+    wall_u_value: float = 1.5
+    roof_u_value: float = 0.5
+    floor_u_value: float = 0.8
+    window_u_value: float = 2.8
+    n50: float = 10
+    ventilation_type: str = "natural"
+    heating_degree_days: float = 2500
+    heating_efficiency: float = 0.90
+    energy_price: float = 0.10
+    co2_factor: float = 0.21
+    building_type: str = "residential"
+    year_built: int = 1970
+    location: str = "Unknown"
+    scenario_types: Optional[List[str]] = None
+
+@api_router.post("/scenarios/compare")
+async def compare_retrofit_scenarios(request: ScenarioComparisonRequest):
+    """Compare multiple retrofit scenarios for a building"""
+    building_data = request.dict()
+    scenario_types = building_data.pop("scenario_types", None)
+    result = compare_scenarios(building_data, scenario_types)
+    return result
+
+class CreateScenarioRequest(BaseModel):
+    building_data: Dict[str, Any]
+    scenario_type: str = "standard"
+    custom_measures: Optional[List[str]] = None
+    custom_targets: Optional[Dict[str, Any]] = None
+
+@api_router.post("/scenarios/create")
+async def create_single_scenario(request: CreateScenarioRequest):
+    """Create a single retrofit scenario"""
+    result = create_retrofit_scenario(
+        request.building_data,
+        request.scenario_type,
+        request.custom_measures,
+        request.custom_targets
+    )
+    return result
+
+# =============================================================================
 # API ENDPOINTS - HEALTH CHECK
 # =============================================================================
 
