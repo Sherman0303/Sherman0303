@@ -11,7 +11,7 @@ import {
   Camera, Target, Map, Calculator, ShoppingBag, Box, Leaf, Globe, Wind,
   ClipboardList, FileOutput, Layers, Shield, Wrench, Play, Check, Lock,
   MoreHorizontal, Droplets, Heart, Zap, ArrowRight, TrendingUp, AlertTriangle,
-  Clock, DollarSign, Sparkles, Package, Award
+  Clock, DollarSign, Sparkles, Package, Award, ListOrdered
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
