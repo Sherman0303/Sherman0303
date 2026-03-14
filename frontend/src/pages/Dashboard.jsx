@@ -5,13 +5,13 @@ import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
 import { 
   Building2, Plus, BarChart3, Thermometer, FileText, 
-  LogOut, Settings, ChevronRight, Trash2, Activity, GitCompare, Database,
-  Camera, Target, Map, Calculator, ShoppingBag, Box, Leaf, Globe, Wind,
-  ClipboardList, FileOutput, Layers, Shield, Wrench, Play, Check, Lock,
-  MoreHorizontal, Droplets, Heart, Zap, ArrowRight, TrendingUp, AlertTriangle,
-  Clock, DollarSign, Sparkles, Package, Award, ListOrdered
+  LogOut, ChevronRight, Trash2, Activity, GitCompare,
+  Layers, Shield, Wrench, Play, Check, Lock,
+  MoreVertical, TrendingUp, AlertTriangle,
+  Clock, ArrowRight, FileOutput, Pencil, X
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -19,9 +19,17 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
-// Workflow Step Component - Now clickable when unlocked
+// Workflow Step Component
 const WorkflowStep = ({ step, index, isActive, isCompleted, isUnlocked, totalSteps, onClick }) => {
   const getStepIcon = () => {
     if (isCompleted) return <Check className="w-4 h-4" />;
@@ -121,7 +129,10 @@ const WorkflowProgressBar = ({ currentStep = 0, completedSteps = 0, buildingId, 
 };
 
 // Building Performance Score Component
-const BuildingPerformanceScore = ({ score, trend }) => {
+const BuildingPerformanceScore = ({ building }) => {
+  // Calculate score dynamically from building data
+  const score = building?.analysis_results?.building_health_score?.overall || 0;
+  
   const getScoreColor = (s) => {
     if (s >= 70) return 'text-green-500';
     if (s >= 50) return 'text-yellow-500';
@@ -143,15 +154,12 @@ const BuildingPerformanceScore = ({ score, trend }) => {
           <div>
             <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Building Performance</p>
             <div className="flex items-baseline gap-2">
-              <span className={`text-4xl font-bold ${getScoreColor(score)}`}>{score}</span>
+              <span className={`text-4xl font-bold ${getScoreColor(score)}`}>{Math.round(score)}</span>
               <span className="text-lg text-muted-foreground">/ 100</span>
             </div>
-            {trend && (
-              <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                <TrendingUp className="w-3 h-3 text-green-500" />
-                +{trend} since last analysis
-              </p>
-            )}
+            <p className="text-xs text-muted-foreground mt-1">
+              {score >= 70 ? 'Good condition' : score >= 50 ? 'Needs improvement' : score >= 30 ? 'Poor condition' : 'Critical - urgent action needed'}
+            </p>
           </div>
           <div className="relative w-16 h-16">
             <svg className="w-full h-full -rotate-90">
@@ -171,32 +179,79 @@ const BuildingPerformanceScore = ({ score, trend }) => {
   );
 };
 
-// Report Insight Preview Component
+// DYNAMIC Report Insight Preview Component - Values calculated from real building data
 const ReportInsightPreview = ({ building }) => {
-  const insights = building?.analysis_results ? {
-    energyReduction: building.analysis_results.potential_savings || 35,
-    mainRisk: building.analysis_results.main_risk || 'Thermal bridges at window junctions',
-    recommendedStrategy: building.analysis_results.recommended_strategy || 'External wall insulation + MVHR',
-    paybackPeriod: building.analysis_results.payback_years || 8
-  } : null;
-
-  if (!insights) {
+  if (!building?.analysis_results) {
     return (
       <Card className="bg-card border-border border-dashed">
         <CardContent className="p-4 text-center">
-          <Sparkles className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+          <BarChart3 className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">Complete a building analysis to see insights</p>
         </CardContent>
       </Card>
     );
   }
 
+  const analysis = building.analysis_results;
+  const inputData = building.input_data || {};
+  
+  // Calculate energy reduction potential dynamically
+  const currentEnergyIntensity = analysis.energy?.energy_intensity_kwh_m2 || 200;
+  const targetEnergyIntensity = 50; // EnerPHit target
+  const energyReductionPercent = Math.round(((currentEnergyIntensity - targetEnergyIntensity) / currentEnergyIntensity) * 100);
+  
+  // Determine main risk from condensation analysis
+  let mainRisk = 'Unknown risk';
+  if (analysis.condensation) {
+    const condensationRisk = analysis.condensation.condensation_risk;
+    const mouldRisk = analysis.condensation.mould_risk;
+    if (condensationRisk === 'high' || mouldRisk === 'high') {
+      mainRisk = `High ${mouldRisk === 'high' ? 'mould' : 'condensation'} risk (margin: ${analysis.condensation.margin_degrees?.toFixed(1)}°C)`;
+    } else if (condensationRisk === 'medium' || mouldRisk === 'medium') {
+      mainRisk = 'Moderate moisture risk at thermal bridges';
+    } else {
+      mainRisk = 'Low moisture risk';
+    }
+  }
+  
+  // Calculate recommended strategy based on U-values
+  let recommendedStrategy = 'Fabric-first approach';
+  const wallUValue = analysis.u_values?.wall || 1.5;
+  const windowUValue = analysis.u_values?.window_avg || 2.8;
+  const ach50 = inputData.airtightness_ach50 || 10;
+  
+  if (wallUValue > 1.0) {
+    recommendedStrategy = 'External wall insulation + ';
+  } else if (wallUValue > 0.5) {
+    recommendedStrategy = 'Cavity fill insulation + ';
+  } else {
+    recommendedStrategy = 'Minor fabric upgrades + ';
+  }
+  
+  if (windowUValue > 2.0) {
+    recommendedStrategy += 'window replacement';
+  } else {
+    recommendedStrategy += 'draught-proofing';
+  }
+  
+  if (ach50 > 8) {
+    recommendedStrategy += ' + MVHR';
+  }
+  
+  // Calculate payback period dynamically
+  // Estimated based on energy savings and typical retrofit costs
+  const annualEnergyCost = currentEnergyIntensity * (inputData.total_floor_area_m2 || 100) * 0.10; // £0.10/kWh average
+  const estimatedSavings = annualEnergyCost * (energyReductionPercent / 100);
+  const estimatedCost = (inputData.total_floor_area_m2 || 100) * 300; // ~£300/m² for comprehensive retrofit
+  const paybackYears = estimatedSavings > 0 ? Math.round(estimatedCost / estimatedSavings) : 15;
+
   return (
     <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
       <CardContent className="p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Sparkles className="w-4 h-4 text-primary" />
-          <h4 className="text-sm font-semibold">Report Insight Preview</h4>
+          <BarChart3 className="w-4 h-4 text-primary" />
+          <h4 className="text-sm font-semibold">Analysis Insights</h4>
+          <span className="text-[10px] px-2 py-0.5 bg-primary/20 text-primary rounded">LIVE</span>
         </div>
         <div className="space-y-3">
           <div className="flex items-start gap-3">
@@ -204,8 +259,9 @@ const ReportInsightPreview = ({ building }) => {
               <TrendingUp className="w-3.5 h-3.5 text-green-500" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Energy Reduction</p>
-              <p className="text-sm font-semibold text-green-600">{insights.energyReduction}% potential savings</p>
+              <p className="text-xs text-muted-foreground">Energy Reduction Potential</p>
+              <p className="text-sm font-semibold text-green-600">{energyReductionPercent}% savings achievable</p>
+              <p className="text-[10px] text-muted-foreground">Current: {currentEnergyIntensity} kWh/m²/year</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
@@ -213,8 +269,8 @@ const ReportInsightPreview = ({ building }) => {
               <AlertTriangle className="w-3.5 h-3.5 text-orange-500" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Main Risk</p>
-              <p className="text-sm font-medium">{insights.mainRisk}</p>
+              <p className="text-xs text-muted-foreground">Main Risk Identified</p>
+              <p className="text-sm font-medium">{mainRisk}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
@@ -223,7 +279,7 @@ const ReportInsightPreview = ({ building }) => {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Recommended Strategy</p>
-              <p className="text-sm font-medium">{insights.recommendedStrategy}</p>
+              <p className="text-sm font-medium">{recommendedStrategy}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
@@ -231,8 +287,9 @@ const ReportInsightPreview = ({ building }) => {
               <Clock className="w-3.5 h-3.5 text-blue-500" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Payback Period</p>
-              <p className="text-sm font-semibold">{insights.paybackPeriod} years</p>
+              <p className="text-xs text-muted-foreground">Estimated Payback</p>
+              <p className="text-sm font-semibold">{paybackYears} years</p>
+              <p className="text-[10px] text-muted-foreground">Est. annual savings: £{Math.round(estimatedSavings).toLocaleString()}</p>
             </div>
           </div>
         </div>
@@ -242,11 +299,9 @@ const ReportInsightPreview = ({ building }) => {
 };
 
 // Tool Card Component
-const ToolCard = ({ to, icon: Icon, iconColor, title, description, testId, emphasized }) => (
+const ToolCard = ({ to, icon: Icon, iconColor, title, description, testId }) => (
   <Link to={to} data-testid={testId}>
-    <Card className={`border-border hover:border-primary/50 transition-all cursor-pointer group h-full hover:shadow-md ${
-      emphasized ? 'bg-gradient-to-br from-card to-primary/5 border-primary/30' : 'bg-card'
-    }`}>
+    <Card className="border-border hover:border-primary/50 transition-all cursor-pointer group h-full hover:shadow-md bg-card">
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -265,6 +320,88 @@ const ToolCard = ({ to, icon: Icon, iconColor, title, description, testId, empha
   </Link>
 );
 
+// Project Card with management options
+const ProjectCard = ({ building, onDelete, onRename, onOpen }) => {
+  const getScoreColor = (score) => {
+    if (score >= 70) return 'text-green-500';
+    if (score >= 50) return 'text-primary';
+    if (score >= 30) return 'text-yellow-500';
+    return 'text-red-500';
+  };
+
+  const getEpcColor = (rating) => {
+    const colors = {
+      'A+': 'bg-green-600', 'A': 'bg-green-500', 'B': 'bg-lime-500',
+      'C': 'bg-yellow-500', 'D': 'bg-orange-400', 'E': 'bg-orange-500',
+      'F': 'bg-red-400', 'G': 'bg-red-500'
+    };
+    return colors[rating] || 'bg-gray-500';
+  };
+
+  return (
+    <Card className="bg-card border-border hover:border-primary/50 transition-colors group">
+      <CardContent className="p-5">
+        <div className="flex items-start justify-between">
+          <div className="flex-1 cursor-pointer" onClick={() => onOpen(building.building_id)}>
+            <div className="flex items-center gap-2 mb-1">
+              <h3 className="font-semibold group-hover:text-primary transition-colors truncate">
+                {building.input_data?.name || 'Unnamed Building'}
+              </h3>
+              {building.analysis_results?.epc_rating && (
+                <span className={`text-xs px-1.5 py-0.5 rounded text-white ${getEpcColor(building.analysis_results.epc_rating)}`}>
+                  {building.analysis_results.epc_rating}
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground truncate">
+              {building.input_data?.city || building.input_data?.address || building.input_data?.building_type || 'No location'}
+            </p>
+            {building.analysis_results && (
+              <div className="mt-3 flex items-center gap-4 text-xs">
+                <span className="text-muted-foreground">
+                  Score: <span className={`font-medium ${getScoreColor(building.analysis_results.building_health_score?.overall)}`}>
+                    {building.analysis_results.building_health_score?.overall?.toFixed(0) || '-'}
+                  </span>
+                </span>
+                <span className="text-muted-foreground">
+                  U-value: <span className="font-mono">{building.analysis_results.u_values?.wall?.toFixed(2) || '-'}</span>
+                </span>
+              </div>
+            )}
+          </div>
+          
+          {/* Project Actions Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8">
+                <MoreVertical className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => onOpen(building.building_id)}>
+                <Building2 className="w-4 h-4 mr-2" />
+                Open Project
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onRename(building)}>
+                <Pencil className="w-4 h-4 mr-2" />
+                Rename
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem 
+                className="text-destructive focus:text-destructive"
+                onClick={() => onDelete(building.building_id)}
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete Project
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const Dashboard = () => {
   const { user, token, logout } = useAuth();
   const navigate = useNavigate();
@@ -273,7 +410,12 @@ const Dashboard = () => {
   const [workflowStep, setWorkflowStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState(0);
   const [activeBuilding, setActiveBuilding] = useState(null);
-  const [performanceScore, setPerformanceScore] = useState(0);
+  
+  // Rename dialog state
+  const [renameDialog, setRenameDialog] = useState(false);
+  const [renameBuilding, setRenameBuilding] = useState(null);
+  const [newName, setNewName] = useState('');
+  const [renaming, setRenaming] = useState(false);
 
   useEffect(() => {
     fetchBuildings();
@@ -303,7 +445,6 @@ const Dashboard = () => {
         
         setCompletedSteps(completed);
         setWorkflowStep(current);
-        setPerformanceScore(latest.analysis_results?.overall_score || 0);
       }
     } catch (error) {
       console.error('Error fetching buildings:', error);
@@ -311,41 +452,58 @@ const Dashboard = () => {
     setLoading(false);
   };
 
-  const handleDelete = async (buildingId, e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!window.confirm('Delete this building project?')) return;
+  const handleDelete = async (buildingId) => {
+    if (!window.confirm('Are you sure you want to delete this project? This action cannot be undone.')) return;
     
     try {
       await axios.delete(`${API}/buildings/${buildingId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      toast.success('Building deleted');
+      toast.success('Project deleted successfully');
       fetchBuildings();
     } catch (error) {
-      toast.error('Failed to delete building');
+      toast.error('Failed to delete project');
     }
+  };
+
+  const handleOpenRename = (building) => {
+    setRenameBuilding(building);
+    setNewName(building.input_data?.name || '');
+    setRenameDialog(true);
+  };
+
+  const handleRename = async () => {
+    if (!newName.trim()) {
+      toast.error('Please enter a project name');
+      return;
+    }
+    
+    setRenaming(true);
+    try {
+      await axios.patch(`${API}/buildings/${renameBuilding.building_id}`, {
+        input_data: {
+          ...renameBuilding.input_data,
+          name: newName.trim()
+        }
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Project renamed successfully');
+      setRenameDialog(false);
+      fetchBuildings();
+    } catch (error) {
+      toast.error('Failed to rename project');
+    }
+    setRenaming(false);
+  };
+
+  const handleOpenProject = (buildingId) => {
+    navigate(`/building/${buildingId}`);
   };
 
   const handleLogout = async () => {
     await logout();
     navigate('/');
-  };
-
-  const getScoreColor = (score) => {
-    if (score >= 70) return 'text-green-500';
-    if (score >= 50) return 'text-primary';
-    if (score >= 30) return 'text-yellow-500';
-    return 'text-red-500';
-  };
-
-  const getEpcColor = (rating) => {
-    const colors = {
-      'A+': 'bg-green-600', 'A': 'bg-green-500', 'B': 'bg-lime-500',
-      'C': 'bg-yellow-500', 'D': 'bg-orange-400', 'E': 'bg-orange-500',
-      'F': 'bg-red-400', 'G': 'bg-red-500'
-    };
-    return colors[rating] || 'bg-gray-500';
   };
 
   const startNewAnalysis = () => {
@@ -358,7 +516,7 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
+      {/* Navigation - Simplified */}
       <nav className="border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link to="/dashboard" className="flex items-center gap-2">
@@ -366,61 +524,9 @@ const Dashboard = () => {
             <span className="font-semibold text-lg tracking-tight" style={{ fontFamily: 'Barlow Condensed' }}>
               RETROFITIQ
             </span>
+            <span className="text-[10px] px-1.5 py-0.5 bg-primary/20 text-primary rounded ml-1">MVP</span>
           </Link>
           <div className="flex items-center gap-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-2">
-                  <MoreHorizontal className="w-4 h-4" />
-                  <span className="hidden sm:inline">More Tools</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuItem asChild>
-                  <Link to="/digital-twin" className="flex items-center gap-2 cursor-pointer">
-                    <Box className="w-4 h-4 text-blue-500" /> Digital Twin
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/embodied-carbon" className="flex items-center gap-2 cursor-pointer">
-                    <Leaf className="w-4 h-4 text-green-500" /> Embodied Carbon
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/global-location" className="flex items-center gap-2 cursor-pointer">
-                    <Globe className="w-4 h-4 text-sky-500" /> Global Location
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/optimizer" className="flex items-center gap-2 cursor-pointer">
-                    <Zap className="w-4 h-4 text-orange-500" /> Retrofit Optimizer
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/retrofit-roadmap" className="flex items-center gap-2 cursor-pointer">
-                    <Map className="w-4 h-4 text-teal-500" /> Retrofit Roadmap
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/ventilation" className="flex items-center gap-2 cursor-pointer">
-                    <Wind className="w-4 h-4 text-cyan-500" /> Ventilation Advisor
-                  </Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            
-            <Link to="/compare">
-              <Button variant="ghost" size="sm" className="gap-2" data-testid="compare-btn">
-                <GitCompare className="w-4 h-4" />
-                <span className="hidden sm:inline">Compare</span>
-              </Button>
-            </Link>
-            <Link to="/materials">
-              <Button variant="ghost" size="sm" className="gap-2" data-testid="materials-btn">
-                <Database className="w-4 h-4" />
-                <span className="hidden sm:inline">Materials</span>
-              </Button>
-            </Link>
             <span className="text-sm text-muted-foreground hidden lg:block border-l pl-4 ml-2">
               {user?.name || user?.email}
             </span>
@@ -436,9 +542,9 @@ const Dashboard = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-3xl font-bold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
-              Retrofit Intelligence Dashboard
+              Retrofit Analysis Dashboard
             </h1>
-            <p className="text-muted-foreground">Complete building retrofit workflow system</p>
+            <p className="text-muted-foreground">Complete building retrofit workflow</p>
           </div>
           <Button 
             onClick={startNewAnalysis}
@@ -456,13 +562,13 @@ const Dashboard = () => {
         <WorkflowProgressBar 
           currentStep={workflowStep} 
           completedSteps={completedSteps}
-          buildingId={activeBuilding?.id}
+          buildingId={activeBuilding?.building_id}
           onNavigate={handleWorkflowNavigate}
         />
 
-        {/* Performance Score + Insights Row */}
+        {/* Performance Score + Insights Row - DYNAMIC VALUES */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
-          <BuildingPerformanceScore score={performanceScore} trend={activeBuilding?.score_improvement} />
+          <BuildingPerformanceScore building={activeBuilding} />
           <div className="lg:col-span-2">
             <ReportInsightPreview building={activeBuilding} />
           </div>
@@ -477,7 +583,7 @@ const Dashboard = () => {
                   <Building2 className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold font-mono-data">{buildings.length}</p>
+                  <p className="text-2xl font-bold font-mono">{buildings.length}</p>
                   <p className="text-xs text-muted-foreground uppercase">Projects</p>
                 </div>
               </div>
@@ -490,7 +596,7 @@ const Dashboard = () => {
                   <Activity className="w-5 h-5 text-green-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold font-mono-data">
+                  <p className="text-2xl font-bold font-mono">
                     {buildings.filter(b => b.analysis_results).length}
                   </p>
                   <p className="text-xs text-muted-foreground uppercase">Analyzed</p>
@@ -505,7 +611,7 @@ const Dashboard = () => {
                   <Thermometer className="w-5 h-5 text-yellow-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold font-mono-data">
+                  <p className="text-2xl font-bold font-mono">
                     {buildings.filter(b => b.retrofit_analysis?.length > 0).length}
                   </p>
                   <p className="text-xs text-muted-foreground uppercase">Retrofit Ready</p>
@@ -520,7 +626,7 @@ const Dashboard = () => {
                   <FileText className="w-5 h-5 text-blue-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold font-mono-data">
+                  <p className="text-2xl font-bold font-mono">
                     {buildings.reduce((acc, b) => acc + (b.analysis_results ? 1 : 0), 0)}
                   </p>
                   <p className="text-xs text-muted-foreground uppercase">Reports</p>
@@ -530,212 +636,70 @@ const Dashboard = () => {
           </Card>
         </div>
 
-        {/* SECTION 1: Core Retrofit Workflow - EMPHASIZED */}
+        {/* CORE RETROFIT WORKFLOW - Only 6 main modules */}
         <div className="mb-8 p-6 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 rounded-xl border border-primary/20">
           <div className="flex items-center gap-2 mb-2">
             <div className="w-1.5 h-6 bg-primary rounded-full"></div>
             <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
-              Core Retrofit Workflow
+              Retrofit Workflow
             </h2>
-            <span className="ml-2 px-2 py-0.5 bg-primary/20 text-primary text-xs font-medium rounded">
-              START HERE
-            </span>
           </div>
           <p className="text-sm text-muted-foreground mb-4 ml-4">
-            Follow these steps for a complete retrofit analysis: Building Data → Thermal Bridges → Risks → Scenarios → Work Plan → Report
+            Complete these steps for a professional retrofit analysis
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <ToolCard to="/quick-diagnostic" icon={Activity} iconColor="bg-amber-500/10 text-amber-500" 
-              title="Quick Diagnostic" description="Instant building assessment" testId="quick-diagnostic-link" emphasized />
-            <ToolCard to="/thermal-bridge-analysis" icon={Layers} iconColor="bg-red-500/10 text-red-500" 
-              title="Thermal Bridge Analysis" description="Junction psi-value analysis" testId="thermal-bridge-link" emphasized />
-            <ToolCard to="/risk-assessment" icon={Shield} iconColor="bg-orange-500/10 text-orange-500" 
-              title="Risk Assessment" description="Building failure prediction" testId="risk-assessment-link" emphasized />
-            <ToolCard to="/performance-pathways" icon={TrendingUp} iconColor="bg-green-500/10 text-green-500" 
-              title="Performance Pathways" description="Standard to EnerPHit targets" testId="performance-pathways-link" emphasized />
-            <ToolCard to="/cost-optimisation" icon={Calculator} iconColor="bg-emerald-500/10 text-emerald-500" 
-              title="Cost Optimisation" description="Investment & payback analysis" testId="cost-optimisation-link" emphasized />
-            <ToolCard to="/scenario-comparison" icon={GitCompare} iconColor="bg-purple-500/10 text-purple-500" 
-              title="Scenario Comparison" description="Compare retrofit strategies" testId="scenario-comparison-link" emphasized />
-            <ToolCard to="/retrofit-work-plan" icon={Wrench} iconColor="bg-teal-500/10 text-teal-500" 
-              title="Retrofit Work Plan" description="Contractor implementation guide" testId="work-plan-link" emphasized />
-            <ToolCard to="/client-report" icon={FileOutput} iconColor="bg-indigo-500/10 text-indigo-500" 
-              title="Client Report" description="Professional PDF reports" testId="client-report-link" emphasized />
+            <ToolCard 
+              to="/building/new" 
+              icon={Building2} 
+              iconColor="bg-blue-500/10 text-blue-500" 
+              title="1. Building Input" 
+              description="Enter building data & thermal images" 
+              testId="building-input-link" 
+            />
+            <ToolCard 
+              to="/thermal-bridge-analysis" 
+              icon={Layers} 
+              iconColor="bg-red-500/10 text-red-500" 
+              title="2. Thermal Bridge Analysis" 
+              description="Junction psi-value analysis" 
+              testId="thermal-bridge-link" 
+            />
+            <ToolCard 
+              to="/risk-assessment" 
+              icon={Shield} 
+              iconColor="bg-orange-500/10 text-orange-500" 
+              title="3. Risk Assessment" 
+              description="Condensation & mould risk" 
+              testId="risk-assessment-link" 
+            />
+            <ToolCard 
+              to="/scenario-comparison" 
+              icon={GitCompare} 
+              iconColor="bg-purple-500/10 text-purple-500" 
+              title="4. Retrofit Scenarios" 
+              description="Compare retrofit strategies" 
+              testId="scenario-comparison-link" 
+            />
+            <ToolCard 
+              to="/retrofit-work-plan" 
+              icon={Wrench} 
+              iconColor="bg-teal-500/10 text-teal-500" 
+              title="5. Work Plan" 
+              description="Sequenced implementation guide" 
+              testId="work-plan-link" 
+            />
+            <ToolCard 
+              to="/client-report" 
+              icon={FileOutput} 
+              iconColor="bg-indigo-500/10 text-indigo-500" 
+              title="6. Client Report" 
+              description="Generate professional PDF" 
+              testId="client-report-link" 
+            />
           </div>
         </div>
 
-        {/* SECTION 2: Advanced Analysis */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-6 bg-blue-500 rounded-full"></div>
-            <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
-              Advanced Analysis
-            </h2>
-          </div>
-          <p className="text-sm text-muted-foreground mb-4">
-            Detailed technical analysis tools for in-depth building assessments
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-            <ToolCard to="/wall-assembly" icon={Building2} iconColor="bg-blue-500/10 text-blue-500" 
-              title="Wall Assembly" description="Layer-by-layer U-value" testId="wall-assembly-link" />
-            <ToolCard to="/glaser-analysis" icon={Droplets} iconColor="bg-cyan-500/10 text-cyan-500" 
-              title="Glaser Analysis" description="Condensation risk" testId="glaser-analysis-link" />
-            <ToolCard to="/moisture" icon={Droplets} iconColor="bg-teal-500/10 text-teal-500" 
-              title="Moisture Simulation" description="Dynamic hygrothermal" testId="moisture-link" />
-            <ToolCard to="/comfort" icon={Heart} iconColor="bg-rose-500/10 text-rose-500" 
-              title="Comfort Simulator" description="Health & comfort impact" testId="comfort-link" />
-            <ToolCard to="/cost-intelligence" icon={Calculator} iconColor="bg-emerald-500/10 text-emerald-500" 
-              title="Cost Intelligence" description="Retrofit cost estimates" testId="cost-intelligence-link" />
-            <ToolCard to="/construction-details" icon={Settings} iconColor="bg-slate-500/10 text-slate-500" 
-              title="Construction Details" description="Thermal bridge solutions" testId="construction-details-link" />
-          </div>
-        </div>
-
-        {/* SECTION 3: Field Inspection Tools - REORDERED */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-6 bg-orange-500 rounded-full"></div>
-            <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
-              Field Inspection Tools
-            </h2>
-          </div>
-          <p className="text-sm text-muted-foreground mb-4">
-            On-site diagnostic and survey tools: Survey → Analysis → Calibration
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <ToolCard to="/on-site-survey" icon={ClipboardList} iconColor="bg-orange-500/10 text-orange-500" 
-              title="On-Site Survey" description="Mobile inspection tool" testId="on-site-survey-link" />
-            <ToolCard to="/thermal-defect-mapping" icon={Camera} iconColor="bg-red-500/10 text-red-500" 
-              title="Thermal Defect Mapping" description="Thermal image analysis" testId="thermal-defect-mapping-link" />
-            <ToolCard to="/thermal-analysis" icon={Thermometer} iconColor="bg-pink-500/10 text-pink-500" 
-              title="Thermal Analysis" description="FLIR image analysis" testId="thermal-analysis-link" />
-            <ToolCard to="/calibration" icon={Target} iconColor="bg-indigo-500/10 text-indigo-500" 
-              title="Calibration Engine" description="Real measurement calibration" testId="calibration-link" />
-          </div>
-        </div>
-
-        {/* SECTION 4: Contractor & Priority Tools */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-6 bg-purple-500 rounded-full"></div>
-            <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
-              Contractor & Priority Tools
-            </h2>
-          </div>
-          <p className="text-sm text-muted-foreground mb-4">
-            Generate work packages and prioritize retrofit measures
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-            <ToolCard to="/work-package-generator" icon={Package} iconColor="bg-purple-500/10 text-purple-500" 
-              title="Work Package Generator" description="Contractor-ready outputs" testId="work-package-link" />
-            <ToolCard to="/retrofit-priority" icon={Award} iconColor="bg-yellow-500/10 text-yellow-500" 
-              title="Priority Scoring" description="Cost-benefit ranking" testId="priority-scoring-link" />
-            <ToolCard to="/retrofit-sequencing" icon={ListOrdered} iconColor="bg-indigo-500/10 text-indigo-500" 
-              title="Sequencing Engine" description="Safe work order planning" testId="sequencing-link" />
-            <ToolCard to="/retrofit-intelligence" icon={Database} iconColor="bg-cyan-500/10 text-cyan-500" 
-              title="Intelligence Database" description="Pattern-based insights" testId="intelligence-link" />
-            <ToolCard to="/contractor-estimate" icon={Package} iconColor="bg-orange-500/10 text-orange-500" 
-              title="Contractor Estimate" description="Real UK materials & costs" testId="contractor-estimate-link" />
-          </div>
-        </div>
-
-        {/* SECTION 5: Funding & Marketplace */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-6 bg-green-500 rounded-full"></div>
-            <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
-              Funding & Marketplace
-            </h2>
-          </div>
-          <p className="text-sm text-muted-foreground mb-4">
-            Find funding opportunities and professional retrofit products
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-            <ToolCard to="/grants" icon={DollarSign} iconColor="bg-green-500/10 text-green-500" 
-              title="Grant Checker" description="Find available funding" testId="grants-link" />
-            <ToolCard to="/solutions" icon={ShoppingBag} iconColor="bg-violet-500/10 text-violet-500" 
-              title="Solutions Marketplace" description="Professional products" testId="solutions-link" />
-          </div>
-        </div>
-
-        {/* Digital Twin Summary */}
-        {buildings.length > 0 && (
-          <div className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-1 h-6 bg-indigo-500 rounded-full"></div>
-              <h2 className="text-lg font-semibold uppercase tracking-wide" style={{ fontFamily: 'Barlow Condensed' }}>
-                Digital Twin Status
-              </h2>
-            </div>
-            <p className="text-sm text-muted-foreground mb-4">
-              Calibration quality of your building models
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {buildings.slice(0, 8).map((building) => {
-                const inputData = building.input_data || {};
-                const calibration = building.calibration || {};
-                const hasBlowerDoor = inputData.airtightness_ach50 > 0 || inputData.blower_door_measured;
-                const hasThermalImaging = inputData.has_thermal_imaging;
-                const hasHeatFlux = inputData.heat_flux_u_value > 0;
-                const hasSiteInspection = inputData.has_site_inspection;
-                const analysisMode = inputData.analysis_mode || 'estimated';
-                
-                // Calculate confidence level based on available data
-                let confidence = 45;
-                let measurementCount = 0;
-                if (hasBlowerDoor) { confidence += 20; measurementCount++; }
-                if (hasThermalImaging) { confidence += 10; measurementCount++; }
-                if (hasHeatFlux) { confidence += 15; measurementCount++; }
-                if (hasSiteInspection) { confidence += 5; measurementCount++; }
-                confidence = Math.min(confidence, 95);
-                
-                const isCalibrated = analysisMode === 'measurement_based' || measurementCount > 0;
-                const confidenceColor = confidence >= 75 ? 'text-emerald-500' : confidence >= 55 ? 'text-amber-500' : 'text-red-500';
-                const statusColor = isCalibrated ? 'bg-emerald-500' : 'bg-amber-500';
-                
-                return (
-                  <Card key={building.building_id} className="bg-card border-border hover:border-primary/30 transition-colors">
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-sm truncate">{building.input_data?.name || 'Unnamed'}</h4>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className={`w-2 h-2 rounded-full ${statusColor}`}></span>
-                            <span className="text-xs text-muted-foreground">
-                              {isCalibrated ? 'Calibrated' : 'Estimated'}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className={`text-lg font-bold ${confidenceColor}`}>{confidence}%</div>
-                          <div className="text-[10px] text-muted-foreground">confidence</div>
-                        </div>
-                      </div>
-                      
-                      {/* Measurement indicators */}
-                      <div className="flex items-center gap-1 flex-wrap">
-                        <div className={`px-1.5 py-0.5 rounded text-[10px] ${hasBlowerDoor ? 'bg-emerald-500/20 text-emerald-500' : 'bg-muted text-muted-foreground'}`}>
-                          Blower Door
-                        </div>
-                        <div className={`px-1.5 py-0.5 rounded text-[10px] ${hasThermalImaging ? 'bg-emerald-500/20 text-emerald-500' : 'bg-muted text-muted-foreground'}`}>
-                          Thermal
-                        </div>
-                        <div className={`px-1.5 py-0.5 rounded text-[10px] ${hasHeatFlux ? 'bg-emerald-500/20 text-emerald-500' : 'bg-muted text-muted-foreground'}`}>
-                          Heat Flux
-                        </div>
-                        <div className={`px-1.5 py-0.5 rounded text-[10px] ${hasSiteInspection ? 'bg-emerald-500/20 text-emerald-500' : 'bg-muted text-muted-foreground'}`}>
-                          Inspected
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Buildings List */}
+        {/* Recent Projects with management */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -744,11 +708,9 @@ const Dashboard = () => {
                 Recent Projects
               </h2>
             </div>
-            <Link to="/building/new">
-              <Button variant="outline" size="sm" className="gap-2">
-                <Plus className="w-4 h-4" /> New Building
-              </Button>
-            </Link>
+            <Button variant="outline" size="sm" className="gap-2" onClick={startNewAnalysis}>
+              <Plus className="w-4 h-4" /> New Project
+            </Button>
           </div>
 
           {loading ? (
@@ -764,53 +726,21 @@ const Dashboard = () => {
             </div>
           ) : buildings.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {buildings.slice(0, 6).map((building) => (
-                <Link key={building.building_id} to={`/building/${building.building_id}`} data-testid={`building-card-${building.building_id}`}>
-                  <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
-                    <CardContent className="p-5">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-semibold group-hover:text-primary transition-colors truncate">
-                              {building.input_data?.name || 'Unnamed Building'}
-                            </h3>
-                            {building.analysis_results?.epc_rating && (
-                              <span className={`text-xs px-1.5 py-0.5 rounded text-white ${getEpcColor(building.analysis_results.epc_rating)}`}>
-                                {building.analysis_results.epc_rating}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-sm text-muted-foreground truncate">
-                            {building.input_data?.address || building.input_data?.building_type || 'No address'}
-                          </p>
-                          {building.analysis_results && (
-                            <div className="mt-3 flex items-center gap-4 text-xs">
-                              <span className="text-muted-foreground">
-                                Score: <span className={`font-medium ${getScoreColor(building.analysis_results.building_health_score?.overall)}`}>
-                                  {building.analysis_results.building_health_score?.overall?.toFixed(0)}
-                                </span>
-                              </span>
-                              <span className="text-muted-foreground">
-                                U-value: <span className="font-mono-data">{building.analysis_results.u_values?.wall?.toFixed(2)}</span>
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                        <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={(e) => handleDelete(building.building_id, e)}>
-                          <Trash2 className="w-4 h-4 text-muted-foreground hover:text-destructive" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
+              {buildings.map((building) => (
+                <ProjectCard
+                  key={building.building_id}
+                  building={building}
+                  onDelete={handleDelete}
+                  onRename={handleOpenRename}
+                  onOpen={handleOpenProject}
+                />
               ))}
             </div>
           ) : (
             <Card className="bg-card border-border border-dashed">
               <CardContent className="p-8 text-center">
                 <Building2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="font-semibold mb-2">No Buildings Yet</h3>
+                <h3 className="font-semibold mb-2">No Projects Yet</h3>
                 <p className="text-sm text-muted-foreground mb-4">
                   Start your first retrofit analysis by adding a building
                 </p>
@@ -822,6 +752,32 @@ const Dashboard = () => {
           )}
         </div>
       </div>
+
+      {/* Rename Dialog */}
+      <Dialog open={renameDialog} onOpenChange={setRenameDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename Project</DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <Input
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="Enter project name..."
+              autoFocus
+              onKeyDown={(e) => e.key === 'Enter' && handleRename()}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRenameDialog(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleRename} disabled={renaming}>
+              {renaming ? 'Saving...' : 'Save'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
