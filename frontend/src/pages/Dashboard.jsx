@@ -694,11 +694,11 @@ const Dashboard = () => {
                 const statusColor = isCalibrated ? 'bg-emerald-500' : 'bg-amber-500';
                 
                 return (
-                  <Card key={building.id} className="bg-card border-border hover:border-primary/30 transition-colors">
+                  <Card key={building.building_id} className="bg-card border-border hover:border-primary/30 transition-colors">
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-sm truncate">{building.name || 'Unnamed'}</h4>
+                          <h4 className="font-medium text-sm truncate">{building.input_data?.name || 'Unnamed'}</h4>
                           <div className="flex items-center gap-2 mt-1">
                             <span className={`w-2 h-2 rounded-full ${statusColor}`}></span>
                             <span className="text-xs text-muted-foreground">
