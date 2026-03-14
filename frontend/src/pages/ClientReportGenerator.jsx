@@ -690,6 +690,36 @@ const ClientReportGenerator = () => {
             </Card>
           </div>
         </div>
+        
+        {/* Bottom Navigation */}
+        <div className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border py-4 px-6">
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <Link to="/retrofit-work-plan">
+              <Button variant="outline" data-testid="nav-back-workplan">
+                <ArrowLeft className="w-4 h-4 mr-2" /> Back: Work Plan
+              </Button>
+            </Link>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Step 6 of 6</span>
+              <div className="flex gap-1">
+                {[1,2,3,4,5,6].map(step => (
+                  <div 
+                    key={step} 
+                    className={`w-2 h-2 rounded-full bg-primary`}
+                  />
+                ))}
+              </div>
+            </div>
+            <Link to="/dashboard">
+              <Button data-testid="nav-finish-dashboard">
+                <CheckCircle className="w-4 h-4 mr-2" /> Complete & Return to Dashboard
+              </Button>
+            </Link>
+          </div>
+        </div>
+        
+        {/* Spacer for fixed bottom nav */}
+        <div className="h-20"></div>
       </main>
     </div>
   );
