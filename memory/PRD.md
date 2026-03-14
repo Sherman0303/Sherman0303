@@ -117,33 +117,27 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 
 ## UPCOMING FEATURES
 
-### Priority 1: Measured-Performance Calibration Engine
-- Recalibrate model using blower door, thermal camera, moisture data
-- Adjust infiltration, heat loss, thermal bridges, condensation risks
-- Create calibrated "digital twin" model
-- API: `POST /api/calibration/recalibrate-model`
-
-### Priority 2: Retrofit Sequencing & Buildability Engine
-- Safe work order generation
-- Compatibility checks between measures
-- Condensation/moisture risk warnings
-- Installation sequence recommendations
-- Example: Air sealing → Windows → Wall insulation → Roof → MVHR → Verification
-- API: `POST /api/sequencing/generate-sequence`
-
-### Priority 3: Retrofit Intelligence Database
+### Priority 1: Retrofit Intelligence Database
 - Store anonymized building/retrofit data automatically
 - Technical data only (archetype, climate, measures, costs, outcomes)
 - Pattern recognition for similar buildings
 - Recommendations based on real retrofit outcomes
 - APIs: `POST /api/intelligence/record`, `GET /api/intelligence/patterns`
 
-### Priority 4: Site Inspection Mode
+### Priority 2: Retrofit Simulation & Cost Optimisation Engine (NEW)
+- Simulate multiple retrofit scenarios
+- Estimate investment cost for each option
+- Calculate expected energy savings
+- Estimate payback period
+- Compare retrofit pathways based on cost-benefit
+- Goal: Guide decisions, not just perform calculations
+
+### Priority 3: Site Inspection Mode
 - Mobile-friendly inspection checklist
 - Photo upload for defects/thermal bridges
 - Cloud storage for images
 
-### Priority 5: Integration Improvements
+### Priority 4: Integration Improvements
 - Connect Performance Pathways to Work Package Generator
 - Link archetype estimates to all analysis modules
 - Enhanced PDF report with pathway comparison
@@ -151,6 +145,26 @@ Transform RetrofitIQ into a **complete retrofit intelligence workflow system** t
 ---
 
 ## RECENTLY COMPLETED (Dec 2025)
+
+### Phase E.2: Measured-Performance Calibration Engine ✅
+- Full calibration using blower door, thermal observations, measured U-values
+- Adjusts infiltration, heat loss, and calculates condensation risks
+- Creates calibrated "digital twin" model with confidence scoring
+- APIs:
+  - `POST /api/calibration/calibrate-model`
+  - `GET /api/calibration/observation-options`
+  - `GET /api/calibration/construction-periods`
+- Frontend page: `/calibration`
+
+### Phase E.3: Retrofit Sequencing & Buildability Engine ✅
+- Safe work order generation based on building physics principles
+- Multi-phase work sequence with duration estimates
+- Critical warnings for moisture risks
+- Compatibility checks between measures
+- Dependencies and "must complete before" constraints
+- API: `POST /api/ai-strategy/sequence`
+- Frontend page: `/retrofit-sequencing`
+- Example sequence: Survey → Structural → External Works → Windows → Internal Insulation → Airtightness → Ventilation → Heating → Finishes → Commissioning
 
 ### Phase D.7: Building Archetype Integration ✅
 - Connected archetype engine to Building Input form
