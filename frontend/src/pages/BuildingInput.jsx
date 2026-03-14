@@ -928,8 +928,8 @@ const BuildingInput = () => {
                         console.log('Address selected:', addressData);
                         
                         // Map country code to our country list
-                        let countryCode = addressData.countryCode || 'GB';
-                        let countryName = addressData.country || 'United Kingdom';
+                        let countryCode = addressData.countryCode || '';
+                        let countryName = addressData.country || '';
                         
                         // Normalize country code for UK
                         if (countryCode === 'GB' || countryName === 'United Kingdom') {
@@ -944,8 +944,8 @@ const BuildingInput = () => {
                           ...prev,
                           address: addressData.address || addressData.streetAddress || prev.address,
                           name: prev.name || addressData.streetAddress || addressData.address?.split(',')[0] || addressData.postcode || '',
-                          country: countryCode,
-                          country_code: countryCode,
+                          country: countryCode || prev.country,
+                          country_code: countryCode || prev.country_code,
                           city: newCity,
                           postcode: addressData.postcode || prev.postcode,
                           latitude: addressData.coordinates?.latitude || prev.latitude,
@@ -974,9 +974,14 @@ const BuildingInput = () => {
                             });
                             
                             if (climateResponse.data) {
-                              setClimateData(climateResponse.data);
+                              // Override city/country with what we know from the address
+                              setClimateData({
+                                ...climateResponse.data,
+                                city: newCity || climateResponse.data.city,
+                                country: countryName || climateResponse.data.country
+                              });
                               toast.success(
-                                `Location set: ${addressData.postcode || newCity}, ${countryName}`,
+                                `Location set: ${newCity || addressData.postcode}, ${countryName}`,
                                 { description: `Climate data loaded (${climateResponse.data.heating_degree_days} HDD)` }
                               );
                             }
@@ -991,28 +996,25 @@ const BuildingInput = () => {
                                 });
                                 if (fallbackResponse.data) {
                                   setClimateData(fallbackResponse.data);
-                                  toast.success(`Location set: ${addressData.postcode || newCity}`);
+                                  toast.success(`Location set: ${newCity}, ${countryName}`);
                                 }
                               } catch (e) {
-                                // Try with "London" as default for UK
-                                if (countryCode === 'GB') {
-                                  try {
-                                    const londonResponse = await axios.get(`${API}/climate/data`, {
-                                      params: { country: 'GB', city: 'London' }
-                                    });
-                                    if (londonResponse.data) {
-                                      setClimateData({
-                                        ...londonResponse.data,
-                                        city: newCity || addressData.postcode || 'UK Location'
-                                      });
-                                      toast.success(`Location set: ${addressData.postcode || newCity}`, {
-                                        description: 'Using UK climate baseline'
-                                      });
-                                    }
-                                  } catch (e2) {
-                                    console.error('Climate data fetch failed:', e2);
-                                  }
-                                }
+                                // Use generic fallback with coordinates
+                                setClimateData({
+                                  country: countryName,
+                                  city: newCity,
+                                  latitude: addressData.coordinates.latitude,
+                                  longitude: addressData.coordinates.longitude,
+                                  heating_degree_days: 2500,
+                                  cooling_degree_days: 200,
+                                  avg_temperature: 10,
+                                  avg_humidity: 70,
+                                  solar_radiation: 100,
+                                  wind_speed: 5
+                                });
+                                toast.success(`Location set: ${newCity}, ${countryName}`, {
+                                  description: 'Using estimated climate data'
+                                });
                               }
                             }
                           }
