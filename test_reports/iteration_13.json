@@ -1,0 +1,123 @@
+{
+  "summary": "Iteration 13 - Frontend-only testing completed. All 8 requested features verified and working correctly: archetype selection persistence with visual highlight, wall preset selection persistence with amber highlight, Blower Door Test section with ACH50/Date/Notes fields, Heat Flux Measurement toggle showing/hiding input fields, thermal image upload area with drag & drop, Save & Analyse button enabling with minimum data, workflow tab navigation, and Retrofit Priority Analysis page generating results.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_13.json"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Archetype selection correctly persists with bg-primary class for visual highlight and badge in header",
+    "Wall preset selection correctly persists with amber highlight and loads correct layer data (External Render 20mm, Solid Brick 215mm 0.77 W/mK, Lime Plaster 15mm 0.8 W/mK)",
+    "Blower Door Test section properly implemented with ACH50 Value, Test Date, and Notes fields",
+    "Heat Flux Measurement toggle correctly shows/hides input fields (Measured U-value, Location, Notes)",
+    "Thermal image upload area has proper drag & drop functionality with data-testid attribute",
+    "Save & Analyse button correctly enables when canAnalyze condition is met (name + year_built + floor_area)",
+    "All 5 workflow tabs (Basic Info, Geometry, Construction, Windows, Systems) are navigable",
+    "Retrofit Priority Analysis page generates heat loss breakdown and recommendations"
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "N/A (frontend-only testing)",
+    "frontend": "100% (8/8 features verified)"
+  },
+  "test_credentials": "test@retrofitiq.com / Test123!",
+  "seed_data_creation": "None required",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All iteration 13 features verified: 1) Archetype selection (Victorian Solid Wall) persists with blue bg-primary highlight and badge showing 'VICTORIAN SOLID WALL HOUSE', 2) Wall preset selection (Solid Brick Wall 225mm) persists with amber highlight and loads correct layers, 3) Blower Door Test section in Systems tab with ACH50 Value, Test Date, Notes fields and 'Measured' badge when value entered, 4) Heat Flux Measurement toggle shows/hides Measured U-value, Location, Notes inputs, 5) Thermal image upload area accepts drag & drop with proper data-testid, 6) Save & Analyse button enables when building name is filled (year_built and floor_area have defaults), 7) All 5 workflow tabs navigable, 8) Retrofit Priority Analysis page at /retrofit-priority-analysis generates heat loss breakdown pie chart and 6 recommendations.",
+  "features_tested": {
+    "Archetype Selection Persistence": {
+      "status": "PASS",
+      "details": [
+        "Victorian Solid Wall House button shows bg-primary class when selected",
+        "Badge 'VICTORIAN SOLID WALL HOUSE' appears in Quick Start header",
+        "Selection changes correctly when clicking different archetype",
+        "Toast notification 'Building parameters estimated from archetype data' appears"
+      ]
+    },
+    "Wall Preset Selection Persistence": {
+      "status": "PASS",
+      "details": [
+        "Solid Brick Wall (225mm) button shows amber highlight when selected",
+        "Badge 'SOLID BRICK WALL (225MM)' appears in Wall Construction Presets header",
+        "Wall layers correctly populated: External Render (20mm, 1 W/mK), Solid Brick (215mm, 0.77 W/mK), Lime Plaster (15mm, 0.8 W/mK)",
+        "Toast notification 'Applied Solid Brick Wall (225mm) wall construction' appears"
+      ]
+    },
+    "Blower Door Test Section": {
+      "status": "PASS",
+      "details": [
+        "Section exists in Systems tab under 'Site Measurements & Thermal Imaging'",
+        "ACH50 Value input with data-testid='blower-door-ach50'",
+        "Test Date input with data-testid='blower-door-date'",
+        "Notes input with data-testid='blower-door-notes'",
+        "'Measured' badge appears when ACH50 value is entered",
+        "Typical values hint: '10-15 (old), 5-10 (modern), <3 (new build)'"
+      ]
+    },
+    "Heat Flux Measurement Toggle": {
+      "status": "PASS",
+      "details": [
+        "Toggle checkbox with data-testid='heat-flux-toggle' exists",
+        "When enabled, shows: Measured U-value input (data-testid='heat-flux-u-value')",
+        "When enabled, shows: Location input (data-testid='heat-flux-location')",
+        "When enabled, shows: Notes input (data-testid='heat-flux-notes')",
+        "Fields hide when toggle is disabled"
+      ]
+    },
+    "Thermal Image Upload Area": {
+      "status": "PASS",
+      "details": [
+        "Upload input with data-testid='thermal-image-upload' exists",
+        "Drag & drop area with dashed border",
+        "Text: 'Upload Thermal Images'",
+        "Text: 'Drag & drop or click to select FLIR/thermal camera images'",
+        "Accepts multiple image files"
+      ]
+    },
+    "Save & Analyse Button": {
+      "status": "PASS",
+      "details": [
+        "Button with data-testid='save-building-btn' exists",
+        "Initially disabled when building name is empty",
+        "Enables when building name is filled (year_built and floor_area have defaults)",
+        "canAnalyze validation: formData.name && formData.year_built && formData.total_floor_area_m2 > 0"
+      ]
+    },
+    "Workflow Tab Navigation": {
+      "status": "PASS",
+      "details": [
+        "Basic Info tab navigable",
+        "Geometry tab navigable",
+        "Construction tab navigable",
+        "Windows tab navigable",
+        "Systems tab navigable"
+      ]
+    },
+    "Retrofit Priority Analysis Page": {
+      "status": "PASS",
+      "details": [
+        "Page loads at /retrofit-priority-analysis",
+        "Building Data section with Year Built, Floor Area, Wall Type, U-values, ACH50",
+        "Measured Data (Optional) section with Blower Door ACH50 and Heat Flux U-value",
+        "Run Priority Analysis button triggers analysis",
+        "Heat Loss Breakdown pie chart displays (Walls 47.3%, Windows 11.8%, Roof 7.6%, Floor 12.6%, Infiltration 8.8%, Thermal Bridges 11.9%)",
+        "Total heat loss displayed (7,128 W)",
+        "AI Building Diagnostic Summary section (falls back to rule-based when AI unavailable)",
+        "Retrofit Priority Plan with 6 recommendations ranked by impact"
+      ]
+    }
+  },
+  "notes": {
+    "AI_analysis": "AI Building Diagnostic Summary shows 'Data analysis pending' and 'Manual review required' due to EMERGENT_MODEL_API_KEY unavailability - this is expected behavior with rule-based fallback",
+    "thermal_image_ai": "Thermal image AI analysis uses rule-based fallback when Emergent key unavailable"
+  }
+}
