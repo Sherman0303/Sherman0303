@@ -416,6 +416,40 @@ const BuildingInput = () => {
                     </div>
                   </div>
                   
+                  {/* Postcode field */}
+                  <div className="space-y-2">
+                    <Label>Postcode</Label>
+                    <Input
+                      value={formData.postcode || ''}
+                      onChange={(e) => setFormData({ ...formData, postcode: e.target.value })}
+                      placeholder="e.g., SW1A 1AA"
+                      data-testid="postcode-input"
+                    />
+                  </div>
+                  
+                  {/* Captured Address Details */}
+                  {(formData.latitude && formData.longitude) && (
+                    <div className="p-3 bg-green-500/10 rounded text-sm border border-green-500/20">
+                      <p className="text-xs uppercase text-green-600 mb-2 font-medium">Address Captured</p>
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        {formData.address && (
+                          <div className="col-span-2">
+                            <span className="text-muted-foreground">Full: </span>
+                            <span>{formData.address}</span>
+                          </div>
+                        )}
+                        <div>
+                          <span className="text-muted-foreground">Lat: </span>
+                          <span className="font-mono">{formData.latitude.toFixed(6)}</span>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Lng: </span>
+                          <span className="font-mono">{formData.longitude.toFixed(6)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
                   {/* Currency indicator */}
                   {formData.country && (
                     <div className="p-3 bg-primary/10 rounded text-sm flex items-center justify-between">
