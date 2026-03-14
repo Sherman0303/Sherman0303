@@ -40,6 +40,9 @@ const BuildingInput = () => {
     postcode: '',
     country: '',
     city: '',
+    country_code: '',
+    latitude: null,
+    longitude: null,
     building_type: 'residential',
     year_built: 1970,
     total_floor_area_m2: 150,
@@ -61,12 +64,17 @@ const BuildingInput = () => {
     ],
     airtightness_ach50: null,
     blower_door_measured: false,
+    has_thermal_imaging: false,
+    has_site_inspection: false,
     heat_flux_u_value: null,
     indoor_temp_setpoint: 20,
     ventilation_type: 'natural',
     ventilation_rate: 0.5,
     analysis_mode: 'estimated'
   });
+  
+  // Google Places API Key - will be loaded from environment or provided by user
+  const googleApiKey = process.env.REACT_APP_GOOGLE_PLACES_API_KEY || null;
 
   useEffect(() => {
     fetchCountries();
