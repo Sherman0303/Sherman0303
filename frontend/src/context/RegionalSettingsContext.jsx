@@ -78,7 +78,7 @@ const COUNTRY_CURRENCY_MAP = {
   "Morocco": { code: "MAD", symbol: "د.م.", name: "Moroccan Dirham" },
 };
 
-const DEFAULT_CURRENCY = { code: "EUR", symbol: "€", name: "Euro" };
+const DEFAULT_CURRENCY = { code: "GBP", symbol: "£", name: "British Pound" };
 
 // Countries that use Imperial units
 const IMPERIAL_COUNTRIES = new Set(["United States", "USA", "Liberia", "Myanmar"]);
