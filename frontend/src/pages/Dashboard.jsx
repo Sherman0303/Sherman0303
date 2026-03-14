@@ -250,6 +250,42 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </Link>
+            <Link to="/on-site-survey">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-orange-500/10 rounded-sm">
+                        <ClipboardList className="w-5 h-5 text-orange-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">On-Site Survey</p>
+                        <p className="text-xs text-muted-foreground">Mobile inspection tool</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to="/client-report">
+              <Card className="bg-card border-border hover:border-primary/50 transition-colors cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-indigo-500/10 rounded-sm">
+                        <FileOutput className="w-5 h-5 text-indigo-500" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">Client Report</p>
+                        <p className="text-xs text-muted-foreground">Professional PDF reports</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
           </div>
           {/* P2 Tools Row */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
