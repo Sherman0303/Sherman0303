@@ -332,7 +332,7 @@ class ThermalImageAnalyzer:
                 })
         
         return {
-            "image_dimensions": {"width": width, "height": height},
+            "image_dimensions": {"width": int(width), "height": int(height)},
             "defect_zones": zones,
             "total_zones": len(zones)
         }
