@@ -161,7 +161,7 @@ class ComprehensiveRetrofitPDF(FPDF):
             self.set_fill_color(255, 255, 255)
         for i, val in enumerate(values):
             align = 'L' if i == 0 else 'C'
-            self.cell(widths[i], 7, str(val)[:40], border=1, fill=True, align=align)
+            self.cell(widths[i], 7, sanitize_text(str(val)[:40]), border=1, fill=True, align=align)
         self.ln()
         
     def risk_indicator(self, level: str):
