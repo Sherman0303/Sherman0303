@@ -20,10 +20,14 @@ const BuildingInput = () => {
   const { buildingId } = useParams();
   const { token } = useAuth();
   const navigate = useNavigate();
+  const { setCountry, getCurrencyForCountry, currency, calculateVolume, getDisplayUnits, unitSystem } = useRegionalSettings();
   const [loading, setLoading] = useState(false);
   const [countries, setCountries] = useState([]);
   const [cities, setCities] = useState([]);
   const [climateData, setClimateData] = useState(null);
+  const [ceilingHeight, setCeilingHeight] = useState(2.5);
+  const [numFloors, setNumFloors] = useState(2);
+  const displayUnits = getDisplayUnits();
 
   const [formData, setFormData] = useState({
     name: '',
