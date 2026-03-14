@@ -189,7 +189,7 @@ const ClientReportGenerator = () => {
     
     setGenerating(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('bpd_token');
       
       // Request comprehensive PDF report from backend
       const response = await axios.get(
