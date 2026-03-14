@@ -212,6 +212,9 @@ function AppRouter() {
       <Route path="/scenario-comparison" element={<ProtectedRoute><ScenarioComparison /></ProtectedRoute>} />
       <Route path="/retrofit-work-plan" element={<ProtectedRoute><RetrofitWorkPlan /></ProtectedRoute>} />
       <Route path="/glaser-analysis" element={<ProtectedRoute><GlaserAnalysis /></ProtectedRoute>} />
+      <Route path="/work-package-generator" element={<ProtectedRoute><WorkPackageGenerator /></ProtectedRoute>} />
+      <Route path="/retrofit-priority" element={<ProtectedRoute><RetrofitPriorityScoring /></ProtectedRoute>} />
+      <Route path="/thermal-defect-mapping" element={<ProtectedRoute><ThermalDefectMapping /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
